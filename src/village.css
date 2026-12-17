@@ -1,0 +1,41 @@
+#game.newVillage{background:#a1d2bf;container-type:inline-size;color:#284534}
+.newVillage #view{touch-action:none}
+.villageStrip,.vProgress,.vPlace,#tourCue,#vPanel{position:absolute}
+.villageStrip{top:max(9px,env(safe-area-inset-top));inset-inline:3.3%;display:flex;align-items:center;gap:6px;z-index:2}
+.villageStrip a,.villageStrip button{font-size:clamp(14px,4cqw,20px);background:#fff4d9;color:#4c3925;border:2px solid #72492d;border-radius:25px;display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;text-decoration:none;box-shadow:inset 0 -3px #ecc189,0 3px #55341e42;font-weight:800}
+.villageStrip .vTour{padding-inline:12px;background:#205a48;color:white;gap:6px;box-shadow:inset 0 -3px #184030,0 3px #55341e42;border-color:#184332}
+.vTour svg{width:23px;height:auto}
+.villageStrip .vStart{padding:0 10px}
+.villageStrip .vMusic{margin-left:auto}
+.vPlace{display:flex;align-items:center;gap:6px;top:max(66px,calc(56px + env(safe-area-inset-top)));left:4%;background:#143e34eb;color:#fffcee;font:bold clamp(14px,3.8cqw,20px) system-ui;border-radius:19px;padding:8px 11px;font-variant-numeric:tabular-nums}
+.vPlace span{color:#ffdc72}
+.vProgress{right:4%;top:max(66px,calc(56px + env(safe-area-inset-top)));width:45%;color:#fff9e5;font-size:clamp(13px,3.6cqw,19px);border-radius:17px;background:#483025ec;text-align:center;font-weight:bold;padding:6px 10px;line-height:1.2}
+.vProgress>div{display:flex;gap:3px;margin-top:4px}
+.vProgress i{flex:1;background:#fff5ba57;height:5px;border-radius:3px}
+.vProgress i.vNow{background:#ffd361}.vProgress i.vDone{background:#ace68f}
+#tourCue{width:0;height:0;pointer-events:none}
+.vRing{position:absolute;transform:translate(-50%,-50%);width:49px;height:49px;border-radius:50%;border:3px dashed #fff8d5;filter:drop-shadow(0 0 2px #453019)}
+.vLine{position:absolute;width:40cqw;left:-20cqw;border-bottom:3px dashed #fffba6;filter:drop-shadow(0 1px #5a3820)}
+#vPanel{inset:auto 4% max(calc(9px + env(safe-area-inset-bottom)),2.5%) 4%;border-radius:24px;border:2px solid #714f2f;box-shadow:inset 0 -4px #ecc998,0 6px 12px #4a35183d;background:linear-gradient(#fffcec,#fff0c9);padding:clamp(10px,3cqw,17px);display:grid;text-align:center;gap:6px}
+#vPanel>strong{font-size:clamp(18px,5.24cqw,26px)}
+#vPanel>span{color:#63452f;font-weight:600;font-size:clamp(14px,3.84cqw,19px);line-height:1.3}
+#vPanel>small{color:#775d42;font-size:clamp(11px,3.16cqw,15px);font-weight:bold;margin-top:3px}
+.vActions{display:flex;gap:9px;margin-top:3px}
+.vActions .vAction,.vWait{display:flex;align-items:center;justify-content:center;min-height:clamp(52px,7.3dvh,78px);font-size:clamp(17px,5cqw,25px);font-weight:900;gap:6px;line-height:1.25}
+.vActions .vAction{flex:1;position:relative;border-radius:20px;background:linear-gradient(#fcf9e2,#ffda8c);border:2px solid #734b27;padding:4px;color:#533523;text-decoration:none}
+.vActions .vLead{background:linear-gradient(#307557,#1e5c49);border-color:#164c39;box-shadow:inset 0 -3px #173c32,0 3px #78503850;color:#fffdf0}
+.vAction>.icon,.vWait .icon{width:clamp(33px,9cqw,48px);height:auto}
+.vHand{position:absolute;right:5%;top:39%;pointer-events:none;transform:rotate(-27deg);filter:drop-shadow(0 2px 1px #30150042)}
+.vHand .icon{width:clamp(31px,10.5cqw,54px);height:auto}
+.vWait{background:#e7ebc9;border-radius:16px;padding-inline:12px;gap:10px}
+.vWait progress{width:50%;accent-color:#1e7652;border:none;height:11px;border-radius:7px;overflow:hidden}
+.vWait progress::-webkit-progress-bar{background:#b6c392}
+.vWait progress::-webkit-progress-value{background:#257259;border-radius:7px}
+.vWait b{font-variant-numeric:tabular-nums;font-size:clamp(15px,4cqw,20px)}
+.vStops div{display:flex;gap:12px;padding:8px;align-items:center;border-bottom:1px dashed #d6bf93}
+.vStops em{margin-left:auto;font-size:14px;font-style:normal;color:#287150}
+.vBabies{display:flex;justify-content:center;gap:2px}
+.vBabies img{width:min(9cqw,44px);aspect-ratio:1;object-fit:contain;border-radius:50%;background:#f0d29c}
+@media(prefers-reduced-motion:no-preference){.vHand{animation:vPress 1.3s ease-in-out infinite}@keyframes vPress{50%{transform:translate(3px,6px) rotate(-23deg)}}.vRing{animation:vGlow 1.4s ease-in-out infinite}@keyframes vGlow{50%{width:36px;height:36px}}}
+@media(max-height:620px){#vPanel{gap:3px;padding:8px;inset-inline:2%}.vActions .vAction{min-height:47px}.vProgress,.vPlace{top:max(60px,calc(51px + env(safe-area-inset-top)))}}
+@media(max-height:475px){#vPanel>small,#vPanel>span{display:none}.villageStrip{top:3px}.vProgress,.vPlace{top:51px}.vPlace{font-size:12px}.vProgress{font-size:11px}.vBabies{display:none}#vPanel{bottom:4px}#vPanel strong{font-size:15px}}

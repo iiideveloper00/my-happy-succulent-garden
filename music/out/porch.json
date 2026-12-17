@@ -1,0 +1,36 @@
+{
+  "name": "porch",
+  "title": "盆栽散步日",
+  "bpm": 104,
+  "bars": 24,
+  "loop": true,
+  "duration": 55.384625,
+  "peakDB": -9.22,
+  "rmsDB": -28.28,
+  "seam": 2,
+  "step": 1428,
+  "tracks": [
+    {
+      "name": "piano",
+      "events": 68
+    },
+    {
+      "name": "steps",
+      "events": 29
+    },
+    {
+      "name": "trellis",
+      "events": 192
+    },
+    {
+      "name": "soil",
+      "events": 48
+    },
+    {
+      "name": "path",
+      "events": 30
+    }
+  ],
+  "source": "fd7e22ebba6aded642ca74b2f76227f461a13916df42a304c81434e600629bc5",
+  "wav": "6404ab9eeda496ca2249caf2e05c1da5754ccf76dd6381f8864e950f9253fef1"
+}

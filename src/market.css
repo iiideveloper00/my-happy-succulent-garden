@@ -1,0 +1,69 @@
+.boothTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:11px 0 0}
+.inside .boothTabs button{font-size:13px;min-height:44px;text-align:center;padding:3px 0;border-radius:12px}
+.boothTabs [aria-pressed=true]{background:#235a41;color:white;border-color:#245137;box-shadow:inset 0 -3px #193a2e}
+.inside .moneyInput #plantQuery{font-size:16px;padding:4px 6px}
+.boothPages{display:flex;justify-content:center;align-items:center;gap:16px;padding:5px}
+.boothPages button{min-width:54px;height:44px}
+.marketTabs b{display:block;font-size:18px;margin-bottom:2px}
+.marketTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;min-height:55px;box-shadow:0 2px 0 #8a583799}
+.townGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.townGrid .merch,.inside .palRow .merch,.inside .moneyInput .merch,.saleTile>.merch{font-size:14px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:5px 4px;margin:0;border-radius:14px;min-width:0;gap:3px;line-height:1.4}
+.townHead,.lotPrice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;text-align:left;font-size:15px;border-bottom:1px solid #d9c797;padding:6px 3px;color:#385840}
+.townHead small,.lotPrice small{font-size:12px;overflow-wrap:anywhere}
+.townIntro,.buyback,.priceBlock,.noLots{border-radius:17px;border:1px solid #deb978;background:linear-gradient(135deg,#fff8d9,#ffebbe);color:#684125;padding:12px;margin:7px 0}
+.townIntro>b{font-size:20px}
+.townIntro p,.buyback p,.noLots p{font-size:14px;margin:6px auto;line-height:1.55}
+.buyback small{display:block;font-size:13px;margin:6px 0}.buyback>strong{font-size:17px}
+.marketItem,.traceHero{display:flex;width:100%;min-width:0;text-align:left;gap:8px;align-items:center;padding:5px 2px;font-size:14px;line-height:1.35}
+.marketItem img,.traceHero img{width:32%;border-radius:16px;flex:none}
+.marketItem>.icon,.traceHero>.icon{width:36px;height:36px;flex:none}
+.marketItem>div,.traceHero>div{display:flex;flex-direction:column;gap:4px;color:#244f3e;flex:1;min-width:0;overflow-wrap:anywhere}
+.marketItem code,.traceHero code,.traceLine code{display:block;color:#775033;font:600 12px/1.25 monospace}
+.marketItem small,.marketItem b,.traceHero b,.traceLine small{font-size:12px}
+.marketItem b,.traceHero b{color:#934722}
+.inside .marketQuiet{text-align:left;font-size:13px;margin:9px 1px;line-height:1.6}
+.inside .deal:has(.marketItem){font-size:14px;flex-wrap:wrap}
+.inside .deal .marketItem{max-width:100%}
+.saleTile,.lotTile{border-radius:17px;border:1px solid #dfbf7d;background:#fffdf0;padding:7px;margin:10px auto;text-align:left}
+.inside .offerMain{padding:3px 4px;text-align:left;border-radius:15px;width:100%;background:#fff9e7;border:0;box-shadow:none;display:block}
+.offerMain>span{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 3px;border-top:1px solid #dbcea7;font-size:14px}
+.offerMain>span>small{flex:none;font-size:13px}
+.inside .priceBlock label{display:block;font-weight:bold;font-size:15px;background:none;min-height:0;box-shadow:none;border:none;border-radius:0;padding:0}
+.priceBlock>small{font-size:13px;line-height:1.5}
+.moneyInput{display:flex;align-items:center;gap:6px;margin:9px 0}
+.inside .moneyInput input{min-width:0;flex:1 1 0;width:0;margin:0;min-height:46px;border:2px solid #a46b37;font-size:18px;text-align:center;padding:3px}
+.inside .moneyInput .merch{width:auto;flex:none;padding:6px 10px}
+.inside .priceTags{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.priceTags .merch{font-size:14px;min-height:44px;padding:2px;margin:0}
+.inside .data select{min-width:0}
+.palGroup[hidden],.palGroup [hidden],#palMiss[hidden]{display:none}
+.inside input#palMemo,.inside input#palQuery{width:100%;padding:6px 9px;border:2px solid #aa8047;border-radius:12px;background:#fffdf6;min-height:44px;font-size:16px;color:#224b38}
+.inside input#palQuery{margin:2px 0 4px;text-align:left}
+.palTile,.visitPal{background:#fffae7;border:1px solid #dfc994;border-radius:15px;padding:9px;margin:8px 0;overflow-wrap:anywhere}
+.palTile b,.visitPal b{font-size:15px;display:block;color:#1e573d}
+.palTile .townGrid,.visitPal .townGrid{margin-bottom:4px}
+.palTile .townGrid button:first-child{background:#24644e;color:#fff9e6;border-color:#1a4c34}
+.palTile .townGrid button:last-child{background:#fff8e9;color:#944922}
+.visitPal{scroll-margin-top:6px}
+.offerMain>span small{overflow-wrap:anywhere;max-width:65%;text-align:right}
+.palRow{display:flex;align-items:center;justify-content:space-between;gap:4px;background:#fffae7;border:1px solid #ddca96;border-radius:15px;padding:6px 8px;margin:7px 0}
+.palRow b{flex:none;font-size:15px}
+.palRow>div{display:flex;gap:6px}
+.inside .palRow .merch{min-width:61px;font-size:13px;width:auto;padding:4px 8px}
+.traceList{text-align:left;border-left:3px solid #86a270;padding-left:17px;margin:13px 1px 12px 10px;list-style:none}
+.traceList li{position:relative;border-radius:12px;background:#fff8e5;box-shadow:0 0 0 1px #dbc798;padding:9px 7px;font-size:14px;line-height:1.55;overflow-wrap:anywhere;margin:13px 0}
+.traceList li:before{content:'';position:absolute;left:-25px;top:13px;width:10px;height:10px;border:2px solid #fffaea;border-radius:50%;background:#548451}
+.traceList li.lost{background:#ffe5d0;color:#7c3118}
+.traceList small{display:block;font-size:12px;color:#74604b}
+.inside .traceLine{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:4px;font-size:14px;line-height:1.6;padding:8px;margin:8px 0;border-radius:14px}
+.traceLine>span:last-child{text-align:right}.traceLine small{display:block}
+.auctionClock{background:#ebf2dc;padding:8px 9px;text-align:left;border-radius:13px;border:1px solid #aabb91;color:#365239;line-height:1.6;font-size:13px;margin:7px 0}
+.auctionClock div{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+.auctionClock span{font:700 15px/1.4 monospace}
+.auctionClock small,.auctionClock strong{display:block}
+.auctionClock small{font-size:12px}
+.auctionClock.lastRound{color:#7a270f;border-color:#ca6c34;background:#ffdec0}
+.lotPrice{border-bottom:0}.leader{display:grid;place-items:center;font-size:14px;background:#d5e8c1;border-radius:13px}
+.lotTile .townGrid{margin-bottom:4px}.noLots{text-align:center}
+@media(max-width:360px){.marketTabs button{font-size:12px;padding:2px 0}.townGrid .merch{font-size:13px}.marketItem,.traceHero{gap:6px}.marketItem code,.traceHero code,.traceLine code{font-size:11px}.lotTile{padding:6px}}
+@media(min-width:560px){.inside .townGrid .merch{font-size:16px}}

@@ -1,0 +1,69 @@
+/* Garden and studio — provide space for the flowers and the player's fingers. */
+#game:not(.workshop):not(.building) #message{top:auto;bottom:max(calc(env(safe-area-inset-bottom) + 103px),17dvh);justify-content:center;padding:0}
+#game:not(.workshop):not(.building) #message .bubble{padding-inline:3px 14px;line-height:1.3;font-size:clamp(13px,3.6vw,15px)}
+#game:not(.workshop):not(.building) #message .bubble .bird{min-width:44px}
+#game:not(.workshop):not(.building) #message .bubble .bird .icon{width:34px;height:34px}
+#game .studioTitle{min-width:0}
+.studioTitle .txt{display:block;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+.silentText .studioTitle .txt{display:none}
+#top .journal{white-space:nowrap}
+#game.workshop #side{top:max(calc(env(safe-area-inset-top) + 51px),11%);gap:5px}
+#tools .bar:has(.count):has(button:nth-child(3)) .count{padding:8px;min-width:0;font-size:13px}
+#tools .bar:has(.count):has(button:nth-child(3)) progress{width:106px}
+#tools .bar:has(button:nth-child(4)){gap:5px;padding-inline:5px}
+#tools .bar:has(button:nth-child(4)) .tool{min-width:clamp(60px,20vw,78px);height:clamp(60px,20vw,78px)}
+#tools .bar:empty{display:none}
+#message .floralHint{padding:8px 16px;gap:6px;background:linear-gradient(#fffdf0,#ffe6b4);border:2px solid #81472e}
+.quick.flowers{font-size:21px;background:#fef5c7}.quick.flowers .txt{font-size:11px}
+.flowerHero,.memory{display:flex;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 25% 60%,#f6fbd9,#daebcc);border-radius:18px;padding:9px;margin-bottom:10px;color:#204a3a}
+.flowerHero img{width:38%;max-width:125px}
+.flowerHero small,.floraCard small{display:block;line-height:1.5;margin-top:3px}
+.memory{flex-direction:column;text-align:center}
+.memory img{width:75%}
+.petalActions button:first-child,.demoGarden button:first-child{background:#276552;color:white;box-shadow:0 3px #123f2f}
+.petalActions button{gap:8px}
+.demoGarden{display:flex;gap:5px;margin:10px 0}
+.demoGarden button{flex:1;border-radius:12px;font-size:13px}
+.petalGrid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.petalGrid button{border-radius:15px;flex-direction:column;gap:4px;background:linear-gradient(#e6f1d5,#fffae6);padding:6px 2px 10px;border-width:1px;color:#1f5343}
+.petalGrid img{width:100%;max-width:135px;aspect-ratio:1}
+.floraCard small{font-size:11px}
+.inside .fine{font-size:13px}
+.inside .data a{font-size:14px;white-space:nowrap}
+#vaultNotice .wide{display:block}
+@media(max-height:675px){#game:not(.workshop):not(.building) #message{bottom:max(96px,calc(env(safe-area-inset-bottom) + 86px))}}
+.turntable:has(button:nth-child(5)) button{min-width:0;flex:1;font-size:14px}
+#game .turntable [data-v=flower]{background:#ffebbf;font-size:23px}
+@media(max-width:360px){.exName strong{font-size:16px}.exName i{font-size:12px}}
+.otherRoute{margin-left:auto;border-radius:14px;gap:2px;padding-inline:6px;font-size:13px}
+.otherRoute .icon{width:23px;height:23px}
+.quick.dual i{position:absolute;right:-10px;top:-7px;background:#fffce2;border:1.5px solid #814729;border-radius:50%;padding:1px}
+.quick.dual i .icon{width:18px;height:18px}
+@media(max-width:360px){.otherRoute{padding-inline:3px}.otherRoute .icon{width:20px}.otherRoute .txt{font-size:12px}}
+button:active:not(.spot){scale:1;filter:brightness(.94) saturate(1.15);box-shadow:inset 0 3px 6px #7f4a2d33}
+.soundBox label{display:grid;grid-template-columns:76px auto 34px;align-items:center;gap:5px;min-height:52px;color:#61452a;background:#f6edcc;margin:6px 0;border-radius:16px;padding:2px 8px}
+.soundBox input{display:block;width:100%;min-width:0;accent-color:#276b58;height:42px;touch-action:pan-y}
+.soundBox output{text-align:center;font-weight:750;color:#286555}
+.soundActions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-block:10px}
+.soundActions button,.mixLink,#mixNotice{font-size:14px;font-weight:800;border-radius:16px;background:#fff5c9;color:#53341f;min-height:46px;padding:4px 9px}
+.mixLink{width:100%;margin:12px 0}
+.soundActions button[aria-pressed=true],#mixNotice{background:#1b6154;color:#fff9db;border-color:#ffedbc}
+#mixNotice{position:absolute;z-index:8;top:max(calc(8px + env(safe-area-inset-top)),10px);left:8px;max-width:calc(100% - 160px);border-radius:22px;font-size:13px;min-height:45px;white-space:nowrap}
+#mixNotice[hidden]{display:none}
+#top .bookShortcut{left:auto;right:50px}
+@media(max-width:370px){#top .bookShortcut .txt{display:none}#top .bookShortcut{padding-inline:6px;min-width:44px}}
+.partTitle{flex:1;padding-inline:4px!important;font-size:clamp(13px,4vw,16px)!important;justify-content:center}
+#game:has(.partTitle) #mixNotice{top:max(65px,calc(58px + env(safe-area-inset-top)))}
+#game:has(.partTitle) #side .partVoice{position:relative;background:#f3ffca}
+.partVoice::after{content:'?';font-size:15px;color:#144839;font-weight:bold;position:absolute;right:2px;bottom:2px}
+.headTarget{position:absolute;transform:translate(-50%,-50%);width:50px;height:50px;border:2px dashed #ffffc9;box-shadow:0 0 0 1px #484824aa;background:transparent}
+.headTarget span{pointer-events:none;transform:translate(15px,-18px);display:grid;place-items:center;border-radius:50%;width:24px;height:24px;font-size:14px;font-weight:900;color:#214331;background:#fff5d5;border:1.7px solid #355042}
+.headTarget.marked{border-style:solid;border-color:#ffc34b;box-shadow:0 0 0 2px #913e00,inset 0 0 0 2px #fff4db;background:#ffcc582a}
+.headTarget.marked span{background:#22614f;color:white;border-color:#fff4b7}
+.headBar{gap:7px}
+.headBar button{position:relative;border-radius:18px;gap:3px;padding:9px;min-height:54px;font-size:14px}
+.headBar .bright{background:#245f51;color:white;box-shadow:0 3px #144335}
+.headBar button:disabled{background:#ddd5b7;color:#554128;box-shadow:none}
+#tools .bar:has([data-a="pickHeads"]){gap:5px;padding-inline:5px}
+#tools .bar:has([data-a="pickHeads"]) .tool{min-width:clamp(61px,21vw,84px);height:clamp(62px,21vw,84px)}
+@media(max-width:355px){.headBar button{font-size:13px;padding-inline:8px}.headTarget{width:46px;height:46px}}

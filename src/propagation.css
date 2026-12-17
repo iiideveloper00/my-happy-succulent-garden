@@ -1,0 +1,18 @@
+.sprigBook{color:#234c3d}
+.sprigHead,.sprigNav,.sprigCounts,.sprigRow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sprigNav{margin:0 0 10px;font-size:14px}
+.sprigNav button{font-size:25px;min-width:46px;min-height:44px;box-shadow:none;border:1px solid #6c9276;background:#e1f0d0}
+.sprigNav button:disabled{opacity:.4}
+.sprigHead{background:#215e4c;border-radius:16px 16px 0 0;color:white;padding:10px;font-size:16px}
+.sprigCounts{background:#dceaba;padding:8px 12px;border-radius:0 0 16px 16px;margin-bottom:8px;font-weight:800}
+.sprigRow{min-height:62px;border-bottom:1px solid #b9bd98;line-height:1.3}
+.sprigRow>svg{width:48px;height:48px;flex:none}
+.sprigRow span{flex:1;text-align:left;font-size:15px;overflow-wrap:anywhere}
+.sprigRow small{display:block;font-size:13px;margin-top:2px;color:#51452d}
+.sprigRow[data-sprig="lost"] small,.sprigRow[data-sprig="broken"] small{color:#a33924;font-weight:bold}
+.sprigRow button,.sprigRow i{display:inline-flex;align-items:center;justify-content:center;font-size:14px;min-height:45px;color:#246052;box-shadow:none}
+.sprigRow button{background:#d2edb9;border:1px solid #799d73;padding:6px 9px;overflow-wrap:anywhere;max-width:42%}
+.sprigRow i{min-width:45px;font-style:normal;font-size:18px}
+.sprigBook p.sprigReason{font-size:14px;color:#763c26;margin:9px 0;padding:9px 12px;background:#fae1bc;border-radius:13px;line-height:1.45}
+.sprigBook p.fine{font-size:13px;margin:10px 0;color:#5a6248}
+#side .sprigBadge{font-size:17px}

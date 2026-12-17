@@ -1,0 +1,17 @@
+.inside .leafSeal{display:flex;align-items:center;gap:7px;justify-content:flex-start;border-radius:15px;padding:7px 8px;margin:10px 0 7px;border:1px solid #95aa76;background:#e4f0cf;color:#244f3e;box-shadow:0 2px #79925f;text-align:left;font-size:14px;width:100%}
+.leafSeal span{display:grid;gap:3px}.leafSeal small,.sealPlant code{font:600 11px monospace;letter-spacing:0}.leafSeal>.icon{width:28px;height:28px}
+.leafSeal b{margin-left:auto;font-size:13px}
+.sealTools{display:flex;align-items:center;justify-content:center;gap:9px}
+.sealTools .sealAngle{font-size:15px;flex:1;border-radius:16px;min-height:44px}
+.sealTools [aria-pressed=true]{background:#285d47;box-shadow:inset 0 -3px #1a4533;color:white;border-color:#265b47}
+.sealPhoto{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.sealPlant{flex:1;max-width:215px;background:#fffdf5;border:1px solid #d8cba0;padding:4px 5px 8px;border-radius:15px;text-align:center;min-width:0}
+.sealPlant button{display:block;min-height:44px;width:100%;border-radius:12px;padding:0;background:linear-gradient(#e4f3e5,#bcdbbc);border:none;box-shadow:none}
+.sealPlant img{display:block;aspect-ratio:1;width:100%;height:auto;object-fit:contain}
+.sealPlant strong{display:block;padding:0 0 7px;color:#2b5943;font-size:15px}
+.sealPlant code{display:block;margin:6px 0;color:#6d4334;font-size:clamp(10px,2.87vw,14px)}
+.sealPlant div{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #d8c9a4;padding:5px;font-size:15px}
+.sealPhoto .sealPlant p{margin:6px 0;font-size:13px;color:#285541}
+.sealBoard>p{color:#614732;font-size:14px;line-height:1.5}
+#lens .sealMini{border-radius:18px;font-size:13px;padding:4px 7px;margin-left:6px}
+@media(max-width:350px){.leafSeal b{font-size:12px}.leafSeal small{font-size:10px}.sealPlant div{font-size:14px}.sealPhoto{gap:5px}.sealPlant code{font-size:9px}}

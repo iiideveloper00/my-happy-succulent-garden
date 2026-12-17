@@ -1,0 +1,118 @@
+.woundTools.paperTools div{grid-template-columns:repeat(3,minmax(0,1fr))}
+.woundTools.paperTools>button{margin-top:7px}
+#game:has(.paperTools) #side{top:12dvh}
+/* Detached crown, open wounds and leaf nursery. */
+#side .pieceLens{display:grid;place-items:center;padding:6px 5px 5px;gap:1px;line-height:1;font-size:22px;border-radius:17px}
+.pieceLens small{font-size:13px}
+.cutPick .middleCut{font-size:14px;padding:0 7px;border-radius:17px}
+.cutPick button:disabled{filter:grayscale(.8);opacity:.55}
+.cutGuide{position:absolute;transform:translate(-50%,-50%);width:85px;height:10px;border:2px dashed white;border-radius:50%;box-shadow:0 1px 2px 1px #882d16,0 -1px 1px #713025;pointer-events:none}
+.cutGuide:before,.cutGuide:after{content:'';position:absolute;top:-5px;left:-16px;border:8px solid transparent;border-left:11px solid #fff451;filter:drop-shadow(0 1px 2px #70301a)}
+.cutGuide:after{left:auto;right:-16px;transform:rotate(180deg)}
+#top .cutPair,#top .endsNav{position:absolute;left:0;display:flex;align-items:center;gap:5px}
+#top .cutPair{top:158px}
+#top .endsNav{top:53px;padding:0 3px;gap:7px;border-radius:22px}
+#top .endsNav span,.partTitle:not(.title){padding:7px 12px;border-radius:22px;background:#234e43;color:#fff5d5;font-size:15px;text-align:center}
+#top .partTitle:not(.title){flex:1}
+#top .cutPair button,#top .endsNav button{font-size:14px;background:#ffefce;padding:6px 9px;border-radius:21px;min-height:44px}
+#top .cutPair button.warn{background:#ffb59e;border-color:#9d3c18}
+#top .endsNav button[aria-pressed=true]{background:#1a5a46;color:#fff5d9;border-color:#fff2c9}
+#top .endsNav button[aria-pressed=true]:after{content:' ✓'}
+#game:has(.woundTools) #side,#game:has(.cutPick) #side{top:calc(119px + env(safe-area-inset-top))}
+#top .demoCases{position:absolute;left:0;top:210px;border-radius:22px;font-size:14px;padding:0 8px}
+#top .cutPair~.patrolBack{top:210px}
+.bar .woundMain{font-size:15px;border-radius:27px}
+.woundTools{width:min(95%,424px);display:grid;gap:3px;text-align:center;padding:10px 11px 12px;background:linear-gradient(#fff9e7f8,#ffebcef5);box-shadow:0 4px 0 #a56743,0 11px 30px #3c1d163b;border-radius:23px;border:2px solid #75472f}
+.woundTools strong{color:#275442;font-size:17px}
+.woundTools small{font-size:14px;line-height:1.35;color:#634328}
+.woundTools div,.endChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:5px}
+.woundTools button,.endChoices button{min-height:45px;padding:6px 4px;font-size:15px;border-radius:15px;line-height:1.25}
+.woundTools .primary,.endChoices .primary{background:#23634f;color:white;box-shadow:0 3px #133b30;border-color:#163c36}
+.woundTools div button:only-child,.endChoices button:only-child{grid-column:1/-1}
+.woundTools small[data-due]{font-variant-numeric:tabular-nums;color:#235741;font-weight:bold}
+.fallenGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));gap:9px}
+.fallenGrid .looseCard{display:grid;align-content:start;text-align:center;gap:3px;border-radius:19px;background:#f2f5d9;padding:10px 6px 8px;font-size:26px;border:1px solid #b2c69e;box-shadow:0 2px #c9ce9d}
+.fallenGrid .looseCard b,.fallenGrid .looseCard small,.fallenGrid .looseCard span{font-size:14px;line-height:1.4}
+.fallenGrid .looseCard small{color:#665745;font-weight:normal;font-size:13px}
+.fallenGrid .looseCard span{font-weight:700;color:#175a44}
+.woundList{margin:.5em 0;padding:0 0 0 1.45em;font-size:14px;line-height:1.55}
+@media(max-width:355px),(max-height:680px){
+ .woundTools{padding:6px 8px 8px;gap:2px}
+ .woundTools small{font-size:13px}
+ .woundTools button,.endChoices button{font-size:14px}
+ .woundTools div{gap:7px}
+ #top .cutPair button{padding:4px 7px}
+ #tools .cutPick{gap:7px}
+}
+@media(max-height:525px) and (orientation:landscape){
+ .woundTools{margin-right:auto;width:min(36%,310px);margin-left:6px}
+ #top .cutPair{top:150px}
+}
+
+/* The cut guide stays out of the photo, touching only the renderer's coordinate space. */
+#game:has(.sliceTools){--sliceSafe:max(env(safe-area-inset-bottom),12px);--sliceTop:max(9px,env(safe-area-inset-top))}
+#game:has(.sliceTools) #view{cursor:crosshair;touch-action:none}
+#game:has(.sliceTools) #tools{bottom:var(--sliceSafe);width:100%;padding:0 8px}
+#game:has(.sliceTools) #message{bottom:calc(var(--sliceSafe) + 77px);padding:0 8px;justify-content:center;z-index:1}
+#game:has(.sliceTools) #side{left:9px;right:auto;top:calc(var(--sliceTop) + max(71px,12dvh));gap:8px;z-index:1}
+#game:has(.sliceTools) #side button{width:46px;min-height:46px;padding:2px;box-shadow:0 3px #70402f7d;border-radius:16px;font-size:14px;color:#563422;font-weight:bold}
+#game:has(.sliceTools) #side .sliceLens button{background:transparent;flex-direction:column;gap:1px;border:0;box-shadow:none;border-radius:0}
+.sliceLens{display:flex;flex-direction:column;align-items:center;border:2px solid #71452d;border-radius:20px;background:#fff8e6f7;box-shadow:0 3px #70402f7d;overflow:hidden}
+.sliceLens b{font-size:22px;line-height:.96}
+.sliceLens small{font-size:12px;font-weight:bold}
+.sliceLens output{width:100%;font:700 13px/25px system-ui;text-align:center;color:#fff8db;background:#23624e}
+.sliceLens button:disabled{color:#957e6a80!important}
+#game:has(.sliceTools) #side [aria-pressed=true],#tools .sliceTools [aria-pressed=true]{background:#1f604c;color:#fffcec;border-color:#16402e}
+.sliceHint{position:absolute;top:calc(var(--sliceTop) + 55px);left:50%;transform:translateX(-50%);border-radius:18px;color:#fffdea;white-space:nowrap;background:#173f34e6;font-size:13px;font-weight:700;line-height:1.5;padding:4px 13px;box-shadow:0 2px 4px #5d36274a}
+.sliceReadout,.sliceTools{display:flex;align-items:center;gap:7px;width:min(390px,100%);border:2px solid var(--line);border-radius:23px;background:#fffae8f7;color:#603418;box-shadow:0 3px 0 #79422e75,0 5px 13px #49241025;justify-content:center}
+.sliceReadout{padding:6px 8px;min-height:62px}
+.sliceReadout button{min-width:48px;min-height:44px;border-radius:15px;font-size:20px;background:linear-gradient(#fffdf3,#ffe9b5);box-shadow:0 2px 0 #985d3980}
+.sliceReadout button small{font-size:15px}
+.sliceReadout>div{text-align:center;flex:1;line-height:1.35;min-width:0}
+.sliceReadout b{font-size:18px;color:#174c3b;display:block;font-variant-numeric:tabular-nums}
+.sliceReadout div small{font-size:14px;white-space:nowrap}
+#tools .sliceTools{background:#ffefcde8;padding:6px 7px 9px;gap:6px}
+.sliceTools button{min-width:44px;flex:1;min-height:48px;border-radius:15px;font-size:15px;box-shadow:0 3px #90553199}
+#commitSlice{flex:1.55;gap:2px;padding:2px 3px;background:linear-gradient(#dfef8a,#97d663);color:#21442d;border-color:#28552c}
+#commitSlice .icon{width:25px;height:25px}
+.sliceTools button:disabled,.sliceReadout button:disabled{opacity:.46;filter:grayscale(.65)}
+#cutRail{position:absolute;top:calc(var(--sliceTop) + 85px);bottom:calc(var(--sliceSafe) + 164px);display:flex;align-items:center;justify-content:space-between;flex-direction:column;right:7px;width:46px;min-height:125px;padding:6px 0;touch-action:none;pointer-events:auto;cursor:ns-resize;--pos:24%;border-radius:25px;background:linear-gradient(90deg,transparent 4px,#fff8dff0 4px calc(100% - 4px),transparent calc(100% - 4px));box-shadow:inset 0 0 0 2px #5c372a;overflow:visible}
+#cutRail:focus-visible{outline:3px solid #173b82}
+#cutRail>b{font-size:14px;line-height:20px;color:#194b38}
+#cutRail>b:last-child{color:#734028}
+#railZone{position:relative;flex:1;width:7px;border-radius:5px;margin:10px 0;background:#b1773d}
+#railZone.twoZones{background:linear-gradient(to top,#a5632c 0% 48%,#2f8564 48% 100%)}
+.railTick{position:absolute;width:18px;height:2px;border-radius:2px;transform:translate(-50%,50%);left:50%;background:#a5632c}
+.railTick.high{background:#2f8564}
+#railKnob{position:absolute;left:50%;transform:translate(-50%,50%);bottom:var(--pos);width:44px;height:36px;background:#ffefd3;border:2px solid #75462b;border-radius:16px;display:grid;place-items:center;font:800 24px/1 system-ui;color:#693920;box-shadow:0 3px 0 #522d2073;pointer-events:none}
+#cutRail:not(.is-set) #railKnob{--pos:50%;border-style:dashed;color:#684420;background:#fff9e1}
+#cutRail.is-set #railKnob{background:#ffc654;color:#5a331d}
+#cutRail.tracking #railKnob{background:#fff385}
+.railWindow{position:absolute;inset:0;clip-path:inset(calc(var(--sliceTop) + 48px) 0 calc(var(--sliceSafe) + 142px) 0);overflow:hidden}
+#aimLine{position:absolute;inset:0}
+#aimLine .cutGuide{width:var(--lineW,80px);height:11px;border:2px solid #fff8d1;background:#ec572e88;box-shadow:0 0 0 2px #7d321b,0 2px 5px #24160ec7}
+#aimLine .cutGuide:before,#aimLine .cutGuide:after{border-left-color:#ffe973;top:50%;transform:translateY(-50%);left:-21px;right:auto;border-width:10px 0 10px 14px}
+#aimLine .cutGuide:after{right:-21px;left:auto;transform:translateY(-50%) rotate(180deg)}
+#axisRuler{display:none;position:absolute;inset:0}
+#axisRuler.active{display:block}
+#axisRuler i:not([hidden]){display:block;position:absolute;transform:translate(-50%,-50%);height:9px;width:9px;border:2px solid #fffce9;box-shadow:0 0 0 1px #163426,0 1px 3px #482913b0;border-radius:50%;background:#28925a}
+#axisRuler i.retained{background:#fa9544;border-radius:2px}
+@media(max-width:355px),(max-height:649px){
+ #game:has(.sliceTools) #side{left:6px;top:calc(var(--sliceTop) + 74px);gap:6px}
+ #cutRail{right:6px;top:calc(var(--sliceTop) + 74px);bottom:calc(var(--sliceSafe) + 154px)}
+ .sliceReadout div small{font-size:13px}.sliceReadout b{font-size:16px}
+ #tools .sliceTools{gap:4px;padding-inline:5px}
+ .sliceTools button{font-size:14px}
+ .sliceHint{padding:3px 10px;font-size:12px}
+}
+@media(max-height:510px){
+ #game:has(.sliceTools) #side{top:60px;gap:6px}
+ #game:has(.sliceTools) #side>button:not(#showJoints){display:none}
+ .sliceLens small,.sliceHint{display:none}
+ #cutRail{top:60px;bottom:147px}
+ #game:has(.sliceTools) #message{bottom:calc(var(--sliceSafe) + 62px)}
+ .sliceReadout{padding:1px 8px;min-height:49px}
+ #tools .sliceTools{padding-block:2px 4px}
+ .sliceTools button{min-height:44px}
+ .railWindow{clip-path:inset(52px 0 calc(var(--sliceSafe) + 114px) 0)}
+}

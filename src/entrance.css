@@ -1,0 +1,80 @@
+body:has(.porch){background:radial-gradient(ellipse at center top,#a7dcd0,#73ab9b 54%,#306254)}
+#game.porch{background:linear-gradient(#7bd3ed 0%,#d3f6ec 23%,#fef7c5 34%,#a2c18b 42%,#2a5942 60%,#224b3c 95%);touch-action:pan-y;isolation:isolate;container-type:inline-size;color:#174938}
+.porch a{color:inherit;display:flex;align-items:center;text-decoration:none;touch-action:manipulation}
+.porch a:focus-visible{outline:3px solid #c65235;outline-offset:-3px}
+.porch a:active{transform:translateY(2px)}
+.porchSky{width:100%;height:63%;position:absolute;inset:0 0 auto;pointer-events:none}
+.porch #view,.porchBackup{position:absolute;inset:16.5% 0 auto;height:57%;width:100%;touch-action:none}
+.porchBackup{display:grid;place-items:center}
+.porchBackup svg{width:55%;height:auto}
+.porch::after{content:"";position:absolute;left:0;right:0;bottom:0;height:39%;background:linear-gradient(#20493100,#244f3d 34%,#12392f);pointer-events:none;z-index:1}
+.gardenLogo{position:absolute;inset:calc(6.5% + env(safe-area-inset-top)*.46) 0 auto;margin:0;display:grid;justify-items:center;gap:1.6cqw;line-height:1.1;color:#1a674d;pointer-events:none}
+.gardenLogo span{font-size:7.1cqw;letter-spacing:.1em;display:flex;align-items:center;gap:8px;text-shadow:0 2px #fffbdf;color:#215741}
+.gardenLogo span svg{width:14cqw;height:7cqw}
+.gardenLogo span svg:last-child{transform:scaleX(-1)}
+.gardenLogo b{display:block;font-weight:1000;font-size:15.2cqw;letter-spacing:.018em;paint-order:stroke fill;-webkit-text-stroke:1.8cqw #fffbe0;text-shadow:0 .96cqw #fffbe0,0 1.66cqw #b4834a,0 2.2cqw 3.1cqw #1a573f47}
+.gateDuo{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqw}
+.porch .gateDuo .gatePath{gap:1.8cqw;padding:4px 2%;border-radius:clamp(15px,4cqw,25px);justify-content:center}
+.gateDuo .gatePath i{width:clamp(29px,9cqw,48px)}
+.gateDuo .gatePath span{font-size:clamp(15px,4.35cqw,22px);letter-spacing:0;white-space:nowrap}
+.gateDuo .gatePath small{font-size:clamp(11px,3cqw,15px)}
+.gateDuo .gatePath>.icon{display:none}
+.gatePaths{position:absolute;inset:auto 9.3% max(5.8%,calc(18px + env(safe-area-inset-bottom)));display:grid;gap:clamp(12px,2dvh,20px);z-index:2}
+.porch .gatePath{min-height:clamp(61px,9.65dvh,94px);padding:5px 5% 6px 4.5%;border-radius:clamp(19px,5.7cqw,32px);border:2px solid #5a432a;box-shadow:0 4px #825530,0 10px 15px #102b254a,inset 0 -5px #e1aa60,inset 0 3px #fffced;background:linear-gradient(#fffbdf,#f9de9d);gap:4cqw}
+.porch .enter{background:linear-gradient(#c8f586,#8cd567);box-shadow:0 4px #306846,0 10px 15px #102b255e,inset 0 -5px #6bb356,inset 0 3px #f2ffd3;border-color:#133e2d;color:#173f31}
+.porch .welcome{color:#653e27}
+.gatePath i,.bedNav i{display:grid;place-items:center;flex-shrink:0;width:clamp(40px,12cqw,59px);aspect-ratio:1;border-radius:50%;background:#fffeed9e;border:1px solid #fff9ce}
+.gatePath i svg,.bedNav i svg{width:78%;height:auto}
+.gatePath span{display:grid;font-size:clamp(20px,5.98cqw,31px);line-height:1.18;font-weight:900;letter-spacing:.045em;gap:3px;text-shadow:0 1px #fff8d7a1}
+.gatePath small,.bedNav small{font-size:clamp(12px,3.35cqw,17px);letter-spacing:normal;font-weight:600;line-height:1.4}
+.gatePath>.icon,.bedNav a>.icon,.villageHead a:last-child>.icon{width:5.48cqw;height:auto;margin-inline-start:auto}
+#game.village{background:linear-gradient(#a6dfea,#f6f4cf 29%,#285646 32%)}
+.village .porchSky{height:29%}
+.village #view,.village .porchBackup{top:8%;height:34%}
+.village::after{content:none}
+.villageHead{position:absolute;top:max(1.25%,env(safe-area-inset-top));left:4%;right:4%;display:grid;align-items:center;grid-template-columns:1fr auto 1fr}
+.villageHead h1{font-size:clamp(24px,7.4cqw,36px);margin:0;font-weight:900;text-shadow:0 2px #fbf9d8}
+.villageHead a{justify-self:start;padding:0 9px;min-height:44px;min-width:44px;border-radius:24px;background:#fff7df;border:2px solid #82562f;box-shadow:0 3px #94693260;font-size:clamp(14px,3.8cqw,18px);font-weight:800}
+.villageHead a svg{width:24px;height:24px}
+.villageHead a:last-child{justify-self:end;background:#d3f59a;padding-inline:9px 6px}
+.villageHead a:last-child>.icon{width:17px}
+.bedNav{position:absolute;inset:34.5% 0 0;overflow:hidden;border-radius:8cqw 8cqw 0 0;background:#fff6e3;box-shadow:0 -3px #785636,0 -6px 32px #452f144f;display:flex;flex-direction:column;padding:0 5% max(12px,env(safe-area-inset-bottom))}
+.bedCaption{display:flex;align-items:center;justify-content:space-between;min-height:max(46px,7.5dvh);gap:5px}
+.bedCaption>a,.bedCaption b{font-size:clamp(15px,4.45cqw,22px);min-height:44px;display:flex;align-items:center;font-weight:bold}
+.bedCaption a{color:#864319;text-decoration:underline;text-underline-offset:4px}
+.bedCaption small{font-size:clamp(11px,3.1cqw,16px);color:#665645}
+.bedNav nav{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin-bottom:8px;flex:none}
+.bedNav nav button{border:1px solid #d6bc8e;box-shadow:0 2px #dac6a0;border-radius:18px;background:#ffefc9;min-height:44px;font-size:clamp(15px,4.25cqw,23px)}
+.bedNav nav [aria-pressed=true]{background:#276854;border-color:#19513c;color:#fffdf0;box-shadow:0 2px #143c30}
+#lessonList{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#daa65d transparent;overscroll-behavior:contain;touch-action:pan-y;mask-image:linear-gradient(#000 96%,transparent);padding-bottom:10px}
+#lessonList a{min-height:clamp(61px,9.4dvh,94px);padding:6px .5%;gap:3cqw;border-bottom:1px dashed #bca279;touch-action:pan-y;line-height:1.3}
+#lessonList i{background:#deefc6;border:1px solid #bbd6a2}
+#lessonList a:nth-child(even) i{background:#ffe2bf;border-color:#f5ce96}
+#lessonList b{font-size:clamp(17px,4.8cqw,23px);font-weight:900}
+#lessonList em{margin-left:8px;color:#8c4825;font-style:normal;font-size:clamp(12px,3.4cqw,17px);font-weight:700}
+#lessonList small{display:block;color:#655646;margin-top:3px}
+#lessonList .icon:last-child:not(i *){width:4.7cqw}
+@media (max-height:675px){.gatePaths{bottom:max(4.6%,calc(env(safe-area-inset-bottom) + 12px))}.villageHead{top:max(1.7%,env(safe-area-inset-top))}.bedNav{top:33%}.gatePath small{font-size:3.35cqw}}
+@media (max-height:565px){.porch .gatePath{min-height:52px}.gatePath small{display:none}.gatePath i{width:32px}.gardenLogo{top:4%}.villageHead{top:2px}.villageHead h1{font-size:22px}}
+@media (max-height:420px){.gardenLogo{top:2%}.gardenLogo b{font-size:12cqw}.gardenLogo span{font-size:6cqw}.gatePaths{gap:8px;bottom:8px;inset-inline:4%;grid-template-columns:1fr 1fr}.porch .gatePath{border-radius:16px;gap:1cqw;padding:3px 4px;justify-content:center}.gatePath span{font-size:16px}.gatePath>.icon{display:none}.bedNav{top:28%}}
+@media (prefers-reduced-motion:no-preference){.gatePath i{transition:transform .24s}.gatePath:hover i{transform:rotate(-8deg)}}
+
+.porchLabel{position:absolute;z-index:2;left:13%;right:13%;top:67.25%;transform:translateY(-50%);display:flex;justify-content:space-between;align-items:center;line-height:1.2;color:#fff5d4;text-align:center}
+.porchLabel span{display:grid;gap:3px}
+.porchLabel span b{font-size:clamp(17px,4.9cqw,23px);letter-spacing:.14em;padding-inline-start:.14em}
+.porchLabel i{font:italic clamp(13px,3.55cqw,19px) Georgia,serif;color:#e0efd8}
+.porchLabel button{background:transparent;color:#fff;border:1px solid #fff7cf66;box-shadow:none}
+.porchLabel button svg{width:22px;height:auto}
+.porchLabel path{stroke:#ffefbf}
+@media(min-aspect-ratio:21/40){.porchLabel{top:66.25%;background:#194532ee;border-radius:28px;padding:2px;left:11%;right:11%;border:1px solid #d89964}.porchLabel span{gap:1px}}
+@media(min-aspect-ratio:3/5){.porchLabel{top:65%}}
+@media(max-height:565px){.porchLabel{top:64%}.porchLabel span b{font-size:15px}.porchLabel i{font-size:12px}}
+@media(max-height:480px){.porchLabel{display:none}}
+.entryLinks{display:flex;justify-content:center;gap:10px;margin:.65em 0}
+.entryLinks a,.yardMoney>a{display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;border-radius:18px;border:1px solid #315844;background:#e0f1ca;font-weight:bold;padding:6px 8px}
+.entryLinks a{flex:1}
+.entryLinks a:first-child,.yardMoney>a{color:white;background:#255847}
+#top .yardMoney>a{pointer-events:auto;color:white;font-size:13px}
+#top .villageRoom{background:#255847;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding-inline:10px;color:#fff4cf;border:2px solid #ffdf91;border-radius:21px;font-size:14px;font-weight:bold;text-decoration:none;pointer-events:auto}
+#top .villageRoom::before{content:'✿';margin-right:3px}
+@media(max-width:349px){#top .villageRoom{font-size:13px;padding-inline:8px}}

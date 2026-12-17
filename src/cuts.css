@@ -1,0 +1,18 @@
+
+.cutAnalysis .reason{background:#f2e5c6;border-radius:15px;padding:10px 13px;font-size:16px;line-height:1.55;margin:9px 0}
+.cutAnalysis p,.cutAnalysis details{line-height:1.5;font-size:15px}
+.cutAnalysis summary{padding:12px 4px;cursor:pointer}
+.cutDiagram{display:grid;grid-template-columns:39% 13% 1fr;align-items:center;background:#eef3da;border:1px solid #bdc99c;border-radius:18px;padding:8px 4px}
+.cutDiagram>img{width:100%}
+.cutDiagram>div:last-child{display:grid;gap:6px;font-size:14px}
+.cutDiagram span{font-weight:700;color:#9c4524}
+.cutDiagram .slice{position:relative;width:13px;justify-self:center;height:86px;border-radius:10px;background:#719f56;box-shadow:inset 3px 0 #467541}
+.cutDiagram .slice i{position:absolute;height:5px;width:29px;left:-8px;bottom:calc(var(--pct) - 2px);background:#ba432d;border-radius:8px;box-shadow:0 0 0 2px white}
+.cutStages{display:flex;gap:4px;width:100%;justify-content:center;margin-top:10px}
+.cutStages span{font-size:13px;white-space:nowrap;flex:1;text-align:center;border-radius:12px;padding:6px 2px;background:#d5e5bd}
+.cutStages b{font-size:16px}
+.cutBed{display:flex;background:#ffeed5;padding:4px;gap:4px;border-radius:24px;box-shadow:0 2px #855f40}
+.cutBed button{font-size:15px;min-height:45px;background:#f7dbb3;box-shadow:none;border:0;padding:5px 9px}
+.cutBed button[aria-pressed=true]{background:#226351;color:white}
+.cutBed button[aria-pressed=true]:after{content:"✓"}
+#side .cutFile{font-size:15px}

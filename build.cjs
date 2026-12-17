@@ -1,0 +1,20 @@
+const fs=require('node:fs'),path=require('node:path');
+const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
+const notices=read('music/Walzer.THIRD_PARTY_NOTICES.txt').replace(/\r/g,'');
+const cc0=notices.slice(notices.indexOf('Creative Commons Legal Code'),notices.indexOf('IMPORTED AUDIO — VCSL'));
+const samples=notices.split(/\n{2,}/).filter(p=>/^(grand|harp|marimba)-[^\n]+\.flac/m.test(p)).join('\n\n');
+if(!cc0.includes('CC0 1.0')||!['grand','harp','marimba'].every(k=>samples.includes(k+'-')))throw Error('Walzer sound notices not found');
+const credits=[read('music/Walzer.LICENSE.txt'),'Rendered music · piano, harp and marimba · Versilian Community Sample Library',cc0,samples,'Mandarin cues generated with Kokoro-82M-v1.1-zh (Apache 2.0) via sherpa-onnx; model and runtime are not bundled. https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh'].join('\n\n').replaceAll('*/','* /').replaceAll('</','< /');
+// All art and the small Traditional Chinese display subset travel with the standalone build.
+const data=(file,mime)=>'data:'+mime+';base64,'+fs.readFileSync(path.join(__dirname,'artwork',file)).toString('base64');
+const gallery=Object.fromEntries(['veranda','bower','timber'].map(key=>[key,data(key+'.webp','image/webp')]));
+const typeface=data('NotoSerifTC-600-ui.woff2','font/woff2');
+const code='/* '+credits+'\n'+read('artwork/NotoSerifTC-OFL.txt')+' */\nconst AtelierArt='+JSON.stringify(gallery)+';\nconst IslandClips='+read('music/out/sounds.json')+';\n' + ['model','vault','individual','geometry','ceramics','botany','blossom','world','terrace','island-weather','clinic-shapes','visitors','waterworks','view','icons','wharf','voice','porch','entrance','journey','village','ui'].map(name=>read('src/'+name+'.js').replace('/* WEATHER_PLAY */',()=>read('src/weather-play.js')+'\n'+read('src/cluster.js')+'\n'+read('src/patrol.js')+'\n'+read('src/mutation.js')+'\n'+read('src/cuts.js')+'\n'+read('src/clinic.js')+'\n'+read('src/propagation.js')+'\n'+read('src/collection.js')+'\n'+read('src/surgery.js')+'\n'+read('src/visit-play.js')+'\n'+read('src/guest-play.js')+'\n'+read('src/passport.js')+'\n'+read('src/register.js')+'\n'+read('src/post.js')+'\n'+read('src/market.js')+'\n'+read('src/quiet.js')+'\n'+read('src/watering.js'))).join('\n');
+const source=read('src/page.html').replace('/* CSS */',()=>read('src/style.css')+'\n'+read('src/polish.css')+'\n'+read('src/weather.css')+'\n'+read('src/patrol.css')+'\n'+read('src/mutation.css')+'\n'+read('src/cuts.css')+'\n'+read('src/clinic.css')+'\n'+read('src/propagation.css')+'\n'+read('src/collection.css')+'\n'+read('src/surgery.css')+'\n'+read('src/visitors.css')+'\n'+read('src/entrance.css')+'\n'+read('src/village.css')+'\n'+read('src/passport.css')+'\n'+read('src/register.css')+'\n'+read('src/post.css')+'\n'+read('src/market.css')+'\n'+read('src/quiet.css')+'\n'+read('src/wharf.css').replace('font-subset.woff2',()=>typeface)+'\n'+read('src/watering.css')).replace('/* THREE */',()=>`/* ${read('vendor/three.LICENSE.txt')} */\n`+read('vendor/three.min.js')).replace('/* MAIN */',()=>code);
+// Pin the two bundled scripts in local and hosted builds. No remote scripts or inline event handlers.
+const hashes=[...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([,script])=>"'sha256-"+require('node:crypto').createHash('sha256').update(script.replace(/\r\n?/g,'\n')).digest('base64')+"'");
+if(hashes.length!==2)throw Error('Unexpected script count');
+const policy="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src "+hashes.join(' ')+"; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:";
+const html=source.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"><meta name="referrer" content="same-origin">');
+const output=process.argv.includes('--preview')?'qa/candidate.html':'index.html';
+fs.writeFileSync(path.join(__dirname,output),html);console.log(output,Buffer.byteLength(html));

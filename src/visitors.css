@@ -1,0 +1,37 @@
+.guestIntro p{line-height:1.55}
+.guestTicket{padding:14px;border:2px dashed #ac7d44;background:#ffedb8;border-radius:20px;line-height:1.65;font-weight:700}
+#side .footprints,#side .yardGuard,.workshop #side .guard{position:relative;border-radius:18px;font-size:23px;min-width:45px;min-height:45px}
+#side .footprints i{position:absolute;right:-4px;top:-7px;background:#fc9356;color:#3e251b;border-radius:14px;border:1.5px solid #693615;min-width:21px;min-height:21px;font-size:13px;line-height:19px;font-style:normal}
+#top .yardTitle{font-size:16px;gap:4px;flex:1;min-width:0;max-height:51px;text-align:center}
+.yardTitle .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#top .yardMenu,#top .yardMoney button{font-size:14px;padding-inline:9px;border-radius:20px}
+.yardMoney{position:absolute;display:flex;align-items:center;gap:5px;top:53px;left:0}
+.yardMoney small{font-size:13px;color:white;font-weight:bold;background:#215747;padding:6px 9px;border-radius:14px}
+#top .yardMoney button:first-child{background:#244e40;color:#fff5c9;border-color:#ffecb8}
+#top .yardMoney button:nth-child(2){background:#ffe290}
+#spots .groundPick,#spots .pawPlay{position:absolute;transform:translate(-50%,-50%);width:clamp(68px,20vw,96px);height:clamp(56px,9dvh,76px);background:transparent;outline:2px solid #694d3144;box-shadow:0 0 0 1px #4832203d,inset 0 0 0 1px #62422855;animation:none}
+#spots .groundPick{border:2px dashed #fffce9}
+#spots .groundPick i{position:absolute;bottom:-10px;left:41%;background:#225141;color:white;font-size:12px;font-style:normal;padding:3px 6px;border:1px solid #ffe9b4;box-shadow:0 2px 5px #70453345;border-radius:15px}
+#spots .pawPlay{top:65%;left:48%;border:3px solid #fff3b8;width:72px;height:72px;background:#ffce66;font-size:39px;box-shadow:0 5px #965032,0 8px 17px #5c381344;animation:pawToPlay 2.1s ease-in-out infinite}
+#spots .groundPick.falling{animation:afterLanding 1.47s both}
+@keyframes pawToPlay{50%{background:#ffe69c;box-shadow:0 5px #965032,0 8px 17px #5c381344,0 0 0 11px #fff6ab6e}}
+@keyframes afterLanding{0%,84%{opacity:0}100%{opacity:1}}
+#game:has(.yardBox) #side{top:calc(118px + env(safe-area-inset-top))}
+.yardBox{position:relative}
+.yardBox .yardMore{position:absolute;top:-58px;right:0;background:#fcf7df;min-width:57px}
+.visitStack{display:grid;gap:8px;padding:3px 0}
+.visitStack .visitRow{display:grid;grid-template-columns:51px 1fr auto;min-height:70px;padding:8px 11px 8px 4px;gap:3px;align-items:center;text-align:left;background:#fff7dc;border:1px solid #cea673;border-radius:18px;box-shadow:0 2px #c89c6c}
+.visitStack .visitRow b{font-weight:500;font-size:32px;text-align:center}
+.visitStack .visitRow span{font-size:16px;font-weight:700;color:#235543}
+.visitStack .visitRow small{display:block;margin-top:4px;font-size:13px;font-weight:500;color:#5e4934;line-height:1.4}
+.visitStack .visitRow i{font-size:16px;min-width:25px;text-align:center;font-style:normal;font-weight:700}
+.visitStack .kit i{font-size:14px;color:white;background:#286148;border-radius:14px;padding:7px}
+.visitStack button:disabled{opacity:.68;box-shadow:none}
+.visitorInfo{font-size:15px;line-height:1.58}
+@media(max-width:370px){
+ #top .yardTitle{font-size:14px;padding-inline:6px}#top .yardMenu{padding-inline:6px;font-size:13px}
+ #top .yardMoney button{font-size:13px}
+ .visitStack .visitRow {grid-template-columns:39px 1fr auto;padding-right:7px}
+ .visitStack .visitRow b{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){#spots .pawPlay,#spots .groundPick.falling{animation:none}}

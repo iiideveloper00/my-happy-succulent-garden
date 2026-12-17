@@ -1,0 +1,69 @@
+
+#top .careShortcut{position:absolute;top:158px;left:72px;background:#f4ffdb;box-shadow:0 3px #554c3954;color:#185640;border-radius:17px;padding:4px 7px;line-height:1.12;font-size:14px}
+#top:has(.traitShortcut) .careShortcut{left:150px}
+#top:has(.careShortcut) .patrolBack{left:0;top:208px}
+#top .careShortcut.alertCase{background:#ffe18c;color:#663d28}
+#top .patientBar{position:absolute;display:flex;left:50%;transform:translateX(-50%);top:53px;justify-content:center;align-items:center;gap:6px;white-space:nowrap}
+#top .patientBar button,.patientBar strong{font-size:14px;line-height:1.2;padding:6px 10px;background:#214d3f;color:#fff8df;border:1px solid #95b99e;border-radius:17px;box-shadow:none}
+.patientBar strong{padding:11px 13px;background:#e3f7d3;color:#22493d}
+.quick.clinic{background:#ffe897;font-size:22px}
+.quick.clinic span{font-size:12px}
+.learnGarden{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+.learnGarden a{display:flex;align-items:center;justify-content:center;min-height:47px;padding:4px;background:#deebc6;border:1px solid #aabb86;border-radius:14px;color:#225640;font-size:14px;white-space:nowrap;font-weight:700;text-decoration:none}
+.careMenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.careMenu button{width:100%;display:grid;justify-items:center;line-height:1.4;background:#edf5da;color:#254635;border:1px solid #c1c5a1;box-shadow:0 2px 0 #70804d46;border-radius:15px;padding:0 3px 9px;gap:1px}
+.careMenu button:nth-child(3n+2){background:#f8e4bc}.careMenu button:nth-child(3n+3){background:#d6ebea}
+.careMenu button strong{font-size:14px}.careMenu button small{font-size:13px}.careMenu button img{width:80px;aspect-ratio:1}
+.careTools{display:grid;gap:6px;text-align:center;background:#153b33ef;border:1px solid #aac68d;border-radius:22px;width:min(96vw,375px);padding:7px;color:#fffbe2;pointer-events:auto}
+.careViews{display:flex;gap:5px}
+.careViews button{display:grid;gap:2px;font-weight:600;line-height:1.14;padding:3px 2px 6px;flex:1;min-width:0;min-height:55px;color:#fff8e8;background:#315e4d;border-radius:16px;font-size:14px;border:0;box-shadow:none}
+.careViews button b{font-size:22px}
+.careViews button[aria-pressed=true]{background:#ffe39a;color:#483523}
+.careTools .careMain{display:flex;align-items:center;justify-content:center;min-height:47px;border-radius:16px;font-size:17px;line-height:1.2;background:#ceec9e;color:#194633;border:0;box-shadow:none}
+.careTools .careMain.timer{background:#355652;color:white}
+.careTip{font-size:15px;min-height:20px;padding:3px;line-height:1.23}
+#spots .carePin{position:absolute;transform:translate(-50%,-50%);width:53px;height:53px;border-radius:50%;font-size:17px;background:#ffffff04;outline:1.5px solid #774226;border:2px dashed #fffede;box-shadow:0 0 0 6px #ffdf6c40,inset 0 0 0 1px #806d44;color:transparent;touch-action:manipulation}
+#spots .carePin:after{position:absolute;content:'👆';font-size:22px;color:white;right:-12px;bottom:-10px;filter:drop-shadow(0 1px 2px #302414ad)}
+#spots .carePin[data-v^="lift"]:after{content:'🧽'}
+#top .patientBar .caseReplay{padding:0;border-radius:50%;background:#fff4c8}
+ #top .patientBar .caseReplay .icon,#top .traitReplay .icon,.whyAudio button .icon{width:25px;height:25px}
+ #top .traitReplay{position:absolute;left:0;top:52px}
+ #top:has(.traitStrip) .traitReplay{top:126px}
+ #top .leftFile,#top:has(.leftFile) .patrolBack{position:absolute;top:210px;left:0;border-radius:15px;padding:4px 7px;font-size:15px}
+ #top:has(.leftFile) .patrolBack{left:65px}
+ #top:has(.traitShortcut):not(:has(.careShortcut)) .patrolBack{left:0;top:210px}
+ #side .sideMenu{position:relative;pointer-events:auto}
+ .sideMenu summary{border-radius:50%;width:44px;height:44px;background:#faf5d8;border:2px solid #74462d;list-style:none;line-height:38px;text-align:center;font-weight:bold;letter-spacing:2px;box-shadow:var(--drop);cursor:pointer}
+ .sideMenu div{position:absolute;top:0;right:50px;display:flex;flex-direction:column;gap:6px;padding:4px;background:#694934cb;border-radius:26px;z-index:4}
+ #side:has(.sideMenu[open]){z-index:6}
+ .quick.cutReason,.cutAlert{font-size:14px;font-weight:bold;background:#ffe5bc}
+ .cutAlert{border-radius:22px;padding:6px 14px;font-size:16px}
+ .cutAlert span{margin-left:5px}
+ .whyAudio{display:flex;align-items:center;justify-content:space-between;gap:7px}
+ .whyAudio button{flex:0 0 44px}
+ .patrol .chipTabs{display:grid;grid-template-columns:repeat(5,1fr)}
+ .patrol .chipTabs button{display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.22;padding:3px 0;white-space:nowrap}.patrol .chipTabs b{font-size:16px}
+ @media(max-width:365px){.patrol .chipTabs button{line-height:1.4;max-width:49px}.patrol .chipTabs button:first-letter{font-size:18px}}
+ #side .lowerMode{border-radius:16px;display:grid;text-align:center;gap:2px;padding:4px;font-size:15px}
+ .lowerMode img{width:47px;height:47px;pointer-events:none}
+ #spots .lowerPin{position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);background:transparent;box-shadow:none;border:0}
+ #spots .lowerPin[hidden]{display:none}
+ #spots .lowerPin span{border-radius:50%;background:#fffbe5cf;border:1.5px solid #205342;min-width:23px;line-height:21px;font-size:14px;font-weight:bold;color:#123e30;box-shadow:0 1px 4px #1b483963;pointer-events:none}
+ #spots .lowerPin[aria-pressed=true] span{background:#224a36;color:white;border-color:#feee9f}
+ 
+ #spots .carePin.sensePin{width:48px;height:48px;min-width:48px;min-height:48px;color:#fff;font-size:14px;text-shadow:1px 1px 2px #231307;background:#fff6dd0a;border:1.5px dashed #ffefb2;outline:1px solid #744123}
+ #spots .carePin.sensePin:not([aria-pressed="true"]):after{content:none}
+ #spots .carePin.sensePin span{position:absolute;top:-7px;left:-7px;line-height:22px;width:22px;border-radius:50%;background:#204d3d;color:white;box-shadow:0 1px 3px #2415246b;pointer-events:none}
+ #spots .sensePin[aria-pressed="true"]{border:3px solid white;outline:2px solid #f7b945}
+ #spots .sensePin[aria-pressed="true"]:after{content:'✓';font-size:17px;background:#154734;color:white;border-radius:50%;width:21px;height:21px;bottom:-7px;right:-4px}
+ .careTip .tissueMeter{display:inline-block;width:35px;height:17px;margin-right:10px;vertical-align:middle;transform-origin:bottom;border:2px solid #faf4d1;border-radius:54% 50% 38% 45%;background:#dfc08b;animation:tissueTouch .62s ease-out}
+ .careTip .tissueMeter.squish{height:11px;border-radius:49% 47% 30% 30%;background:#70472e;animation-name:pressTouch}
+ @keyframes tissueTouch{50%{transform:scale(1.02,.82)}}@keyframes pressTouch{50%{transform:scale(1.24,.28)}}
+ @media(prefers-reduced-motion:reduce){.careTip .tissueMeter{animation:none}}
+ .careTools .reviewViews button{display:flex;gap:3px;font-size:16px;padding:6px;min-height:46px}
+ .careSummary{font-size:13px;color:#ffe6af}
+ @media(max-width:340px){.patientBar strong{font-size:13px;padding:9px 7px}.careTools .reviewViews button{font-size:15px}}
+ 
+/* Ensure upper controls stay readable on the smallest portrait display. */
+@media(max-width:335px){.careMenu button strong{font-size:12px}.careTip{font-size:14px}.careViews button{font-size:13px}}
+@media(max-height:530px){.careViews button{display:flex;min-height:44px}.careViews button b{display:none}.careTools{gap:3px}}

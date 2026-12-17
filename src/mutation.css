@@ -1,0 +1,25 @@
+
+#top .traitShortcut{position:absolute;top:158px;left:66px;border-radius:18px;background:#f2e4ff;font-size:14px;padding:2px 8px;line-height:1.1;box-shadow:0 3px #92577a66}
+#top .patrolBack{left:148px}
+.quick.trait{font-size:20px;background:#f3ddf8}.quick.trait span{font-size:11px}
+.traitStrip{position:absolute;display:flex;top:56px;left:50%;transform:translateX(-50%);gap:5px;background:#143c32ad;border:1px solid #c6e09475;box-shadow:0 4px 8px #041d1e33;border-radius:22px;padding:5px;pointer-events:auto}
+.traitStrip button{padding:0;border:2px solid #bad5b1;border-radius:17px;background:#f9edd8;min-width:clamp(48px,15vw,63px);height:clamp(48px,15vw,63px);box-shadow:none}
+.traitStrip button[aria-pressed=true]{border-color:#ffd262;background:#e2ffc1;box-shadow:0 0 0 2px #e09a2e}
+.traitStrip img{width:clamp(46px,14vw,60px);height:auto;pointer-events:none}
+.variantTools{width:min(96vw,355px);padding:5px;display:grid;gap:5px;text-align:center;border:1px solid #8da579;border-radius:24px;color:#f5f6cc;background:#143d34ef;pointer-events:auto}
+.variantTip{font-size:14px;padding:4px 0 2px;line-height:1.25}
+.traitRow{display:flex;gap:4px;justify-content:center;align-items:center}
+.traitRow button,.traitRow .mutantTimer{color:#fffbe3;background:#356353;font-size:14px;min-width:44px;padding:4px;flex:1;min-height:44px;border-radius:17px;border:0;box-shadow:none}
+.traitRow button:first-child{flex:1.35}
+.traitRow button[aria-pressed=true]{background:#fff4b7;color:#245544}
+.traitRow .mutantTimer{display:grid;place-items:center}
+.traitRow.mainTraits button{background:#ffe4af;color:#683c1f;font-size:16px;font-weight:700;flex:1}
+.traitRow.mainTraits .keepWhite{background:#c8ed98;color:#184c36}
+.traitRow.mainTraits button[data-a=traitShare]{max-width:55px}
+.traitBook{padding:0 12px 0 0;border:1px solid #b6c996;border-radius:18px;background:#f2fbe0;display:grid;grid-template-columns:28% 1fr auto;gap:6px;width:100%;box-shadow:0 2px #8194665c;text-align:left;color:#264b3d;font-size:17px;margin:5px 0 12px}
+.traitBook img{width:100%;max-width:95px}.traitBook small{display:block;font-size:13px;color:#686039}
+.variantsList details{margin-top:12px}.variantsList summary{padding:12px;background:#efe7ce;border-radius:15px}
+.mutantPair{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mutantPair figure{margin:0 0 9px;display:grid;justify-items:center;text-align:center;background:#e7efda;border-radius:18px;padding:4px;font-size:14px;color:#26483b}.mutantPair figure:last-child{background:#f3dfbf}
+.mutantPair figure img{width:100%;min-width:0;max-width:160px}
+@media(max-height:565px){.traitStrip{display:none}.variantTools{gap:2px;padding:2px}.variantTip{display:none}}

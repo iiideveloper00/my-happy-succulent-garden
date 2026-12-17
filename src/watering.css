@@ -1,0 +1,167 @@
+/* Leave the right edge for the table lens and tag switch. */
+#game:has(.quietGarden) #side:has(.footprints i){
+ left:calc(env(safe-area-inset-left) + 9px); right:auto;
+ top:max(calc(env(safe-area-inset-top) + 65px),8.8%)
+}
+#game:has(.quietGarden) #side>.footprints:has(i){
+ color:var(--cream); background:#173a30da; border:1px solid #efd8a887;
+ width:46px; height:46px; padding:0; border-radius:50%; box-shadow:0 2px 5px #24170a65
+}
+/* Three implements, one potting bench. The remaining 3D surface stays available to either hand. */
+#game:has(.quietGarden) #tools .bar [data-a=waterDesk]{position:relative}
+#game:has(.quietGarden) #tools .bar [data-a=waterDesk] .icon{width:clamp(28px,8.7cqw,40px);height:clamp(28px,8.7cqw,40px)}
+#game:has(.quietGarden) .bar [data-a=nursery] .txt{letter-spacing:0}
+#game:has(.quietStudio) #side button.bathShortcut{
+ display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;
+ width:47px;height:54px;font:600 13px/1.08 var(--serif);padding:3px 0 5px;border-radius:23px;background:#163b31db;color:var(--cream);
+}
+#game:has(.quietStudio) #side button.bathShortcut .icon{width:23px;height:23px}
+#modal .rackShower{
+ display:flex;gap:8px;justify-content:center;align-items:center;width:100%;margin-top:7px;
+ color:#fff2cb;background:#1e4b41;border:1px solid #163a34;box-shadow:inset 0 0 0 3px #1e4b41,inset 0 0 0 4px #d8be8085;
+ border-radius:5px;min-height:48px;font:600 16px/1.25 var(--serif)
+}
+#game:has(.quietGarden) #side>.footprints .wharfIcon{margin:auto;width:29px;height:29px;color:#f8e8bf}
+.rackShower svg{width:28px;height:28px}
+#game.watering{color:var(--cream);font-family:var(--serif);--water-safe:max(9px,env(safe-area-inset-bottom))}
+#game.watering:before,#game.watering:after{content:"";display:block;width:100%;left:0;right:0;position:absolute;pointer-events:none;z-index:1}
+#game.watering:before{top:0;height:max(130px,20%);background:linear-gradient(#0f291fef,#17271ca1 41%,transparent)}
+#game.watering:after{bottom:0;height:max(192px,33%);background:linear-gradient(0deg,#091e16 0%,#0d241bed 31%,#151c17a8 61%,transparent)}
+#game.watering[data-water-tool=can]:after,#game.watering[data-water-tool=basin]:after{height:max(215px,36%)}
+#game.watering #top,#game.watering #tools,#game.watering #message{z-index:4;align-items:center}
+#game.watering #top{position:absolute;display:block;top:max(6px,env(safe-area-inset-top));left:9px;right:9px}
+#game.watering .wetNav{
+ display:grid;grid-template-columns:59px 1fr 59px;align-items:center;min-height:61px;
+ justify-content:space-between;color:var(--cream);width:100%;text-align:center;text-shadow:var(--satin)
+}
+#game.watering .wetNav>div{min-width:0}
+#game.watering .wetNav strong,#game.watering .wetNav small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#game.watering .wetNav strong{font:600 clamp(19px,5.3cqw,26px)/1.3 var(--serif);letter-spacing:.042em}
+#game.watering .wetNav small{font:500 clamp(12px,3.46cqw,15px)/1.54 system-ui;color:#f6ddb1;letter-spacing:.025em}
+#game.watering :is(#top,#tools,#message,#spots) button{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+ padding:0;background:none;border:0;box-shadow:none;min-width:44px;min-height:44px;height:auto;border-radius:0;color:#fffaed;
+ text-shadow:0 1px 3px #102119c4;font:600 clamp(14px,4.2cqw,19px)/1.3 var(--serif)
+}
+#game.watering :is(#top,#tools,#message,#spots) button:focus-visible{outline:2px solid #ffe4a3;outline-offset:-1px}
+#game.watering #top .wetTopKey{width:100%;min-height:58px;font-size:clamp(12px,3.33cqw,14px)}
+#game.watering #top .wetNav svg,#game.watering #message svg{width:25px;height:25px;stroke-width:1.7;color:#fce3b0}
+#game.watering #top [data-a=waterBack] svg{width:30px}
+#game.watering #tools{bottom:var(--water-safe);left:4%;right:4%;width:auto}
+#game.watering #tools .wetTools{
+ display:grid;grid-template-columns:repeat(3,1fr);width:100%;position:relative;padding-top:4px;align-items:center;
+ background:linear-gradient(90deg,transparent,#e4cc9b81 17% 83%,transparent) top center /100% 1px no-repeat
+}
+#game.watering #tools .wetTools button{min-height:clamp(62px,9.15dvh,82px);position:relative;gap:4px;letter-spacing:.08em}
+#game.watering #tools .wetTools .icon{color:#f7ead3;width:clamp(28px,8.26cqw,38px);height:clamp(28px,8.26cqw,38px);stroke-width:1.6}
+#game.watering #tools .wetTools [aria-pressed=true],#game.watering #tools .wetTools [aria-pressed=true] .icon{color:#ffdc98}
+#game.watering #tools .wetTools [aria-pressed=true]:before{
+ content:"";position:absolute;top:-5px;left:15%;right:15%;height:3px;border-radius:2px;background:#e9bc74;
+ box-shadow:0 5px 14px #ffe59f61
+}
+#game.watering #message{
+ width:94%;left:3%;bottom:calc(var(--water-safe) + clamp(62px,9.15dvh,82px) + 11px);
+ display:flex;justify-content:center;text-align:center
+}
+#game.watering #message .wetWords{
+ display:flex;align-items:center;gap:2px;justify-content:space-between;width:100%;font:600 clamp(14px,3.9cqw,18px)/1.5 var(--serif);
+ text-shadow:var(--satin);min-height:48px
+}
+#game.watering #message .wetWords output{flex:1;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+#game.watering #message .wetPager{height:46px;width:47px;font:500 12px/1.15 system-ui;gap:0}
+#game.watering #message .wetPager span{position:absolute;clip-path:inset(100%)}
+#game.watering #message .wetPager svg{width:31px;height:31px}
+#game.watering #message .closeWater{flex-direction:column;gap:7px}
+#game.watering #message .closeWater output{font-size:clamp(13px,3.72cqw,16px);color:#fff5dc}
+#game.watering #message .waterOperation{width:min(89%,342px);display:grid;grid-template-columns:1fr 1.68fr;gap:9px}
+#game.watering #message .waterOperation button{height:49px;flex-direction:row;gap:6px;border:1px solid #dfcda4a6;border-radius:4px}
+#game.watering #message .waterOperation .wetCommit{background:#f5e1b7;border:1px solid #fff7d4;outline:1px solid #6c502551;outline-offset:-4px;color:#1a3d32;text-shadow:none}
+#game.watering #message .waterOperation .wetCommit svg{color:#21503e}
+#game.watering #message .waterOperation svg{width:22px;height:22px}
+#game.watering #message #wetHint>button{width:100%;text-underline-offset:4px;text-decoration:underline;font-size:clamp(14px,3.95cqw,18px)}
+#game.watering #spots.wetTargets{inset:0;pointer-events:auto;display:block;z-index:2;cursor:crosshair;touch-action:none}
+#game.watering #spots.wetTargets button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;touch-action:none;flex:none}
+#game.watering #spots.wetTargets :is(.wetPot,.wetLift)>i{
+ position:absolute;display:grid;place-items:center;width:clamp(21px,6.2cqw,30px);aspect-ratio:1;border-radius:100%;color:#fff2c5;background:#173e34e8;
+ border:1px solid #fff0c997;bottom:-3%;right:6%;box-shadow:0 1px 3px #1b1512a3;pointer-events:none
+}
+#game.watering #spots.wetTargets .wetPot i svg{width:79%;height:79%}
+#game.watering #spots .wetPot[data-moist=wet]>i{background:#1d4f5d;color:#cdf3ff}
+#game.watering #spots .wetPot[data-moist=wait]>i{background:#543825;color:#fae4be}
+#game.watering #spots .wetPot[data-moist=done]>i{background:#dbf2cf;color:#183a28}
+#game.watering #spots .wetPot[data-moist=running]>i{background:#d3f7ff;color:#123d51}
+#game.watering #spots .wetPot.markedForWater:before,#game.watering #spots .wetPot[data-moist=running]:before{
+ content:"";position:absolute;inset:8%;border:1.5px solid #fbe8a7;box-shadow:0 0 7px #8bffa590,inset 0 0 9px #90dcff69;
+ border-radius:52% / 47%
+}
+#game.watering #spots.wetTargets .wetLift i{width:33px;bottom:0;right:2%;font:400 20px/1 system-ui}
+#game.watering #spots.wetTargets .wetAim{transform:none;border-radius:0;min-width:0}
+#game.watering #spots .wetAim svg{width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 2px #3423158c)}
+#game.watering #spots .wetAim path{fill:none;stroke:#fff4a5;stroke-width:2;stroke-dasharray:4 4}
+#game.watering #spots .wetAim circle{fill:#fff4a5}
+#game.watering #spots .wetGlint{display:block;position:absolute;pointer-events:none;width:14px;height:14px;transform:translate(-50%,-50%);border-radius:100%;border:2px solid #ffffd9;background:#ffec82ab;box-shadow:0 0 7px #efc36a}
+#game.wateringBusy #tools,#game.wateringBusy #message .waterOperation{opacity:.62}
+#game.watering:is([data-water-state=drained],[data-water-state=wet],.wateringBusy) #spots.wetTargets :is(.wetAim,.wetLift,.wetGlint){display:none}
+.waterGuide>div{display:flex;align-items:center;gap:12px}
+.waterGuide svg{flex:0 0 32px;width:32px;height:32px}
+.waterGuide a{display:block;min-height:42px;line-height:1.6;padding:8px 0;color:#28533d;text-decoration:underline}
+@media(max-height:650px){
+ #game.watering #top{top:max(1px,env(safe-area-inset-top))}
+ #game.watering #message .closeWater{gap:4px}
+ #game.watering #message .waterOperation button{height:44px;font-size:14px}
+ #game.watering #message .wetWords{min-height:43px}
+ #game.watering #tools .wetTools button{min-height:55px;gap:2px}
+ #game.watering #message{bottom:calc(var(--water-safe) + 66px)}
+ #game.watering #tools .wetTools .icon{width:25px;height:25px}
+ #game:has(.quietStudio) #side button.bathShortcut{height:46px;width:44px;font-size:12px}
+ #game:has(.quietStudio) #side button.bathShortcut .icon{width:20px;height:20px}
+}
+@media(max-width:354px){
+ #game:has(.quietGarden) #tools .bar [data-a=nursery] .txt{font-size:13px}
+ #game.watering #message .waterOperation{width:93%}
+}
+
+/* The gauge lives inside the label so the pots stay touchable. */
+#game.watering #top .wetNav>div{position:relative}
+#game.watering #top .wetNav #wetNote{font-family:var(--serif);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#game.watering #top #wetScale{
+ position:absolute;top:calc(100% + 4px);left:5%;width:90%;height:7px;
+ border-radius:2px;background:linear-gradient(90deg,#192c26c7 var(--pool),#7a3529ed var(--pool));box-shadow:0 0 0 1px #ebd9ad9c
+}
+#game.watering #top #wetScale i{
+ display:block;position:absolute;inset:0 auto 0 0;width:var(--level);background:#bef1ea;border-radius:2px
+}
+#game.watering #top #wetScale:before{
+ content:'';position:absolute;inset:-2px 50% -2px 35%;border-inline:2px solid #ffe2a4;z-index:2;background:#f3d57855
+}
+#game.watering #top #wetScale:after{
+ content:'';position:absolute;left:clamp(8px,var(--level),calc(100% - 8px));top:50%;width:8px;height:8px;border:1px solid #1b3a30;
+ background:#fff8de;transform:translate(-50%,-50%) rotate(45deg);box-shadow:1px 1px 2px #0d180e91;z-index:3
+}
+#game.watering #top #wetScale[data-band=pool] i{background:repeating-linear-gradient(115deg,#f9c288 0 6px,#e58b65 6px 8px)}
+#game.watering #spots .wetPot[data-amount]>i{display:none}
+#game.watering #spots .wetPot[data-amount]:after{
+ content:attr(data-amount) ' 格';position:absolute;pointer-events:none;bottom:-3%;right:0;white-space:nowrap;
+ background:#164438ee;color:#fff4d3;border:1px solid #d3be8f80;border-radius:5px;box-shadow:0 2px 4px #2116064f;
+ font:600 clamp(11px,3.1cqw,14px)/1.42 var(--serif);font-variant-numeric:tabular-nums;padding:1px 5px
+}
+#game.watering #spots .wetPot[data-band=pool]:after{content:'! 積水';background:#7c3020}
+#game.watering #spots .wetPot.markedForWater:after{background:#f8e8bf;color:#193f36}
+#game.watering #message .waterOperation:has(button:nth-child(3)){grid-template-columns:1fr 1fr 1.12fr;gap:5px}
+#game.watering #message .waterOperation:has(button:nth-child(3)) button{padding:1px 3px;letter-spacing:0;gap:2px}
+#game.watering #message [data-a=waterFine],#game.watering #spots{-webkit-touch-callout:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#game.watering #message .waterOperation [data-a=waterFine]:active{background:#c6e5d9}
+#game.watering #message #wetHint [data-a=waterDrain]{color:#ffe3b5}
+#modal .waterGuide>div{display:grid;grid-template-columns:29px 4.2em minmax(0,1fr);gap:5px;min-height:57px;padding:4px 0;border-bottom:1px solid #d8caac;font:500 15px/1.45 var(--serif)}
+#modal .waterGuide>div .icon{width:26px;height:26px}
+#modal .waterGuide>div span{text-align:right;font-size:14px}
+#modal .waterGuide .folioAside+details{border-top:1px solid #d8caac}
+#modal .waterGuide .folioAside dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);margin:0}
+#modal .waterGuide :is(dt,dd){padding:8px 2px;margin:0;border-top:1px solid #ded5bd}
+#modal .waterGuide dt{color:#224a3b;font-weight:600}
+#modal .waterGuide dd{font-variant-numeric:tabular-nums}
+@media(max-width:354px){
+ #game.watering #top .wetNav{grid-template-columns:53px 1fr 53px}
+ #game.watering #message .waterOperation:has(button:nth-child(3)) svg{width:17px;height:17px}
+ #modal .waterGuide>div{grid-template-columns:25px 3.6em minmax(0,1fr)}
+}

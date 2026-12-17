@@ -1,0 +1,74 @@
+[
+  {
+    "width": 320,
+    "height": 640,
+    "id": 4,
+    "name": "唐印",
+    "level": 162.5,
+    "zoom": 3.2,
+    "top": 4,
+    "bottom": 6,
+    "leaf": 1,
+    "button": true
+  },
+  {
+    "width": 320,
+    "height": 640,
+    "id": 5,
+    "name": "朧月",
+    "level": 150,
+    "zoom": 4.8,
+    "top": 6,
+    "bottom": 15,
+    "leaf": 0,
+    "button": true
+  },
+  {
+    "width": 320,
+    "height": 640,
+    "id": 1,
+    "name": "七福神",
+    "level": 142.3,
+    "zoom": 4.1,
+    "top": 16,
+    "bottom": 32,
+    "leaf": 9,
+    "button": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "id": 4,
+    "name": "唐印",
+    "level": 162.5,
+    "zoom": 3.1,
+    "top": 4,
+    "bottom": 6,
+    "leaf": 0,
+    "button": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "id": 5,
+    "name": "朧月",
+    "level": 150,
+    "zoom": 4.6,
+    "top": 6,
+    "bottom": 15,
+    "leaf": 0,
+    "button": true
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "id": 1,
+    "name": "七福神",
+    "level": 142.3,
+    "zoom": 3.9,
+    "top": 16,
+    "bottom": 32,
+    "leaf": 8,
+    "button": true
+  }
+]

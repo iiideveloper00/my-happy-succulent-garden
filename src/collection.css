@@ -1,0 +1,20 @@
+.plantBrowse{margin:9px 0 12px}
+.scanInput,.scanTabs,.scanPages{display:flex;align-items:center;gap:6px;margin:8px 0}
+.scanInput input{min-width:0;flex:1;width:100%;border:1px solid #8c9872;background:#fffdf2;border-radius:14px;color:#244e3b;min-height:44px;font:inherit;font-size:16px;padding:8px}
+.plantBrowse button[data-scan],.scanTabs button{font:inherit;font-weight:bold;min-width:44px;min-height:44px;padding:6px 8px;font-size:20px;border:1px solid #7f9068;box-shadow:none;background:#f3f1d3;border-radius:13px;color:#254938}
+.plantBrowse button[data-scan]:disabled{opacity:.34}
+.scanPages{justify-content:space-between;font-size:14px;font-weight:800}
+.scanTabs button{font-size:14px;flex:1}
+.scanTabs button[aria-pressed="true"]{color:white;background:#246350}
+.collectionItems .choice{display:flex;min-width:0;gap:1px;overflow-wrap:anywhere;padding:2px 3px 8px;box-shadow:0 2px #915932;border:1px solid #a38355}
+.collectionItems .choice b,.collectionItems .choice small{font-size:13px}
+.collectionItems .choice .txt{font-size:14px;font-weight:800}
+.miniPlant{height:59px;width:100%;min-width:42px;max-width:79px;background-position:center;background-size:contain;background-repeat:no-repeat;font-size:15px;text-align:left}
+.saleRow .miniPlant{flex:0 0 52px;height:53px}
+button.saleRow{justify-content:flex-start;text-align:left;font-size:15px;padding:7px 6px;color:#234934;min-width:0;box-shadow:0 2px #906542;border:1px solid #978256;gap:6px}
+button.saleRow[data-a=enter]{background:#fff9e9}
+.saleRow span:nth-of-type(2){min-width:0;word-break:break-word;line-height:1.35}
+.saleRow strong{flex:none;font-size:14px}
+.saleRow .saleWhy{font-size:13px;color:#874725}
+.saleRow small{font-size:12px}
+@media (max-width:350px){.saleRow .miniPlant{flex-basis:44px}.saleRow small{font-size:11px}.saleRow strong{font-size:13px}.scanTabs button{padding:5px}.collectionItems .choice{padding-left:2px;padding-right:2px}}

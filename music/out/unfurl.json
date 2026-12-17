@@ -1,0 +1,24 @@
+{
+  "name": "unfurl",
+  "title": "新苗落盆",
+  "bpm": 368,
+  "bars": 1,
+  "loop": false,
+  "duration": 1.1321666666666668,
+  "peakDB": -16.16,
+  "rmsDB": -33.02,
+  "seam": null,
+  "step": 626,
+  "tracks": [
+    {
+      "name": "buds",
+      "events": 3
+    },
+    {
+      "name": "leaves",
+      "events": 2
+    }
+  ],
+  "source": "fe8b625c1c5e3ece5db689e6fa0ee40800c9357878453d53bee91374e1675a67",
+  "wav": "ff560f8c2c6a6924cd80da22177790f0656d4202b78b6f316e5dcb29aaf96268"
+}

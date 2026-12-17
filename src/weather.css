@@ -1,0 +1,82 @@
+/* Weather and plant workbench */
+#islandRain{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;background:linear-gradient(#29446226,#44799004)}
+.rainy:not(.workshop) #islandRain{display:block}
+ #islandRain i{position:absolute;top:-20%;width:1.45px;height:clamp(14px,4dvh,37px);background:linear-gradient(transparent,#b2edff 83%,white);border-radius:100%;animation:islandRain var(--fall) linear infinite}
+.typhoon #islandRain{background:linear-gradient(#254c6990,#4487ab0c)}
+.typhoon #islandRain i{width:2px;height:6dvh;animation:gust calc(var(--fall)*.57) linear infinite}
+@keyframes islandRain{from{transform:translate(13vw,0) rotate(10deg)}to{transform:translate(-20vw,125dvh) rotate(10deg)}}
+@keyframes gust{from{transform:translate(27dvh,0) rotate(25deg)}to{transform:translate(-32dvh,124dvh) rotate(25deg)}}
+#game .weatherNotice{min-height:45px;padding:6px 15px!important;background:#1a4d5b!important;color:#fff6c8;border-color:#f4cc82}
+.weatherBox{display:grid;gap:9px;min-width:0}
+.weatherBox p{font-size:14px;line-height:1.52;margin:4px 0}
+.weatherBox small{display:block;line-height:1.44;font-size:12px}
+.weatherBox button,.climateNav button,.gardenJobs button,.grassBar>button,.weatherKeys button{font-size:14px;border-radius:14px;padding:6px 7px;min-height:44px}
+.weatherBox .chosen,.climateNav .bright,.gardenJobs button,.grassBar>.bright,.weatherPot .bright{background:#226351;color:#fffade;box-shadow:0 3px #133d34;border-color:#15433a}
+.weatherBox button:disabled{opacity:.52;cursor:default}
+.skyPanel{padding:11px 10px 8px;background:linear-gradient(155deg,#245e67,#458e93);color:white;border-radius:20px;text-align:center}
+.skyPanel.danger{background:linear-gradient(135deg,#3c3259,#815377)}
+.skyPanel>strong{font-size:16px;color:#fff5bd}
+.skyPanel>small{color:#edfcff;margin-top:4px}
+.threeDays,.planPlace,.planKits,.comparePots,.hoursSet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.threeDays{grid-template-columns:repeat(3,1fr);margin-top:8px;font-size:12px}
+.threeDays>div{padding:6px;border:1px solid #ffffff4a;background:#ffffff14;border-radius:14px}
+.threeDays b{display:block;font-size:25px}
+.threeDays strong{font-weight:800;font-size:13px}
+.weatherKeys,.gardenJobs,.climateNav{display:flex;gap:6px;justify-content:center;align-items:center}
+.climateNav{margin:5px 0}
+.climateNav button{flex:1;font-size:14px}
+.climateNav:not(.weatherBox .climateNav){margin:0 0 12px}
+.weatherKeys{background:#f7e4af;border:2px solid #79452d;border-radius:20px;box-shadow:0 4px #a5794c91;padding:5px;pointer-events:auto}
+.weatherKeys button{flex:1;flex-direction:column;gap:2px;padding:3px 8px 5px;font-size:22px;min-width:52px;line-height:1.1}
+.weatherKeys small{font-size:12px;white-space:nowrap}
+.weatherKeys .keyCare{background:#cdf897}
+#message .weatherKeys{width:min(92vw,320px)}
+.gardenJobs button{white-space:nowrap;pointer-events:auto}
+.weatherPot{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:6px;background:#f0e2b4;border:1px solid #d8b770;border-radius:16px;text-align:center}
+.weatherPot button{font-size:13px}
+.weatherPot .weatherPortrait{display:grid;place-items:center;padding:0 3px 3px;background:transparent;border:0;box-shadow:none}
+.weatherPortrait img{display:block;width:100%;height:78px;object-fit:contain}
+.weatherPot .plain{border:0;background:#fffae5;box-shadow:0 2px #d6bc8c}
+.waterGraph{width:88%;margin:3px auto;height:8px;border-radius:10px;background:#fffefa;box-shadow:inset 0 2px 3px #8650222c;overflow:hidden}
+.waterGraph i{display:block;background:repeating-linear-gradient(45deg,#78cfdb 0 4px,#4189a0 4px 8px);width:var(--depth);height:100%}
+.areaRow{border-top:1px solid #d4b068;padding-top:6px}.areaRow small{text-align:center;margin:6px 0}
+.areaRow .climateNav button:first-child{flex:1.5}
+.hourClock{padding:8px;background:#2e5254;border-radius:15px;color:white}
+.hoursRow{display:grid;grid-template-columns:22px 1fr 26px;gap:4px;align-items:center;margin-bottom:3px}
+.hoursRow div{display:grid;grid-template-columns:repeat(24,1fr);gap:1px}
+.hoursRow i{display:block;height:16px;border-radius:1.5px;background:#204042}
+.hoursRow .now{outline:1px solid white;z-index:1}
+.hoursRow .sunlight{background:#ffd271}.hoursRow .netSun{background:repeating-linear-gradient(135deg,#a9db9c 0 4px,#739e6d 4px 7px)}
+.hoursRow .bulb{background:#cba9fd}
+.legendTime{display:flex;justify-content:space-between;padding:0 24px;color:#d5ebe4}
+.lightLine{text-align:center}.lightLine small{font-size:13px;font-weight:bold}
+.planKits{grid-template-columns:repeat(4,1fr)}.planKits button{padding:2px;font-size:13px}
+.hoursSet{grid-template-columns:46px 1fr 46px;align-items:center;text-align:center;font-size:15px}
+.hoursSet button{font-size:18px}
+.lightCompare{padding:9px;background:#f1e1b1;border-radius:13px;font-size:14px}
+.lightCompare small{margin-top:4px}
+.payEnvironment{position:sticky;bottom:-14px;box-shadow:0 -7px 13px #fff6dcdd;background:#fff6dc;z-index:2;padding-top:4px}
+#spots .weedTarget{position:absolute;transform:translate(-50%,calc(-50% + var(--lift,0px)));width:52px;height:52px;background:#fff9c12c;border:2px dashed #fffde4;box-shadow:0 0 0 1.5px #385424,inset 0 0 0 1px #3b5322;touch-action:none}
+.weedTarget span{position:absolute;top:-19px;background:#276039;color:#fff8d5;border:2px solid white;box-shadow:0 2px #22533160;font-size:19px;line-height:22px;width:25px;border-radius:9px;pointer-events:none}
+.grassBasket{position:relative;display:grid;max-width:146px;background:#fff1c9;border:2px solid #7a4929;padding:3px 6px;border-radius:18px;min-width:104px;grid-template-columns:40px auto;align-items:center;text-align:center;font-size:14px;color:#573424}
+.grassBasket b{grid-row:1/3;font-size:30px}.grassBasket span{font-size:15px;letter-spacing:-2px;white-space:nowrap;min-height:18px}.grassBasket strong{grid-column:2}
+.grassBar{gap:18px}.grassBar button{gap:5px}
+.tugLeaf{position:absolute;font-size:36px;animation:weedPop .72s cubic-bezier(.16,.88,.53,1) forwards;transform:translate(-50%,-50%);pointer-events:none}
+@keyframes weedPop{25%{transform:translate(-50%,-230%) rotate(-28deg)}92%,to{transform:translate(-10vw,30vh) rotate(40deg) scale(.45);opacity:0}}
+#alert{z-index:10;top:auto;bottom:24%}
+@media(max-width:340px){.gardenJobs{gap:3px}.gardenJobs button{font-size:13px;padding:4px}.weatherKeys button{padding-inline:3px}.weatherKeys{gap:4px}.weatherBox{gap:7px}.planPlace button,.climateNav button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#islandRain i{animation:none!important;top:43%;height:8px}.tugLeaf{display:none}}
+#spots .weedTarget.tough{border-style:solid;box-shadow:inset 0 0 0 2px #8b4e1f,0 0 0 2px #93522a}
+.weedTarget.tough span{background:#9e5425;width:32px}
+#spots .weedTarget.loose{border-style:dotted;box-shadow:0 0 0 3px #558338}
+.weedTarget.loose span{width:32px;background:#31704c}
+@keyframes toBasket{0%{transform:translate(-50%,-50%) scale(.35);opacity:0}25%{transform:translate(-50%,-170%) rotate(-28deg);opacity:1}85%{opacity:1}100%{transform:translate(calc(var(--dx) - 50%),calc(var(--dy) - 50%)) scale(.46) rotate(45deg);opacity:0}}
+.tugLeaf{animation-name:toBasket}
+.shiftTile{display:grid;grid-template-columns:auto 1fr auto;width:100%;text-align:left;gap:7px;min-height:58px;background:#e4f6cd;border:1px solid #91ac6d;box-shadow:0 3px #84a063;color:#294f37;padding:6px 10px;border-radius:16px;font-size:15px;margin:12px 0;line-height:1.3}
+.shiftTile b{font-size:25px}.shiftTile strong{font-size:14px}.shiftTile small{display:block;font-size:12px;color:#4a644a}
+.shiftIntro .takeShift{width:100%;border-radius:18px;background:#267052;color:white;box-shadow:0 3px #174936;padding:9px 6px;font-size:17px;min-height:54px;line-height:1.25}
+.shiftIntro .takeShift.help{background:#ffe6a3;box-shadow:0 3px #98642d;color:#603a18}
+.shiftIntro .fine{font-size:14px;color:#665337}
+.shiftIntro .shiftSign{display:flex;align-items:center;justify-content:space-evenly;font-size:39px;background:#e7f6d2;border-radius:16px;min-height:95px}
+.shiftIntro .shiftSign i{font-size:20px;letter-spacing:-5px}
+

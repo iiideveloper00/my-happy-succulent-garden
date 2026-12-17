@@ -354,7 +354,7 @@
   const {id,ids,clean,fromTop,limit,allowed}=picking;
   view.observe({...p,phase:'idle',topOnly:fromTop,picking:clean?'tidy':'leaf',allowed,selected:ids,target:id});
   const tag=id==null?clean?'選褐色乾葉':'點活葉或按左右箭頭':G.leafKey(id);
-  $('message').innerHTML=`<div class="bubble partTip"><span>${tag} · 已選 ${ids.length} / ${limit}<br><small>${clean?'只清乾葉，不會送去葉插':'保留生長中心 · 再點取消'}</small></span></div>`;
+  $('message').innerHTML=`<div class="bubble partTip">${net&&!clean?budPicker(p):''}<span>${tag} · 已選 ${ids.length} / ${limit}<br><small>${clean?'只清乾葉，不會送去葉插':'留住葉基 · 再點取消'}</small></span></div>`;
   $('tools').innerHTML=`<div class="bar pruning">${b('cyclePart','left','上一片','',-1)}${id!==null?b('togglePart',ids.includes(id)?'close':'add','選取或取消'):b('abortPart','close','取消')}${ids.length?careButton('commitPart',Wharf.icon(clean?'clear':'leaf')+(clean?'清掉 ':'取下 ')+ids.length+' 片','','pluckAll',`aria-label="${clean?'清掉乾葉':'送去葉插'}"`):''}${b('cyclePart','right','下一片','',1)}</div>`
  }
  async function actionExtra(cmd){
@@ -466,14 +466,14 @@
   else return false;
   return true
  }
- const looseWords={whole:'葉基完整',floor:'留在地面',dry:'等葉基穩定',ready:'可以放盤',rooting:'等待發根',roots:'已有新根',bud:'已經出芽',rot:'變暗腐爛',spent:'乾縮未發根',broken:'葉基破損',dryLeaf:'乾枯葉',unverified:'未開放葉插',damaged:'葉片受損'};
+ const looseWords={whole:'葉基完整',noBud:'沒帶到芽點',rootOnly:'只有根，沒成苗',floor:'留在地面',dry:'等葉基穩定',ready:'可以放盤',rooting:'等待發根',roots:'已有新根',bud:'已經出芽',rot:'變暗腐爛',spent:'乾縮未發根',broken:'葉基破損',dryLeaf:'乾枯葉',unverified:'未開放葉插',damaged:'葉片受損'};
 
  function looseList(id,first){
   const p=G.by(s,id);if(!p?.loose?.length)return work();
   const rows=[...p.loose].sort((a,b)=>Number(b.id>=first)-Number(a.id>=first));
   const cards=rows.map(r=>`<button data-a="looseSelect" data-v="${p.id},${r.id}" class="looseCard">
    <i class="folioArt" data-leaf-print="${r.id}" aria-hidden="true"></i>
-   <span class="folioName"><b>${G.leafKey(r.leaf)}</b><small>${G.litterReasons[r.cause]}</small></span>
+   <span class="folioName"><b>${G.leafKey(r.leaf)}</b><small>${G.litterReasons[r.cause]}${r.budCheck&&!r.onFloor&&r.quality==='whole'?' · 帶芽點':''}</small></span>
    <span class="folioTask">${looseWords[r.step]} ${Wharf.icon('right')}</span></button>`).join('');
   const back=looseBack(p)?btn('backYard',Wharf.icon('back')+'回地面'):btn('enter',Wharf.icon('pot')+'回原盆',id);
   open('落葉與葉插 · #'+id,`<div class="plantFolio">
@@ -481,7 +481,7 @@
     <div class="folioLinks">${slipLink(p).replace('📒 ',Wharf.icon('journal'))}${back}</div>
     <details class="folioAside"><summary>${Wharf.icon('info')}葉插小記</summary>
      <p>每片葉各自生長，落地也可能發根、乾縮或腐爛。</p>
-     <p>葉基破損、已乾枯或還沒核實的種類，暫不入盤。</p>
+     <p>沒帶到芽點、葉基破損、已乾枯或未核實的種類不入盤。</p>
      <small>待處理 ${p.loose.length} ／ ${p.loose.length+G.emptyTray(p)} 片</small>
     </details></div>`);
   const queue=Array.from(modal.querySelectorAll('[data-leaf-print]'));
@@ -521,7 +521,7 @@
   }else if(r.step==='ready')controls+=opt('plant','tray','放上育苗盤',true);
   else if(r.step==='bud')controls+=opt('pot','pot','分盆',true);
   else{controls+=opt('clear','clear','清理這一片',true);hint='無法葉插'}
-  $('tools').innerHTML=`<section class="woundTools leafTools"><strong>${looseWords[r.step]}${hint?` · ${hint}`:''}</strong>${r.until?`<small data-due="${r.until}">${remaining(r.until)}</small>`:''}<div>${controls}</div></section>`;
+  $('tools').innerHTML=`<section class="woundTools leafTools"><strong>${r.budCheck&&['dry','ready','rooting'].includes(r.step)?'帶芽點 · ':''}${looseWords[r.step]}${hint?` · ${hint}`:''}</strong>${r.until?`<small data-due="${r.until}">${remaining(r.until)}</small>`:''}<div>${controls}</div></section>`;
   view.observe({...p,phase:'idle',looseView:r,picking:'loose'});save()
  }
  async function doLoose(op){

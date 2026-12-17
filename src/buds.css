@@ -1,0 +1,36 @@
+/* A magnified schematic next to the original 3D plant, never a sprout before the shoot phase. */
+#game:has(.artPart) #message .partTip:has(.budGuide){display:flex;flex-direction:row;align-items:center;gap:12px;max-width:100%;padding:0 5px}
+#game:has(.artPart) #message .partTip .budGuide{pointer-events:auto;touch-action:manipulation;min-height:46px;height:auto;width:68px;border:1px solid #ddce9d80;box-shadow:none;border-radius:14px;display:grid;justify-items:center;gap:0;background:#193d33eb;padding:2px 5px 4px;flex:none}
+#game:has(.artPart) #message .partTip .budGuide small{font:600 12px/1.2 system-ui;color:#fff1ca}
+#game #message .partTip .budGuide svg{width:35px;height:35px;transform:none}
+#game #modal .sprigBook .sprigRow>button.macroBtn{width:52px;min-width:52px;height:58px;border:0;background:transparent;box-shadow:none;position:relative;padding:1px}
+#game #modal .sprigRow>button.macroBtn:after{content:'＋';width:18px;height:18px;display:grid;place-items:center;position:absolute;bottom:2px;right:0;border-radius:50%;background:#214e42;color:#fff9e1;font:600 13px/1 system-ui}
+#game #modal .sprigRow>button.macroBtn svg.leafMacro{width:100%;height:100%;display:block}
+#modal .budSummary{display:block;margin:9px 0 2px;font-size:13px;color:#514d3a}
+#modal .sprigRow:is([data-sprig=noBud],[data-sprig=rootOnly]) small{color:#8f402b;font-weight:650}
+#modal .baseMacro{display:grid;align-items:center;gap:10px;text-align:center;color:#214e42}
+#game #modal .baseMacro>.leafMacro{width:min(86%,232px);height:clamp(118px,23dvh,203px);justify-self:center}
+#modal .baseMacro h3,#modal .baseMacro p{margin:0}
+#modal .baseMacro h3{font:600 21px/1.3 var(--serif)}
+#modal .baseMacro p{font:500 15px/1.55 system-ui;color:#51452d}
+#modal .baseMacro .merch{display:flex;justify-content:center;border-radius:13px;min-height:46px;margin:0}
+#modal .baseMacro button[data-a=close]{color:#fff9eb;background:#214e42}
+#modal .baseMacro details{text-align:left;font-size:14px}
+#modal .baseMacro details a{display:block;padding:10px 0;color:#20624f}
+#modal .baseNav{display:flex;align-items:center;justify-content:space-between}
+#modal .baseNav button{min-width:48px;min-height:44px;margin:0;border-radius:14px}
+#modal .baseNav button svg{width:22px;height:22px}
+#modal .basePair{display:grid;grid-template-columns:repeat(3,1fr);padding-block:3px 6px;border-top:1px solid #cfc5a7}
+#modal .basePair span{display:grid;justify-items:center;font:600 14px/1.35 system-ui}
+#modal .basePair svg.leafMacro{width:56px;height:68px}
+@media(max-width:350px){
+ #game:has(.artPart) #message .partTip:has(.budGuide){font-size:14px;gap:5px}
+ #game:has(.artPart) #message .partTip:has(.budGuide) small{font-size:12px}
+ #modal .baseMacro{gap:7px}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #game:has(.artPart) #message .partTip .budGuide{width:86px;display:flex;align-items:center;justify-content:center;gap:4px}
+ #game #message .partTip .budGuide svg{width:24px;height:28px}
+}
+
+#game #side .sprigBadge.baseBadge{font:600 13px/1.15 var(--ui,sans-serif);min-height:44px;min-width:44px;color:#fff8de}

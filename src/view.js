@@ -278,7 +278,7 @@ function View(canvas){
   }
  }
  function singleBlade(g,p,r){
-  const src=Garden.looseSource(p,r),broken=r.step==='broken',rotted=r.step==='rot',dry=['spent','dryLeaf'].includes(r.step),rooted=['roots','bud'].includes(r.step);
+  const src=Garden.looseSource(p,r),broken=r.step==='broken',rotted=r.step==='rot',dry=['spent','dryLeaf','rootOnly'].includes(r.step),rooted=['roots','rootOnly','bud'].includes(r.step);
   const arch=Garden.sprig(src),id=r.leaf,pick=nurseryBed(g,r);
   const base=rooted?.061:rotted||dry?-.014:.008;
   const petal=group(g,.33,base,-.06);petal.rotation.y=-1.42;
@@ -287,6 +287,10 @@ function View(canvas){
   leaf.rotation.x=rotted?.04:dry?.013:-.10;
   livingBlade(leaf,src,id,{dry:rotted||dry,still:true});
   if(arch&&!rotted&&!dry)pads(leaf,src,id,arch.form);
+  if(r.budCheck&&!r.onFloor&&!dry&&!rotted&&!rooted){
+   ball(petal,0,.031,.012,.115,.048,.055,'#ddbc97');
+   if(r.step!=='noBud')ball(petal,0,.078,.022,.047,.028,.035,'#f6e5a4')
+  }
   if(broken)for(let i=0;i<4;i++)ball(petal,.07*i-.109,.08,.092+(i%2?.04:0),.052,.048,.046,'#723826');
   if(rotted)for(let i=0;i<6;i++)ball(petal,Math.sin(i*1.8)*.13,.047,.14+.114*i,.11,.039,.077,'#4b302b');
   if(rooted)nurseryRoots(g,pick,r.step==='bud',base);
@@ -593,10 +597,11 @@ function View(canvas){
    const waterlogged=Garden.route(p)===0&&!p.stalk&&!split&&['tray','root'].includes(phase)&&Garden.latestCut(p)?.bed==='wet';
    Workshop.nurseryTray(bed,phase.endsWith('dry'),waterlogged);
    if(separated){detached=bake(crownFragment(p),true);looseTray=bake(bed)}
-   const count=separated?0:p.trayIds?.length||(split?p.batch:1),cols=Math.ceil(Math.sqrt(count*1.4)),rows=Math.ceil(count/cols);
+   const count=separated?0:p.trayIds?.length||(split?p.batch:1),cols=count===4?2:Math.ceil(Math.sqrt(count*1.4)),rows=Math.ceil(count/cols);
    for(let i=0;i<count;i++){
     const rawPick=p.trayIds?.[i]??p.picked,picked=p.stalk&&p.cutRise&&rawPick>=6?rawPick-6:rawPick;
-    const g=p.trayIds&&count>1?group(bed,((i%cols+.5)/cols-.5)*1.52+.42/cols,.32+(rooted?.49:.03)/cols,((Math.floor(i/cols)+.5)/rows-.5)*.98,1.16/cols):group(bed,count===1?0:(i%3-1)*.466,rooted?(count>1?.55:.83):.328,count>1?(i<3?-.19:.22):0,count>1?.46:1);
+    const spread=Math.min(cols,count-Math.floor(i/cols)*cols);
+    const g=p.trayIds&&count>1?group(bed,((i%cols-(spread-1)/2)*1.36+.32)/cols,.32+(rooted?.49:.03)/cols,((Math.floor(i/cols)+.5)/rows-.5)*.98,1.16/cols):group(bed,count===1?0:(i%3-1)*.466,rooted?(count>1?.55:.83):.328,count>1?(i<3?-.19:.22):0,count>1?.46:1);
     if(Garden.route(p)===1||p.stalk){
      const arch=Garden.sprig(p),leaf=shape(g,arch?twigBlade(p,arch.form,(picked||0)%3):Garden.flap(p)?paddleGeo(p.blush):leafGeo(p.kind,false,p.gene,p.look%24,p.sp,mutationTint(p,picked??0)),0xffffff,0,0,0,Garden.thin(p,picked)?.79:1.12,Garden.thin(p,picked)?.52:1.2,picked>=32?.68:1.1);leaf.rotation.order='YXZ';leaf.rotation.y=-1.71;leaf.rotation.x=.055;
      const many=count>1;

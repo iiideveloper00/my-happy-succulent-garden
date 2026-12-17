@@ -524,7 +524,7 @@ async function startGardenApp(){
   if(waiting&&p.phase==='idle'&&G.moisture(p,now())<=.5)text='表層已乾，點「看盆」查盆底';
   if(!['choice','divide'].includes(p.phase)&&G.basal(p).length&&prune==='leaf')text='母樁可取葉，也能留下等側芽';
   if(G.partner(p))text=(p.stalk?'🍃 母樁葉':'🪴 母樁與頂芽')+' · 右側切換苗盤';
-  if(p.trayIds)text='🍃 '+p.trayIds.length+' / '+p.harvest+'　'+({dry:'完整葉，等傷口穩定',tray:'整批放上苗盤',root:'發根中',rooted:'已發根，等小芽',bud:'出芽了，一起分盆'}[p.phase]||text);
+  if(p.trayIds||G.checkedBases(p.slip))text=(p.trayIds?'🍃 '+p.trayIds.length+' / '+p.harvest+'　':'')+({dry:G.checkedBases(p.slip)?'帶芽點 · 等傷口穩定':'完整葉，等傷口穩定',tray:'整批放上苗盤',root:'發根中',rooted:'已發根，等小芽',bud:'出芽了，一起分盆'}[p.phase]||text);
   if(p.kind===1&&p.phase==='idle'&&G.leaves(p).length<=4)which=which.filter(a=>a!=='leaf');
   if(G.profile(p).shape==='stones'){
    which=which.filter(a=>a!=='water');
@@ -815,6 +815,7 @@ async function startGardenApp(){
   const noise=s.plants.length>n?'unfurl':a==='water'||a==='drain'?'water':a==='cut'||a==='trimFlower'||a.startsWith('snip:')?'snip':/^(leaf|pluck:|base:|bract|branches:)/.test(a)?'pluck':/^(pot|repot|tray|renew|offset|one|several|keep)$/.test(a)?'settle':null;
   if(noise)sound.fx(noise);
   wrong=false;work(a==='cut'||a.startsWith('snip:')?'cut':a==='drain'?'drain':a==='water'?'water':'grow');
+  if(net&&/^(?:pluck|base):/.test(a)&&baseResult(p,a))return;
   if(a==='protect')alertBox('小鳥離開了，記得看看地上');
   if(G.unreadCut(p)&&(a.startsWith('snip:')||a==='clock'))return cutPanel();
   if(p.log.length>logs&&(p.log.at(-1)==='這次未成活'||p.log.at(-1)==='葉基破損，取葉失敗')&&p.phase!=='stump'&&failedBatch(p))return;
@@ -1048,7 +1049,7 @@ async function startGardenApp(){
   }
   if(a==='close'&&net&&modal.classList.contains('plantDrawer'))return bedReturn();
   if(a==='close'&&entry&&!net){location.replace('?welcome');return}
-  if(trayAction(a,v)||quietAction(a,v))return;
+  if(budLensAction(a,v)||trayAction(a,v)||quietAction(a,v))return;
   if(a==='toggleTags'&&mode==='home'&&!practice&&!showingSeed()){
    tagsFolded=!tagsFolded;
    try{localStorage.setItem(tagPreference,tagsFolded?'1':'0')}catch{}
@@ -1717,7 +1718,7 @@ async function startGardenApp(){
   }
   view.observe({...livePlant(p),showCanopy:picking.whole,phase:picking.basal?(['shoot','choice','idle'].includes(p.phase)?p.phase:'stump'):'idle',picking:type,basalPick:picking.basal,target:id,selected:picking.ids});
   const desc=picking.whole?'全株對照 · 切回下葉即可選取':id===null?layered?'暫時隱藏上方側芽':'點葉選取，再點取消':picking.basal?'母樁 · '+G.basalLabel(id):`${G.labelLeaf(id)} · ${G.thin(p,id)?'偏薄':'飽滿'}`;
-  $('message').innerHTML=`<div class="bubble partTip"><span>${desc}<br><small>已選 ${picking.ids.length} / ${picking.limit}${picking.ids.length?' · 再點取消':''}</small></span></div>`;
+  $('message').innerHTML=`<div class="bubble partTip">${net?budPicker(p):''}<span>${desc}<br><small>已選 ${picking.ids.length} / ${picking.limit}${picking.ids.length?' · 再點取消':''}</small></span></div>`;
   $('tools').innerHTML=`<div class="bar pruning">${b('cyclePart','left','上一個','',-1)}${id!==null?b('togglePart',picking.ids.includes(id)?'close':'add','選取或取消'):b('abortPart','close','取消')}${picking.ids.length?`<button data-a="commitPart" aria-label="確認拔取" class="pluckAll">${Wharf.icon('leaf')} 取下 ${picking.ids.length} 片</button>`:''}${b('cyclePart','right','下一個','',1)}</div>`
  }
  let ignoreUntil=0,handledTap=null;

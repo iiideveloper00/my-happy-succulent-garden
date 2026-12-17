@@ -9,14 +9,17 @@
   return p?.slip||p?.growNotes?.length||G.partner(p)?.slip||p?.pending?.some(row=>row.slip)?btn('growBook','📒 育苗紀錄',p.id):''
  }
  function slipText(r){
-  const left=r.ids.length-r.lost.length-r.broken.length,all=r.ids.length;
+  const left=r.ids.length-G.lostBases(r),all=r.ids.length;
   if(r.kind==='offset')return r.lost.length?'分株未適應':r.planted.length?'已分盆':'分株適應中';
   if(r.kind==='head')return r.tested?'發根 '+left+' / '+all:'分出 '+all+' 頭';
   if(r.kind==='bract')return r.lost.length?'苞片沒發根':r.planted.length?'已分盆':r.tested?'苞片已發根':'苞片育苗中';
+  if(G.checkedBases(r))return (r.planted.length?'已成苗 ':r.tested?'可繼續 ':'帶芽點 ')+left+' / '+all;
   return (r.tested?'發根 ':'完整 ')+left+' / '+all
  }
  function slipReason(r){
   const parts=[];
+  if(r.noBud?.length)parts.push(r.noBud.length+' 片沒帶到可長芽的組織，沒有放入育苗盤。');
+  if(r.rootOnly?.length)parts.push(r.rootOnly.length+' 片曾長根，這輪沒有長出芽，不能分盆。');
   if(r.broken.length)parts.push('有 '+r.broken.length+' 片葉基破損，取下時就沒進盤。母株仍會保留缺口。');
   if(r.lost.length){
    if(r.kind==='offset')parts.push('帶根側芽分離後沒適應。這次已用掉一份盆材。讓母株再健康生長兩輪，才有下一個分株機會。');
@@ -40,39 +43,43 @@
  function seedRow(p,r,id,phase){
   const pair=r.planted.find(a=>a[0]===id),child=pair&&!r.foreign&&G.by(s,pair[1]);
   const go=child&&child.parent===p.id&&p.offspring.includes(child.id);
-  const state=pair?'planted':r.broken.includes(id)?'broken':r.lost.includes(id)?'lost':r.tested?phase==='bud'?'bud':'rooted':'waiting';
+  const state=budState(r,id,phase);
   const kind=r.kind,detail=kind==='base'||kind==='leaf'?r.thin.includes(id)?'偏薄':'飽滿':'';
   const stage={dry:'傷口穩定中',splitdry:'傷口穩定中',tray:'待放盤',splittray:'待放盤',root:'等發根',splitroot:'等發根',bud:'適應中'}[phase];
-  const caption={broken:'葉基破損',lost:kind==='offset'?'未適應':'未發根',rooted:'已發根',bud:'已出芽',planted:go?'已分盆':r.foreign?'原園分盆':'已離園',waiting:stage||'觀察中'}[state];
-  const label=G.slipLabel(r,id);
-  return `<div class="sprigRow" data-sprig="${state}">${slipIcon(r,id,state)}<span><b>${label}</b><small>${detail?detail+' · ':''}${caption}</small></span>${go?careButton('enter','🪴 #'+child.id+' ›',child.id,'',`aria-label="看 ${label} 的子株 ${child.id} 號"`):`<i aria-hidden="true">${state==='planted'?'✓':state==='waiting'?'◷':state==='rooted'||state==='bud'?'🌱':'—'}</i>`}</div>`
+  const caption={noBud:'沒帶到芽點',rootOnly:'只長根，未出芽',broken:'葉基破損',lost:kind==='offset'?'未適應':'未發根',rooted:'已發根',bud:'已出芽',planted:go?'已分盆':r.foreign?'原園分盆':'已離園',waiting:stage||'觀察中'}[state];
+  const label=G.slipLabel(r,id),mark=G.checkedBases(r)&&state==='waiting'?'帶芽點':detail;
+  const icon=G.checkedBases(r)?baseBadge(p,r,id,state):slipIcon(r,id,state);
+  return `<div class="sprigRow" data-sprig="${state}">${icon}<span><b>${label}</b><small>${mark?mark+' · ':''}${caption}</small></span>${go?careButton('enter','🪴 #'+child.id+' ›',child.id,'',`aria-label="看 ${label} 的子株 ${child.id} 號"`):`<i aria-hidden="true">${state==='planted'?'✓':state==='waiting'?'◷':state==='rooted'||state==='bud'?'🌱':'—'}</i>`}</div>`
  }
  function growBook(id,index=0){
   const p=G.by(s,id);if(!p)return;
   const rows=slipRows(p),item=rows[index];if(!item)return;
-  const {r,phase}=item,reason=slipReason(r),combined=r.broken.length+r.lost.length;
+  const {r,phase}=item,reason=slipReason(r),combined=G.lostBases(r);
   const step=progressPath(item);
-  const outcome=[r.broken.length?'葉基破損 '+r.broken.length:'',r.lost.length?(r.kind==='offset'?'未適應 ':'未發根 ')+r.lost.length:''].filter(Boolean).join(' · ');
+  const outcome=[r.noBud?.length?'沒帶芽點 '+r.noBud.length:'',r.rootOnly?.length?'只有根 '+r.rootOnly.length:'',r.broken.length?'葉基破損 '+r.broken.length:'',r.lost.length?(r.kind==='offset'?'未適應 ':'未發根 ')+r.lost.length:''].filter(Boolean).join(' · ');
   const nav=rows.length>1?`<div class="sprigNav">${careButton('growBook','‹',id+','+(index-1),'',`aria-label="上一盤" ${index?'':'disabled'}`)}<strong>${index+1} / ${rows.length} · ${phase==='done'?'已結束':'照護中'}</strong>${careButton('growBook','›',id+','+(index+1),'',`aria-label="下一盤" ${index+1<rows.length?'':'disabled'}`)}</div>`:'';
   const odds={leaf:'完整葉基在遊戲中也可能沒發根。飽滿葉 70%，偏薄葉 53%。',base:'完整下葉的遊戲發根機率為飽滿葉 70%、偏薄葉 53%。',bract:'這次是子持白蓮的苞片。其他花和葉片不套用這條規則。',head:'手選側芽在遊戲中各有 80% 的發根機會。',offset:'自己的花園的帶根側芽有 90% 適應機會。'}[r.kind];
   open('育苗紀錄 · #'+id,`<section class="sprigBook">${nav}<div class="sprigHead"><span>${trayTitles[r.kind]}</span><b>${slipText(r)}</b></div>
    ${step}
+   ${G.checkedBases(r)?budOverview(p,r,phase):''}
    <div class="sprigCounts"><span>取得 ${r.ids.length}</span><span>未成 ${combined}</span><span>已分 ${r.planted.length}</span></div>
    ${reason?`<details class="sprigWhy"><summary>${outcome||'這次的結果'}　·　原因</summary><p class="sprigReason">${reason}</p></details>`:''}
    ${r.ids.map(id=>seedRow(p,r,id,phase)).join('')}
-   <details><summary>這盤的遊戲機率</summary><p class="fine">${odds} 圖示只標示階段。保留進行中與最近六批。</p></details>
+   <details><summary>這盤的遊戲機率</summary><p class="fine">${G.checkedBases(r)?'葉基有可再生組織仍可能沒有發根，或只長根不出芽。完整葉的遊戲成苗機會為飽滿葉 70%、偏薄葉 53%。圖中的芽點是遊戲記號，實物未必肉眼可見。':odds} 保留進行中與最近六批。</p></details>
    ${phase==='done'?(net?treeLink(p):'')+btn('enter','看看母株',p.id):btn('chooseBatch',item.tray?'切到這一盤':'回工作台',p.id+','+item.tray)}
    </section>`);
   refreshProgress()
  }
  function growBadge(p){
   if(!p.slip||G.partner(p)||p.pending?.length)return;
-  $('side').innerHTML+=careButton('growBook','📒'+(p.slip.lost.length+p.slip.broken.length?' !':''),p.id,'trays sprigBadge','aria-label="育苗紀錄"')
+  const buds=G.checkedBases(p.slip);
+  const badge=buds?'<span>葉基<br>紀錄</span>':'📒'+(G.lostBases(p.slip)?' !':'');
+  $('side').innerHTML+=careButton('growBook',badge,p.id,'trays sprigBadge'+(buds?' baseBadge':''),'aria-label="育苗紀錄"')
  }
  function failedBatch(p){
   const i=slipRows(p).findIndex(z=>z.phase==='done');
   if(i<0)return false;
-  const r=p.growNotes[0];if(r.ids.length!==r.broken.length+r.lost.length)return false;
+  const r=p.growNotes[0];if(r.ids.length!==G.lostBases(r))return false;
   growBook(p.id,i);return true
  }
  // Separate paths: a rooted offset adapts; a side rosette roots;
@@ -83,9 +90,9 @@
    head?['分出側芽','等傷口穩定','放上苗盤','觀察發根','可以分盆','獨立植株']:
    [r.kind==='bract'?'取苞片':'取得葉片','等傷口穩定','放上苗盤','觀察發根','已發根，等待出芽','已出芽，可以分盆','獨立植株'];
   const failure=ended&&!r.planted.length;
-  const index=ended?failure?r.broken.length===r.ids.length?0:offset?1:3:labels.length-1:
+  const index=ended?failure?r.broken.length+(r.noBud?.length||0)===r.ids.length?0:r.rootOnly?.length?4:offset?1:3:labels.length-1:
    offset?1:({dry:1,splitdry:1,tray:2,splittray:2,root:3,splitroot:3,rooted:4,splitready:4,bud:5})[phase]??0;
-  const title=failure?'這次沒有分出新苗':labels[index];
+  const title=failure?(index===0&&r.noBud?.length?'這批沒有帶到芽點':index===4?'只長根，沒有出芽':'這次沒有分出新苗'):labels[index];
   const next=ended?r.planted.length?'看看新家':'回母株照護':(due?'接著觀察 · ':'下一步 · ')+labels[index+1];
   const stages=labels.map((t,j)=>`<li class="${j<index?'past':j===index?'here':''}" ${j===index?'aria-current="step"':''}><i></i><span>${t}</span></li>`).join('');
   return `<div class="growthPath ${failure?'halted':''}"><b>${title}</b>

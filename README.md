@@ -15,6 +15,8 @@
 - **落款**　可署名、蓋一至四字的小印，也可以只寫日期。直箋會把拍攝當天的臺北日期寫成直排中文。直接拖動落款，不用跟著題字走。
 - **完成**　點「下載成品」存 PNG。想日後再改字，另點「收進相簿」，重開相片選「編輯副本」。按「看原圖」可以下載未題字的照片。
 
+[看看從遊戲直接下載的直箋](evidence/photo-edge-site-390-print.png)　[小螢幕如何落款](evidence/photo-edge-site-320-signature.png)　[橫放編輯](evidence/photo-webkit-site-320-rotate.png)
+
 **我的相片只存在這台裝置的瀏覽器。** 每間園的每個園主最多收藏 12 張，清除瀏覽資料或換機前請先下載。救援碼只接回伺服器花園。使用手機分享功能時，由你選擇分享對象。
 
 | [題字與印章](evidence/print-sign-390.png) | [直排](evidence/print-vertical-390.png) | [滿版](evidence/print-free-320.png) |

@@ -204,3 +204,11 @@ Thumbs.db
 !/evidence/newshot-card-320.png
 
 !/qa/photo-engine.cjs
+
+!/evidence/photo-edge-site-390-print.png
+!/evidence/photo-edge-site-320-signature.png
+
+!/evidence/photo-webkit-site-390-signature.png
+!/evidence/photo-webkit-site-320-rotate.png
+
+!/evidence/photo-checks.json

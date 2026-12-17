@@ -1,0 +1,1186 @@
+{
+  "commit": "2b64ca22c4ae14c6c4d7380f4b243051006439d3",
+  "site": "https://yaya-succulent-island-test-1214.vercel.app/",
+  "entrySha256": "733c096ad67fc0f16df2ae3f5f97b3330d0003d4e78dc67ced6158b44a84bc0f",
+  "gameSha256": "6521f358cae28ed6064d69024cb03d1d7e89080c29b4486b8f4ef6f752232dc1",
+  "environment": "Windows 瀏覽器模擬觸控與旋轉。所有帳本均為隔離資料。跨瀏覽器測試的 WebKit 僅在攔截器內使用同來源測試 Cookie。recovery-browser 使用本機虛擬驗證器。沒有實機與實際分享服務。",
+  "assetsChecked": [
+    {
+      "name": "index.html",
+      "status": 200,
+      "verified": true,
+      "bytes": 30379
+    },
+    {
+      "name": "garden.js",
+      "status": 200,
+      "verified": true,
+      "bytes": 1981713
+    },
+    {
+      "name": "care.js",
+      "status": 200,
+      "verified": true,
+      "bytes": 270815
+    },
+    {
+      "name": "artwork/veranda.webp",
+      "status": 200,
+      "verified": true,
+      "bytes": 241428
+    },
+    {
+      "name": "artwork/timber.webp",
+      "status": 200,
+      "verified": true,
+      "bytes": 196154
+    },
+    {
+      "name": "artwork/bower.webp",
+      "status": 200,
+      "verified": true,
+      "bytes": 187556
+    },
+    {
+      "name": "artwork/rosette.webp",
+      "status": 200,
+      "verified": true,
+      "bytes": 372366
+    },
+    {
+      "name": "artwork/species.webp",
+      "status": 200,
+      "verified": true,
+      "bytes": 421744
+    },
+    {
+      "name": "artwork/NotoSerifTC-600-ui.woff2",
+      "status": 200,
+      "verified": true,
+      "bytes": 56708
+    },
+    {
+      "name": "music/out/sounds.json",
+      "status": 200,
+      "verified": true,
+      "bytes": 2779066
+    },
+    {
+      "name": "artwork/NotoSerifTC-600-v37.woff2",
+      "status": 200,
+      "verified": true,
+      "bytes": 4026204
+    }
+  ],
+  "unitPass": 161,
+  "uxPassed": [
+    {
+      "test": "first-photo",
+      "localSeconds": 9.4,
+      "siteSeconds": 11.4
+    },
+    {
+      "test": "photo-journey",
+      "localSeconds": 42.3,
+      "siteSeconds": 44.1
+    },
+    {
+      "test": "photo-layout",
+      "localSeconds": 24.5,
+      "siteSeconds": 27.3
+    },
+    {
+      "test": "lettered",
+      "localSeconds": 34.7,
+      "siteSeconds": 38.6
+    },
+    {
+      "test": "print-safety",
+      "localSeconds": 12.5,
+      "siteSeconds": 15.2
+    },
+    {
+      "test": "idle-guide",
+      "localSeconds": 29.9,
+      "siteSeconds": 32.1
+    },
+    {
+      "test": "craft",
+      "localSeconds": 38.1,
+      "siteSeconds": 43.7
+    },
+    {
+      "test": "leaf-buds",
+      "localSeconds": 29.7,
+      "siteSeconds": 35.5
+    },
+    {
+      "test": "sun-drops",
+      "localSeconds": 23,
+      "siteSeconds": 24.2
+    },
+    {
+      "test": "first-minute",
+      "localSeconds": 16.2,
+      "siteSeconds": 17.4
+    },
+    {
+      "test": "basket",
+      "localSeconds": 20.3,
+      "siteSeconds": 21.2
+    },
+    {
+      "test": "shelf-flow",
+      "localSeconds": 19.6,
+      "siteSeconds": 19.6
+    },
+    {
+      "test": "online-garden",
+      "localSeconds": 18.6,
+      "siteSeconds": 23
+    },
+    {
+      "test": "failure-paths",
+      "localSeconds": 7.6,
+      "siteSeconds": 10.9
+    },
+    {
+      "test": "recovery-browser",
+      "localSeconds": 23.7,
+      "siteSeconds": null
+    },
+    {
+      "test": "care-loop",
+      "localSeconds": 34.9,
+      "siteSeconds": 36.1
+    },
+    {
+      "test": "walk-plants",
+      "localSeconds": 30.7,
+      "siteSeconds": 31.1
+    },
+    {
+      "test": "friends-sale",
+      "localSeconds": 26.1,
+      "siteSeconds": 28.7
+    },
+    {
+      "test": "leaf-line",
+      "localSeconds": 28.5,
+      "siteSeconds": 38.7
+    },
+    {
+      "test": "lesson-cluster",
+      "localSeconds": 8.5,
+      "siteSeconds": 9.4
+    },
+    {
+      "test": "lesson-clinic",
+      "localSeconds": 17.6,
+      "siteSeconds": 20.2
+    },
+    {
+      "test": "resolution-matrix",
+      "localSeconds": 29.2,
+      "siteSeconds": 31.4
+    },
+    {
+      "test": "sound-feedback",
+      "localSeconds": 15,
+      "siteSeconds": 15.8
+    },
+    {
+      "test": "water-circuit",
+      "localSeconds": 14.2,
+      "siteSeconds": 14.6
+    }
+  ],
+  "engines": [
+    {
+      "engine": "edge",
+      "site": true,
+      "html": "733c096ad67fc0f16df2ae3f5f97b3330d0003d4e78dc67ced6158b44a84bc0f",
+      "views": [
+        {
+          "width": 320,
+          "height": 568,
+          "errors": [],
+          "source": [
+            946,
+            1680
+          ],
+          "date": "二〇二六年十二月十八日",
+          "output": [
+            1440,
+            1460
+          ],
+          "bytes": 2469718,
+          "digest": "c477ed04209296ebbdf5a76fd3372f819f62a83544bd46dd3324fa90883987c2",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "errors": [],
+          "source": [
+            776,
+            1680
+          ],
+          "date": "二〇二六年十二月十八日",
+          "output": [
+            1181,
+            1198
+          ],
+          "bytes": 1748456,
+          "digest": "fe62122e6e6b38af76f2e5d7c7ef0ad5b075a6750629d4180094a5747532647b",
+          "passed": true
+        }
+      ],
+      "browser": "159.0.4402.55"
+    },
+    {
+      "engine": "webkit",
+      "site": true,
+      "html": "733c096ad67fc0f16df2ae3f5f97b3330d0003d4e78dc67ced6158b44a84bc0f",
+      "views": [
+        {
+          "width": 320,
+          "height": 568,
+          "errors": [],
+          "source": [
+            946,
+            1680
+          ],
+          "date": "二〇二六年十二月十八日",
+          "output": [
+            1440,
+            1460
+          ],
+          "bytes": 1479403,
+          "digest": "c03d92cc733a9b3eac92e431bc55a245a0389455aee0888e1941e61042a5c8ab",
+          "passed": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "errors": [],
+          "source": [
+            776,
+            1680
+          ],
+          "date": "二〇二六年十二月十八日",
+          "output": [
+            1181,
+            1198
+          ],
+          "bytes": 1052004,
+          "digest": "255602a00d2b2882f5593097daec8c2331b5a03890becbab5123eac0a1a9112a",
+          "passed": true
+        }
+      ],
+      "browser": "26.5"
+    }
+  ],
+  "layout": {
+    "tinyControls": 0,
+    "errors": 0,
+    "reducedHeight": true,
+    "matrix": [
+      {
+        "w": 320,
+        "h": 568,
+        "rotated": false,
+        "write": {
+          "controls": 14,
+          "preview": [
+            105,
+            221
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            105,
+            221
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            105,
+            221
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            225,
+            473
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 568,
+        "h": 320,
+        "rotated": true,
+        "write": {
+          "controls": 14,
+          "preview": [
+            104,
+            219
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            178,
+            219
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            178,
+            219
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            191,
+            235
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 360,
+        "h": 800,
+        "rotated": false,
+        "write": {
+          "controls": 14,
+          "preview": [
+            298,
+            366
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            202,
+            424
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            202,
+            424
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            310,
+            651
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 800,
+        "h": 360,
+        "rotated": true,
+        "write": {
+          "controls": 14,
+          "preview": [
+            119,
+            250
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            204,
+            250
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            204,
+            250
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            223,
+            274
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 375,
+        "h": 812,
+        "rotated": false,
+        "write": {
+          "controls": 14,
+          "preview": [
+            313,
+            385
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            205,
+            431
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            205,
+            431
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            325,
+            683
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 812,
+        "h": 375,
+        "rotated": true,
+        "write": {
+          "controls": 14,
+          "preview": [
+            124,
+            261
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            212,
+            261
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            212,
+            261
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            234,
+            288
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 390,
+        "h": 844,
+        "rotated": false,
+        "write": {
+          "controls": 14,
+          "preview": [
+            328,
+            403
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            214,
+            449
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            214,
+            449
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            340,
+            714
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 844,
+        "h": 390,
+        "rotated": true,
+        "write": {
+          "controls": 14,
+          "preview": [
+            129,
+            272
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            221,
+            272
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            221,
+            272
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            246,
+            302
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 393,
+        "h": 852,
+        "rotated": false,
+        "write": {
+          "controls": 14,
+          "preview": [
+            331,
+            407
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            216,
+            453
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            216,
+            453
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            343,
+            720
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 852,
+        "h": 393,
+        "rotated": true,
+        "write": {
+          "controls": 14,
+          "preview": [
+            131,
+            275
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            224,
+            275
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            224,
+            275
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            248,
+            305
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 412,
+        "h": 915,
+        "rotated": false,
+        "write": {
+          "controls": 14,
+          "preview": [
+            350,
+            430
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            232,
+            488
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            232,
+            488
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            362,
+            760
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 915,
+        "h": 412,
+        "rotated": true,
+        "write": {
+          "controls": 14,
+          "preview": [
+            138,
+            289
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            235,
+            289
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            235,
+            289
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            264,
+            324
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 430,
+        "h": 932,
+        "rotated": false,
+        "write": {
+          "controls": 14,
+          "preview": [
+            368,
+            452
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            237,
+            498
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            237,
+            498
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            380,
+            798
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 932,
+        "h": 430,
+        "rotated": true,
+        "write": {
+          "controls": 14,
+          "preview": [
+            144,
+            303
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            247,
+            303
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            247,
+            303
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            278,
+            341
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 768,
+        "h": 1024,
+        "rotated": false,
+        "write": {
+          "controls": 14,
+          "preview": [
+            447,
+            549
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            261,
+            549
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            261,
+            549
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            434,
+            911
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 1024,
+        "h": 768,
+        "rotated": true,
+        "write": {
+          "controls": 14,
+          "preview": [
+            267,
+            560
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            456,
+            560
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            456,
+            560
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            541,
+            665
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 1366,
+        "h": 768,
+        "rotated": false,
+        "write": {
+          "controls": 14,
+          "preview": [
+            297,
+            560
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            297,
+            560
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            297,
+            560
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            353,
+            665
+          ],
+          "scroll": 0
+        }
+      },
+      {
+        "w": 1920,
+        "h": 1080,
+        "rotated": false,
+        "write": {
+          "controls": 14,
+          "preview": [
+            353,
+            666
+          ],
+          "scroll": 0
+        },
+        "layout": {
+          "controls": 18,
+          "preview": [
+            353,
+            666
+          ],
+          "scroll": 0
+        },
+        "sign": {
+          "controls": 10,
+          "preview": [
+            353,
+            666
+          ],
+          "scroll": 0
+        },
+        "large": {
+          "controls": 3,
+          "preview": [
+            512,
+            965
+          ],
+          "scroll": 0
+        }
+      }
+    ]
+  },
+  "endurance": {
+    "hash": "733c096ad67fc0f16df2ae3f5f97b3330d0003d4e78dc67ced6158b44a84bc0f",
+    "game": "6521f358cae28ed6064d69024cb03d1d7e89080c29b4486b8f4ef6f752232dc1",
+    "postcards": 32,
+    "duration": 1800,
+    "site": true,
+    "errors": [],
+    "cycles": 95,
+    "checks": [
+      {
+        "elapsed": 0,
+        "round": 0,
+        "jsMiB": 5.05,
+        "nodes": 279,
+        "listeners": 111,
+        "Buffer": 27,
+        "Shader": 0,
+        "Program": 5,
+        "Texture": 10,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 9,
+        "canvases": 1
+      },
+      {
+        "elapsed": 9,
+        "round": 1,
+        "jsMiB": 7.19,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 24,
+        "round": 4,
+        "jsMiB": 7.72,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 200,
+        "round": 13,
+        "jsMiB": 8.19,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 376,
+        "round": 22,
+        "jsMiB": 8.36,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 551,
+        "round": 31,
+        "jsMiB": 8.56,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 727,
+        "round": 40,
+        "jsMiB": 8.69,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 902,
+        "round": 49,
+        "jsMiB": 8.78,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 1078,
+        "round": 58,
+        "jsMiB": 8.82,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 1253,
+        "round": 67,
+        "jsMiB": 8.86,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 1429,
+        "round": 76,
+        "jsMiB": 8.91,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 1604,
+        "round": 85,
+        "jsMiB": 9.04,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 1780,
+        "round": 94,
+        "jsMiB": 9.06,
+        "nodes": 295,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      },
+      {
+        "elapsed": 1800,
+        "round": 95,
+        "jsMiB": 9.1,
+        "nodes": 599,
+        "listeners": 111,
+        "Buffer": 56,
+        "Shader": 0,
+        "Program": 9,
+        "Texture": 13,
+        "Framebuffer": 1,
+        "Renderbuffer": 1,
+        "VertexArray": 17,
+        "canvases": 1
+      }
+    ],
+    "browser": "158.0.8127.108",
+    "change": {
+      "jsMiB": 1.38,
+      "buffers": 0,
+      "textures": 0,
+      "listeners": 0
+    },
+    "finished": true
+  }
+}

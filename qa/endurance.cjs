@@ -5,8 +5,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {launch,snap}=require('./browser.cjs'),{attach,hash,html}=require('./online-harness.cjs'),G=require('../src/model.js'),bench=require('./water-fixture.cjs');
 const short=process.argv.includes('--short'),site=process.argv.includes('--site');
-const file=path.join(__dirname,short?'endurance-probe.json':'endurance-with-cart.json');
-const data={hash:hash(html),duration:short?50:1800,site,errors:[],cycles:0,checks:[]};
+const cards=process.argv.includes('--postcards');
+const file=path.join(__dirname,cards?(short?'ink-probe.json':'ink-endurance.json'):(short?'endurance-probe.json':'endurance-with-cart.json'));
+const data={hash:hash(html),game:hash(fs.readFileSync(path.join(__dirname,'..','garden.js'))),postcards:0,duration:short?50:1800,site,errors:[],cycles:0,checks:[]};
 const save=()=>fs.writeFileSync(file,JSON.stringify(data,null,1));
 async function run(){
  const b=await launch(),p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'zh-TW',timezoneId:'Asia/Taipei',serviceWorkers:'block'});
@@ -54,7 +55,19 @@ async function run(){
    await p.locator('.quietGarden').waitFor();await tap('shop','.quietGarden ');await tap('order','#modal ');
    await tap('trayMax','#modal ');await tap('trayLocation','#modal [data-v="rack"]');
    await tap('trayMap','#modal ');await tap('trayReturn','#modal ');await tap('close','#modal ');
-   await p.locator('.quietGarden').waitFor();data.cycles++;
+   await p.locator('.quietGarden').waitFor();
+   if(cards&&data.cycles%3===0){
+    await tap('quietMenu');await tap('walkList','#modal ');await tap('walkGo','#modal [data-v="dish"]');
+    await p.locator('.dishPoint').first().waitFor();await tap('dishTab','.playTray ');await tap('fibreAll','.playTray ');
+    await tap('artShot','.artHead ');await tap('letterBegin','#modal ');
+    await p.locator('.letterPress[data-font=ready][data-ready]').waitFor();
+    await p.locator('.inkLeaf textarea').fill('小窗日記');await tap('inkTab','#modal [data-v="2"]');
+    await p.locator('.inkLeaf input').first().fill('晴日');await tap('inkDone','#modal ');
+    await p.locator('.picturePrint [data-a=letterRaw]').waitFor();await tap('close','#modal ');
+    await tap('artExit','.artHead ');await tap('artDiscard','#modal ');
+    await p.locator('.quietGarden').waitFor();data.postcards++;save()
+   }
+   data.cycles++;
    if(data.cycles===1||data.cycles===4||performance.now()>=next){
     await read();next=performance.now()+(short?10000:160000)
    }

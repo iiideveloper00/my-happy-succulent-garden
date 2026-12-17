@@ -27,7 +27,7 @@ async function attach(page,{site=false,seed,wall=true,legacy,existingFive=false,
   if(req.method()==='GET'&&u.pathname==='/'&&u.origin+'/'===origin&&req.isNavigationRequest()){
    return site?r.continue():r.fulfill({body:html,contentType:'text/html;charset=utf-8'})
   }
-  if(req.method()==='GET'&&u.origin+'/'===origin&&/^\/(?:(?:garden|care)\.js|artwork\/(?:rosette|veranda|timber|bower|species)\.webp|artwork\/NotoSerifTC-600-ui\.woff2|music\/out\/sounds\.json)$/.test(u.pathname)){
+  if(req.method()==='GET'&&u.origin+'/'===origin&&/^\/(?:(?:garden|care)\.js|artwork\/(?:rosette|veranda|timber|bower|species)\.webp|artwork\/NotoSerifTC-600-(?:ui|v37)\.woff2|music\/out\/sounds\.json)$/.test(u.pathname)){
    if(site)return r.continue();
    return r.fulfill({path:path.join(__dirname,'..',u.pathname.slice(1))})
   }
@@ -51,7 +51,7 @@ async function attach(page,{site=false,seed,wall=true,legacy,existingFive=false,
  }
  async function enter(){
   await page.locator('.gatePath.enter').tap();
-  await page.waitForFunction(()=>!document.querySelector('.porch,.joining,.syncing,.wateringBusy')&&!!document.querySelector('.quietGarden,.quietArrival,.wetNav,dialog[open]'))
+  await page.waitForFunction(()=>!document.querySelector('.porch,.joining,.syncing,.wateringBusy')&&!!document.querySelector('.quietGarden,.quietArrival,.wetNav,.photoDock,dialog[open]'))
  }
  async function clean(){
   assert.deepEqual(unexpected,[]);assert.deepEqual(await page.evaluate(()=>window.legacyGardenCalls),[]);

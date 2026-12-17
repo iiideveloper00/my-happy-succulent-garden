@@ -204,7 +204,24 @@
   else return false;
   return true
  }
- // The community pot is deliberately outside of inventory. Completing its basket settles one local job.
+ // Neighbour work never adds a pot to inventory. Connected gardens authorize
+ // each movement separately and settle on the last removal only.
+ function gardenWeeding(a,v){
+  if(!net)return false;
+  if(a==='helpGrass'){takeShift();return true}
+  if(a==='weed'&&mode!=='pouring'){
+   const id=Number(v),q=G.by(s,id);
+   if(!q||!grassCount(q)||q.offer||G.finished(q))return true;
+   if(q.park)arrangeGarden({op:'visitGarden',index:q.park[0]},()=>beginGrass(id));
+   else beginGrass(id);
+   return true
+  }
+  if(picking?.type!=='weed'||modal.open)return false;
+  if(a==='tug')tug(+v);
+  else if(a==='abortPart'||a==='home')leaveGrass();
+  else return false;
+  return true
+ }
  function shiftTile(){
   const mode=G.shiftState(s,now());if(mode==='disabled')return '';
   const n=s.shift?.pot?.pulled||0;
@@ -218,10 +235,17 @@
    ${careButton('takeShift',n?'🧺 繼續　'+n+' / 5':'🧺 去拔草　→','','takeShift')}`}
    <p class="fine">自己的花園每天一份。沒有倒數限制，做到一半可離開。草的成長、工資和動作是遊戲設定。</p></div>${btn('shop','🏪 回商店','supplies')}`)
  }
- function takeShift(){
-  const q=G.startShift(s,now());if(!q)return shiftInfo();
+ async function takeShift(){
+  if(net){
+   const state=G.choreState(s,now());
+   if(state==='paid'){alertBox('今天拔完了 · 明天再來');return}
+   if(state==='open'&&!await request({op:'handWeed',id:0,step:'start'}))return;
+   s.focus=0
+  }
+  const q=net?s.handBed?.pot:G.startShift(s,now());if(!q)return net?home():shiftInfo();
   save();dismiss();stopVoice();clearTimeout(gestureTimer);
   mode='bench';A.classList.add('workshop');A.classList.remove('building');
+  $('gardenGuide')?.remove();
   picking={type:'weed',total:5,initial:0,shift:q};
   grassDesk()
  }
@@ -247,7 +271,8 @@
   grassDesk()
  }
  function grassDesk(){
-  $('top').innerHTML=b('abortPart','back',picking.shift?'回商店':'回工作室')+'<div class="title partTitle">🌱 '+(picking.shift?'鄰居的陽台':'整理盆面')+'</div>'+careButton('voice','💬','','','aria-label="聽提示"')+b('sound',sound.prefs.on?'sound':'mute','開關聲音');
+  if(net)$('top').innerHTML=b('abortPart','back',picking.shift?'回花園':'回工作室')+'<strong class="partTitle artPart">'+(picking.shift?'鄰居的陽台':'整理盆面')+'</strong><span class="grassPay">'+(picking.shift?Wharf.cash(G.shiftPay):'')+'</span>';
+  else $('top').innerHTML=b('abortPart','back',picking.shift?'回商店':'回工作室')+'<div class="title partTitle">🌱 '+(picking.shift?'鄰居的陽台':'整理盆面')+'</div>'+careButton('voice','💬','','','aria-label="聽提示"')+b('sound',sound.prefs.on?'sound':'mute','開關聲音');
   $('side').innerHTML='';$('fx').innerHTML='';
   drawGrass(true);voice()
  }
@@ -255,7 +280,11 @@
   const shift=picking?.shift,paid=picking?.paid;
   weedHold=null;picking=null;
   if(current())work();else home();
-  if(shift){shop('supplies');if(paid)alertBox('🧺 +'+G.shiftPay+'　🪙 '+s.cash)}
+  if(shift){
+   if(!net)shop('supplies');
+   if(paid)alertBox('已領 '+G.shiftPay+' 枚 · 持有 '+s.cash);
+   else if(net)alertBox('已留好進度，隨時能繼續')
+  }
  }
  const grassOwner=()=>picking?.shift||current();
  const grassSpecimen=()=>picking?.shift?G.shiftSpecimen(picking.shift):current();
@@ -279,16 +308,36 @@
   }).join('');
   const more=!n&&picking.area!==undefined?G.bedQuote(s,picking.area).pots.length:0;
   const action=n?careButton('tug',hard?'🌾 ↔ <span class="txt">鬆動</span>':'🌱 ↑ <span class="txt">拔一株</span>',next,'bright'):more?careButton('handArea','🪴 '+more+' →',picking.area,'bright','aria-label="繼續下一盆"'):b('abortPart','yes','完成','tool main','',true);
+  if(net){
+   const prize=picking.paid?Wharf.cash('+'+G.shiftPay):'';
+   const caption=hard?'左右鬆土':ready?'拔出這株':'拔一株';
+   const dots=Array.from({length:picking.total},(_,i)=>`<i class="${i<count?'inBag':''}">${Wharf.icon('sprout')}</i>`).join('');
+   $('tools').innerHTML=`<div class="bar grassBar indoorGrass"><div class="grassBasket">${dots}<strong>${count} / ${picking.total}</strong></div>${n?careButton('tug',(hard?'↔ ':'↑ ')+caption,next,'bright'):careButton('abortPart','完成 '+prize,'','bright')}</div>`;
+   $('message').innerHTML=`<div class="grassTip" role="status">${!n?picking.paid?'鄰居送來謝禮':'盆面乾淨了':hard?'金色草穗先點鬆，再往上拔':ready?'鬆了，往上拔':'輕點小草，或向上拔起'}</div>`;
+   grassLocate();return
+  }
   $('tools').innerHTML=`<div class="bar grassBar"><div class="grassBasket"><b>🧺</b><span>${'🌱'.repeat(count)}</span><strong>${count} / ${picking.total}</strong></div>${action}</div>`;
   const tip=!n?picking.paid?'🧺 ✓　'+Wharf.cash('+'+G.shiftPay):more?'🪴 ✓　<span class="txt">下一盆</span> →':'🌱 ✓ <span class="txt">盆面整理好了</span>':ready?'↑　🌱 <span class="txt">鬆了，再拔一下</span>':hard?'🌾 ↔ <span class="txt">先點草穗鬆動，再拔</span>':'👆 ↑ <span class="txt">點一下，或往上拉小草</span>';
   $('message').innerHTML=`<div class="bubble partTip" role="status">${tip}</div>`;
   grassLocate()
  }
- function tug(id){
-  const q=grassOwner();if(!q||picking?.type!=='weed'||!G.weeds(q).includes(id))return;
+ async function tug(id){
+  let q=grassOwner();if(!q||busy||picking?.type!=='weed'||!G.weeds(q).includes(id))return;
   const target=$('spots').querySelector(`[data-a="tug"][data-v="${id}"]`);
   const loc=view.weedPoint(grassSpecimen(),id);
-  const result=G.tend(s,q,id,now());if(!result)return;
+  let result;
+  if(net){
+   const shared=!!picking.shift,plant=shared?0:q.id,loosen=G.grassHard(q,id);
+   if(!await request({op:'handWeed',id:plant,index:id,step:loosen?'loosen':'pull'})){view.liftWeed(id,0);return}
+   s.focus=plant;
+   if(shared){
+    picking.shift=s.handBed?.pot||{...q,grass:[],pulled:5};
+    q=picking.shift
+   }else q=current();
+   result=shared&&!s.handBed?.pot?'paid':loosen?'loose':'cleared';
+   if(result==='paid'){coinFlight(G.shiftPay);D.vibrate([9,65,12])}
+  }else result=G.tend(s,q,id,now());
+  if(!result)return;
   const loose=result==='loose';if(result==='paid')picking.paid=true;
   sound.fx(loose?'settle':'weed');save();view.releaseWeed(id,loose);drawGrass(false,id);
   if(!loose){

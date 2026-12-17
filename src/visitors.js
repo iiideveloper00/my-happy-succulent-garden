@@ -39,16 +39,7 @@ function terraceStage(p,incident){
  for(const x of [-.66,.66])for(const z of [-.43,.43])soft(plinth,x,.19,z,.13,.38,.146,'#955431');
  soft(plinth,0,.32,0,1.81,.127,1.36,'#a96b3e');soft(plinth,0,.393,0,1.88,.12,1.39,'#f7c38e');
  for(let i=-2;i<=2;i++)soft(plinth,i*.364,.476,0,.339,.069,1.35,i%2?'#d4864b':'#ecac68');
- if(p.fence){
-  const rail=group(floor,-.185,0,-.43);
-  for(let i=-2;i<=2;i++){
-   soft(rail,0,.47,i*.335,.115,1.01,.25,'#518d7a');
-   ball(rail,0,.99,i*.335,.054,.095,.119,'#90af88')
-  }
-  for(const h of [.24,.65])soft(rail,-.067,h,0,.087,.15,1.77,'#d9eab9');
-  for(const x of [.51,.9,1.29,1.68])soft(floor,x,.185,.164,.25,.502,.093,'#6ea58d');
-  soft(floor,1.095,.33,.235,1.56,.107,.077,'#e6edbb')
- }
+ if(p.fence)GardenCraft.railFrame(group(floor,.805,.52,-.62,1.02),p.rail||0);
  if(p.windNet){
   for(const x of [-.14,1.718])stick(plinth,[x-.805,.46,-.64],[x-.805,2.76,-.64],.041,'#3f8067');
   for(let i=0;i<=10;i++)stick(plinth,[-.94,.66+i*.204,-.64],[.91,.66+i*.204,-.64],.019,'#8fc57e');

@@ -1,0 +1,74 @@
+#game.handDesk{--pad-space:max(9px,env(safe-area-inset-bottom));--bench-h:166px}
+#game.handDesk:before,#game.handDesk:after{content:"";position:absolute;pointer-events:none;inset-inline:0;z-index:1}
+#game.handDesk:before{top:0;height:calc(116px + env(safe-area-inset-top));background:linear-gradient(#12291ee0,#14291fb6 28%,transparent)}
+#game.handDesk:after{bottom:0;height:calc(246px + var(--pad-space));background:linear-gradient(0deg,#16291fb8,transparent)}
+#game.handDesk #top{inset-inline:3%;top:max(8px,env(safe-area-inset-top));color:var(--cream);z-index:4}
+#game.handDesk .artHead{display:flex;width:100%;align-items:center;gap:5px}
+#game.handDesk .artHead b{flex:1;min-width:0;font:600 clamp(18px,5.2cqw,24px)/1.3 var(--serif,serif);white-space:nowrap;letter-spacing:.05em;text-shadow:1px 2px 4px #12251c72}
+#game.handDesk .artHead button,#game.handDesk #tools button{display:flex;justify-content:center;align-items:center;min-width:44px;min-height:44px;padding:0 5px;margin:0;background:none;box-shadow:none;border-radius:12px;border:0;color:var(--cream);gap:4px;font:600 15px/1.2 var(--ui,sans-serif);letter-spacing:0;white-space:nowrap;touch-action:manipulation}
+#game.handDesk .artHead button .icon{width:24px;height:24px}
+#game.handDesk .artHead button.takeArt{background:#fff5d8;color:#214e42;padding-inline:13px}
+#game.handDesk .artHead button:active,#game.handDesk #tools button:active{background-color:#a2bd953a;transform:scale(.97)}
+#game.handDesk #tools{width:100%;bottom:var(--pad-space);padding:0 3%;z-index:4;align-items:stretch}
+#game.handDesk .playTray{display:grid;width:100%;gap:3px;box-sizing:border-box;padding:6px 9px;background:#143b32f5;border:1px solid #e1cfaa69;border-radius:22px;box-shadow:0 6px 25px #211a1266;color:#f9eed4}
+#game.handDesk .artLine,#game.handDesk .playTray nav{display:flex;align-items:center;justify-content:space-around;gap:6px;padding:0 4px}
+#game.handDesk .artLine{min-height:42px;border-bottom:1px solid #e6d3ab36;justify-content:space-between;padding-bottom:2px}
+#game.handDesk .artLine>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 clamp(15px,4.6cqw,18px)/1.4 var(--serif,serif)}
+#game.handDesk .playTray small{font:500 clamp(13px,3.6cqw,15px)/1.35 var(--ui,sans-serif);color:#e0d5bb;font-variant-numeric:tabular-nums}
+#game.handDesk .playTray nav{border-top:1px solid #e6d3ab36}
+#game.handDesk #tools .playTray nav button{flex:1;font-size:14px;color:#f7e4b4}
+#game.handDesk #tools .playTray nav button .icon{display:none}
+#game.handDesk #tools button.artAdd{color:#fce6a2;padding:0 4px;font-size:14px}
+#game.handDesk .artKeys{display:flex;gap:3px;align-items:center;justify-content:space-between}
+#game.handDesk #tools .artKeys>button{flex:1;padding:5px 0;flex-direction:column;min-height:56px;font-size:14px}
+#game.handDesk #tools .artKeys>button .icon{width:25px;height:25px}
+#game.handDesk #tools .artKeys button:disabled,#game.handDesk #tools nav button:disabled{opacity:.45}
+#game.handDesk .mossSwatches{display:grid;width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#game.handDesk #tools .mossSwatches button{flex-direction:column;font-size:14px;height:56px}
+#game.handDesk #tools .mossSwatches .icon{height:21px;width:21px}
+#game.handDesk #tools .mossSwatches button[aria-pressed=true]{color:#173a31;background:#f8efd9}
+#game.handDesk .swatch{display:block;width:30px;height:21px;border-radius:52% 34% 48% 43%;background:repeating-linear-gradient(41deg,#fddfa1 0 2px,#c7924f 3px 5px,#e1c17e 5px 7px);box-shadow:inset 0 1px #fef0cb,inset 0 -3px #80502161,0 1px 4px #4a2d183c}
+#game.handDesk .fibre2{background:repeating-linear-gradient(141deg,#e0b384 0 2px,#8d552b 3px 5px,#bd7c42 5px 7px)}
+#game.handDesk:not(.building):not(.workshop) #message{top:auto;z-index:3;left:0;right:0;width:100%;bottom:calc(var(--bench-h) + var(--pad-space) + 10px);padding:0 8px;justify-content:center}
+#game.handDesk .artTip{font:600 14px/1.45 var(--ui,sans-serif);color:#fffae7;letter-spacing:.01em;background:#233c2cdc;padding:6px 12px;border-radius:14px;box-shadow:0 2px 14px #31201333}
+#game.handDesk #spots{z-index:2}
+#game.handDesk #spots button{position:absolute;transform:translate(-50%,-50%);touch-action:none;border:0;min-width:0;min-height:0;margin:0;padding:0;box-shadow:none;width:46px;height:46px;background:none;border-radius:50%}
+#game.handDesk #spots .dishPoint{width:64px;height:64px;border:1px dashed #fff9d68f;cursor:grab}
+#game.handDesk #spots .dishPoint.picked{border:2px solid #fffbd5;box-shadow:0 0 0 1px #6b491375,inset 0 0 7px #ffeda59e}
+#game.handDesk #spots.artOutside .picked{border:3px dashed #a83d21}
+#game.handDesk #spots .dishPoint span{font:700 13px/20px var(--ui,sans-serif);position:absolute;border:1px solid #fffbe9e0;right:-5px;top:-7px;width:22px;height:22px;background:#265142;color:#fffbea;border-radius:13px}
+#game.handDesk #spots .dishPoint.picked span{background:#f6da9e;color:#443a1c}
+#game.handDesk #spots .pegPoint{background:#fffaeac9;color:#254e3f;font-weight:600;font-size:20px;border:1px dashed #345544;box-shadow:0 1px 5px #1938292e;width:43px;height:43px}
+#game.handDesk #spots .fibrePoint:not(.covered):after{content:"";position:absolute;inset:17px;border:1px solid #fff6c8;background:#41322056;box-shadow:0 0 0 1px #5f4123a8;border-radius:50%}
+#game #modal .artList,#game #modal .artPay{display:grid;gap:9px;min-width:0;color:#214e42}
+#game #modal .artList>small,#game #modal .artPay small,#game #modal .artList .artRow small{font:500 14px/1.4 var(--ui,sans-serif);display:block;color:#6a553d}
+#game #modal .artList button,#game #modal .artPay button,#game #modal .nudgeArt button{display:flex;align-items:center;gap:6px;justify-content:center;border:1px solid #cdbfa5;background:#fffbf0;min-width:0;padding:7px 10px;color:#254a3e;font-size:15px;line-height:1.3;min-height:46px;border-radius:14px;margin:0;box-shadow:none}
+#game #modal .artList .artRow span{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left}
+#game #modal .artList .artRow i{width:62px;height:62px;background-size:cover;background-position:center;border-radius:13px;display:block;flex:0 0 auto}
+#game #modal .artList .artRow strong{font-size:20px}
+#game #modal .artList .artRow.chosen{background:#e5edd5;border-color:#83a789}
+#game #modal .artDone{position:sticky;top:-1px;background:#faf6eb;padding-bottom:5px;z-index:2}
+#game #modal .artDone button,#game #modal .artPay .artMain{width:100%;background:#214e42;border:0;color:#fffbe9;min-height:50px}
+#game #modal .artList .artPages,#game #modal .payLine,#game #modal .artPay header{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#214e42;font:600 16px/1.4 var(--ui,sans-serif)}
+#game #modal .artPay header{background:#ecebd8;padding:10px;border-radius:14px;justify-content:flex-start}
+#game #modal .artPay header .walkArt{width:56px;flex-shrink:0}
+#game #modal .artPay .namesLine{display:flex;flex-wrap:wrap;gap:5px 12px}
+#game #modal .artPay .dishMap div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#game #modal .artPay .dishMap [aria-pressed=true]{background:#215142;color:#fff9e3}
+#game #modal .artPay .payLine{padding:11px 0;border-block:1px solid #ddd3bc}
+#game #modal .artList .artPages button{width:48px}
+#game #modal .artPay .dishMap summary{padding-block:10px;cursor:pointer}
+#game #modal .nudgeArt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#game #modal .nudgeArt button:nth-child(1){grid-area:1/2}
+#game #modal .nudgeArt button:nth-child(2){grid-area:2/1}
+#game #modal .nudgeArt button:nth-child(3){grid-area:2/2}
+#game #modal .nudgeArt button:nth-child(4){grid-area:2/3}
+#game #modal .nudgeArt button:nth-child(5){grid-area:3/2}
+@media(max-height:460px) and (orientation:landscape){
+ #game.handDesk{width:min(100vw,950px)}
+ #game.handDesk #tools{left:auto;right:0;top:63px;bottom:6px;width:48%;padding:0 7px}
+ #game.handDesk .playTray{gap:0;padding:4px 6px}
+ #game.handDesk:not(.building):not(.workshop) #message{width:50%;bottom:8px}
+ #game.handDesk .artTip{font-size:13px;text-align:center}
+ #game.handDesk #tools .artKeys>button{min-width:37px;font-size:13px}
+}

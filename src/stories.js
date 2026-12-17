@@ -51,9 +51,12 @@
   if(!act&&net.protection&&!net.protection.bound&&!net.protection.rescueUntil&&!D.read(coachSlot()+'.save')&&s.plants.some(q=>G.grade(q)>0||q.morph)){
    act='protection';icon='keep';hint='珍貴新收藏';label='保管進度'
   }
-  if(!act)return;
+  if(!act)return suggestWalk();
   const card=document.createElement('div');card.id='gardenGuide';card.setAttribute('role','group');card.setAttribute('aria-label','園藝助手阿芽');
   card.innerHTML=`<button data-a="${act}" data-v="${value}">${Wharf.icon(icon)}<span>${hint}</span><b>${label} ›</b></button><button aria-label="略過這次提示" data-a="skipGuide" data-v="${act}">×</button>`;
+  attachGuide(card)
+ }
+ function attachGuide(card){
   // Mobile browsers may suppress the compatibility click just after a drag.
   // Accept only an end on the same button, with no intervening swipe.
   let touch=null;

@@ -9,7 +9,7 @@ async function startGardenApp(){
   GardenGate.gate(A,true);return
  }
  const entry=practice?null:GardenDoor.entry==='showcase'?await GardenGate.choose(A):GardenDoor.entry;
- let routeAfterJoin=entry==='garden'?['water','audio','tw','atlas'].find(k=>params.has(k)):'';
+ let routeAfterJoin=entry==='garden'?['water','audio','tw','atlas','photo','prints','ideas'].find(k=>params.has(k)):'';
  const lesson=practice&&params.has('lesson')?GardenGate.match(params):null;
  let anchor=0,nextCheck=0;
  const now=()=>net?Math.floor(net.now+performance.now()-anchor):Date.now();
@@ -331,6 +331,7 @@ async function startGardenApp(){
   placed.push(answer);return answer
  }
  function locate(){
+  if(mode==='craft')return locateCraft();
   if(mode==='pouring')return locateWater();
   if(mode==='framing')return locatePicture();
   if(mode==='yard'){yardLocate();return}
@@ -411,6 +412,7 @@ async function startGardenApp(){
   showGuide();save();
  }
  function home(){
+  endCraft();
   if(wetDesk)releaseWater();
   if(folio){folio=null;A.classList.remove('photograph');view.tableLens(null);view.reset()}
   picking=null;patrolReturn=false;
@@ -567,6 +569,7 @@ async function startGardenApp(){
    }else $('message').innerHTML='<button class="bubble floralHint" data-a="flowers">🌼 <span class="txt">'+caption+'</span> ›</button>'
   }
   if(!['select','dry','tray','root','rooted','bud','splitdry','splittray','splitroot','splitready'].includes(p.phase))$('side').innerHTML+='<button data-a="orbit" aria-label="旋轉一圈">360°</button>';
+  if(net&&pluckableGrass(p))$('side').innerHTML+=careButton('weed',Wharf.icon('sprout')+'<small>拔草</small>',p.id,'sunSide','aria-label="拔雜草"');
   if(!net&&!G.finished(p)){
    const weed=grassCount(p),pour=p.soaked&&G.raining(s,p,now());
    if(weed||p.tipped||pour||p.rescued){
@@ -604,7 +607,7 @@ async function startGardenApp(){
  function palette(cell=null){
   dest=cell;
   const price=v=>practice?'':Wharf.cash(G.construction[v]);
-  const controls=net?'':`<div class="climateNav">${careButton(cell!==null?'environment':'climateMap',Wharf.icon('lamp')+'架區環境',cell??'')}${careButton('sky',Wharf.icon('sky')+'天氣站')}</div>`;
+  const controls=net&&mode==='home'?'<div class="craftShortcuts">'+['dish','moss','picket'].map(k=>careButton('walkGo',walkArt(k)+walkTitle[k],k)).join('')+'</div>':net?'':`<div class="climateNav">${careButton(cell!==null?'environment':'climateMap',Wharf.icon('lamp')+'架區環境',cell??'')}${careButton('sky',Wharf.icon('sky')+'天氣站')}</div>`;
   const choices=paletteItems.slice(1).map((v,i)=>`<button data-a="build" data-v="${i+1}" class="choice" aria-label="${labels[i+1]}${practice?'':' '+G.construction[v]+' 金幣'}"><span data-sample="${i+1}"></span><b>${labels[i+1]}</b>${price(v)}</button>`).join('');
   const helpers=`<div class="fitControls">
    <button data-a="build" data-v="0" class="choice">${Wharf.icon('clear')}<span>清空設施</span></button>
@@ -651,7 +654,7 @@ async function startGardenApp(){
    const n=page*25+j,id=i+n*G.N,q=map.get(id),signal=q&&rackNeed(q);
    return rackBtn('seat',id,q?`<span data-portrait="${q.id}"></span><i>${signal?signal.icon:attention(q)?'⚠':q.wet?'💧':shortcut(q)==='cut'?'✂':shortcut(q)==='leaf'?'🍃':''}</i><small>#${q.id}</small>`:`＋<small>${1+n%50}</small>`,`${!q&&solo?'disabled':''} ${signal?'class="rackHelp"':''} aria-label="${q?tag(q)+(signal?' '+signal.label:''):'空位 '+(1+n%50)}"`)
   }).join('');
-  open(`${i+1} 區 · ${pots.length} 盆`, `${mode==='home'&&!solo?moveCall(i+page*25*G.N):''}${rackCallout(pots)}<div class="rackMenu">${rackBtn('zones',0,'全園')}<select id="rackNum" aria-label="盆架">${Array.from({length:12},(_,k)=>`<option value="${k}" ${k===Math.floor(page/2)?'selected':''}>${k+1} 架 · ${pots.filter(q=>Math.floor(q.slot/G.N/50)===k).length}/50</option>`).join('')}</select>${rackBtn('rackPage',page^1,page%2?'前半':'後半')}</div>
+  open(`${i+1} 區 · ${pots.length} 盆`, `${dishActions(i)}${mode==='home'&&!solo?moveCall(i+page*25*G.N):''}${rackCallout(pots)}<div class="rackMenu">${rackBtn('zones',0,'全園')}<select id="rackNum" aria-label="盆架">${Array.from({length:12},(_,k)=>`<option value="${k}" ${k===Math.floor(page/2)?'selected':''}>${k+1} 架 · ${pots.filter(q=>Math.floor(q.slot/G.N/50)===k).length}/50</option>`).join('')}</select>${rackBtn('rackPage',page^1,page%2?'前半':'後半')}</div>
   <small class="rackTotal">${practice?'新手村提供架位':(G.fee(s,i+Math.floor(page/2)*50*G.N)?'首次開架 🪙 20':'✓ 已開架')+'　餘額 🪙 '+s.cash}</small><div class="rackGrid">${grid}</div><div class="rackMenu">${rackBtn('rackPage',(page+23)%24,'‹')}<strong>${mode==='place'?'點空位放母株':mode==='move'?(source?'選位置或交換':'選一盆搬家'):page%2?'26–50 · 點盆照護':'1–25 · 點盆照護'}</strong>${rackBtn('rackPage',(page+1)%24,'›')}</div>
   <div class="climateNav">${careButton('environment',Wharf.icon('sky')+'架區光雨',i)}${careButton('sky',Wharf.icon('wind')+'防風巡園')}</div>${!practice&&mode==='home'&&pots.some(q=>Math.floor(q.slot/G.N/50)===Math.floor(page/2))?'<button class="rackShower" data-a="waterDesk" data-v="rack">'+Wharf.icon('hose')+'澆這一架</button>':''}${mode==='home'&&pots.length===1?displayOption(pots[0]):''}`);
   const queue=[...modal.querySelectorAll('[data-portrait]')].sort((a,b)=>Number(b.parentElement.classList.contains('rackHelp'))-Number(a.parentElement.classList.contains('rackHelp')));
@@ -736,7 +739,7 @@ async function startGardenApp(){
   <details><summary>時間與存檔</summary><p>正式園和好友房由伺服器分別存檔，花園時間是現實的 10 倍。請固定用同一個瀏覽器，清掉 Cookie 可能找不回花園。新手村進度獨立。</p><p>水量、等待時間、芽數和成長速度是遊戲設定。實際照護要看盆器、介質和植株。</p></details>`);
  }
  function album(){
-  open('巨無霸相簿',btn('bloomLibrary','🌼 花信簿 · '+(s.flowers?.length||0)+' / '+Object.keys(G.flowers).length)+(s.album.length?`<div class="photos">${s.album.map(p=>`<button data-a="photo" data-v="${p.id}"><img src="${p.image}" alt="多肉展示株"><b class="txt">${tag(p)} · ${p.heads} 頭</b></button>`).join('')}</div>`:
+  open('巨無霸相簿',(net?btn('walkAlbum',Wharf.icon('album')+' 我的相片'):'')+btn('bloomLibrary','🌼 花信簿 · '+(s.flowers?.length||0)+' / '+Object.keys(G.flowers).length)+(s.album.length?`<div class="photos">${s.album.map(p=>`<button data-a="photo" data-v="${p.id}"><img src="${p.image}" alt="多肉展示株"><b class="txt">${tag(p)} · ${p.heads} 頭</b></button>`).join('')}</div>`:
     `<div class="empty">${I('plant')}${I('camera')}</div><p class="txt">養成展示株後，點相機留下這一盆。</p>`));
  }
  let watch=null,frameLeaf=-1;
@@ -1031,7 +1034,8 @@ async function startGardenApp(){
  function handle(a,v){
   if(mode==='pouring'&&wetDesk&&a==='waterBack'&&wetDesk.pending){wetDesk.stop=true;waterMessage('正在收水…');return}
   if(busy)return;
-  if(!practice&&(sunAction(a,v)||guideAction(a,v)||keeperAction(a,v)||storyAction(a,v)))return;
+  if(letterAction(a,v))return;
+  if(!practice&&(printActions(a,v)||craftAction(a,v)||leisureAction(a,v)||gardenWeeding(a,v)||sunAction(a,v)||guideAction(a,v)||keeperAction(a,v)||storyAction(a,v)))return;
   if(a==='rejoin'&&!practice){
    if(!net&&entry==='room'&&!pendingRoom)return lobby();
    dismiss();return refreshRoom(pendingRoom||net?.room||'PUBLIC',false)
@@ -1206,7 +1210,7 @@ async function startGardenApp(){
    case 'album':album();break;
    case 'photo':{
     const shot=s.album.find(t=>t.id===n);
-    open('成長紀錄',`<img class="shot" src="${shot.image}" alt="展示株"><div class="then">${shot.before?`<img src="${shot.before}" alt="初次澆水前">${I('right')}`:''}<p class="txt">${tag(shot)} · ${shot.heads} 頭 · ${shot.cycles} 次照護<br>${shot.log.join(' → ')}</p></div><div class="settings">${b('album','album','相簿','choice','',true)}${b('enter','plant','回到這盆','choice',shot.id,true)}</div>`);break;
+    open('成長紀錄',`<img class="shot" src="${shot.image}" alt="展示株"> ${letterKey('letterOld')}<div class="then">${shot.before?`<img src="${shot.before}" alt="初次澆水前">${I('right')}`:''}<p class="txt">${tag(shot)} · ${shot.heads} 頭 · ${shot.cycles} 次照護<br>${shot.log.join(' → ')}</p></div><div class="settings">${b('album','album','相簿','choice','',true)}${b('enter','plant','回到這盆','choice',shot.id,true)}</div>`);break;
    }
 
   }
@@ -1454,7 +1458,7 @@ async function startGardenApp(){
   line('我的開心多肉園   ✦   '+G.hallmark(q),956,32,'#9c5436');
   const blob=await new Promise(resolve=>c.toBlob(resolve));
   shared=new File([blob],'我的開心多肉園-'+q.id+'.png',{type:'image/png'});
-  open('分享這盆',`<img class="shot" style="max-height:46dvh;object-fit:contain" src="${c.toDataURL()}"><button class="merch" data-a="send">${Wharf.icon('share')}分享圖片</button><a class="shareDownload" download="${shared.name}" href="${c.toDataURL()}">${Wharf.icon('setdown')}儲存圖卡</a>`);
+  open('分享這盆',`<img class="shot" style="max-height:46dvh;object-fit:contain" src="${c.toDataURL()}">${letterKey('letterOld')}<button class="merch" data-a="send">${Wharf.icon('share')}分享圖片</button><a class="shareDownload" download="${shared.name}" href="${c.toDataURL()}">${Wharf.icon('setdown')}儲存圖卡</a>`);
  }
  async function sendCard(){
   const data={files:[shared]};
@@ -1504,6 +1508,9 @@ async function startGardenApp(){
   const k=routeAfterJoin;routeAfterJoin='';
   if(k==='water')openWater('hose');
   else if(k==='audio')soundPanel();
+  else if(k==='photo')goWalk('photo');
+  else if(k==='prints')walkAlbum();
+  else if(k==='ideas')walkList();
   else if(k==='atlas'||k==='tw'){if(k==='tw')bookFilter='tw';atlas()}
  }
  async function refreshRoom(room=net?.room,showMarket=true){
@@ -1622,7 +1629,7 @@ async function startGardenApp(){
  }
  async function tick(){
   if(document.hidden||practice||entry&&!net||$('doorSheet')?.open)return;
-  rollPost();tickLots();refreshProgress();tickSun();
+  rollPost();tickLots();refreshProgress();tickSun();walkTimer();
   if(mode==='loose'||mode==='wounds')return tickExtra();
   if(mode==='clinic')return tickClinic();
   if(mode==='variants')return tickTrait();
@@ -1636,7 +1643,8 @@ async function startGardenApp(){
   }
   const stamp=!net?Math.floor((t-s.epoch)/360000):0,changedHour=stamp!==(watering?watering.hour:lastHour);
   if(watering)watering.hour=stamp;else lastHour=stamp;
-  if(!changedHour&&!s.plants.some(q=>!q.offer&&(G.waterDeadline(q)?G.waterDeadline(q)<=t:q.loose?.some(l=>l.until&&l.until<=t)||(G.afterCut(q)?.until&&G.afterCut(q).until<=t)||(q.exam?.until&&q.exam.until<=t)||(q.arrivalAt&&q.arrivalAt<=t&&q.phase==='idle'&&!q.rot&&!q.exam&&!q.peck&&!q.ivory&&!G.finished(q))||(q.whiteDue&&q.whiteDue<=t)||(q.fadeAt&&q.fadeAt<=t)||(q.flowerAt&&q.flowerAt<=t)||(q.due&&q.due<=t)||(q.waterDue&&q.waterDue<=t)||(G.partner(q)?.due&&G.partner(q).due<=t)||q.pending?.some(r=>r.due&&r.due<=t))))return;
+  const scatterDue=net&&s.rimDay&&G.day(s,t)>s.rimDay;
+  if(!changedHour&&!scatterDue&&!s.plants.some(q=>!q.offer&&(G.waterDeadline(q)?G.waterDeadline(q)<=t:q.loose?.some(l=>l.until&&l.until<=t)||(G.afterCut(q)?.until&&G.afterCut(q).until<=t)||(q.exam?.until&&q.exam.until<=t)||(q.arrivalAt&&q.arrivalAt<=t&&q.phase==='idle'&&!q.rot&&!q.exam&&!q.peck&&!q.ivory&&!G.finished(q))||(q.whiteDue&&q.whiteDue<=t)||(q.fadeAt&&q.fadeAt<=t)||(q.flowerAt&&q.flowerAt<=t)||(q.due&&q.due<=t)||(q.waterDue&&q.waterDue<=t)||(G.partner(q)?.due&&G.partner(q).due<=t)||q.pending?.some(r=>r.due&&r.due<=t))))return;
   const id=s.focus,prior=current()?.log.length,oldPhase=current()?.phase;
   let changed=true;
   if(net){
@@ -1740,7 +1748,7 @@ async function startGardenApp(){
  A.addEventListener('pointerdown',e=>{
   handledTap=null;
   if(e.target.closest('#gardenGuide')){ignoreUntil=0;return}
-  if(mode==='pouring'||modal.open||e.target.closest('header,section,#side,#message,.headTarget')||e.button!==0)return;
+  if(mode==='craft'||mode==='pouring'||modal.open||e.target.closest('header,section,#side,#message,.headTarget')||e.button!==0)return;
   const q=coords(e);contacts.set(e.pointerId,q);
   if(contacts.size>1){
    prior=distance();
@@ -1821,7 +1829,7 @@ async function startGardenApp(){
  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
  $('view').addEventListener('click',e=>{
   if(performance.now()<ignoreUntil||handledTap)return;
-  if(['pouring','catalogue','variants','clinic','reviewCare','loose','wounds','paper','yard','framing'].includes(mode))return;
+  if(['craft','pouring','catalogue','variants','clinic','reviewCare','loose','wounds','paper','yard','framing'].includes(mode))return;
   if(mode==='exhibit'){
    if(watch){const pos=coords(e),id=view.hit(current(),pos.x,pos.y);if(id!=null){watch.id=id;drawWatch()}}
    return

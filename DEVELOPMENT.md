@@ -57,3 +57,10 @@ node qa/endurance.cjs
 這些畫面來自瀏覽器模擬觸控，使用測試植株與隔離帳本。沒有實機或商店發行驗證。
 
 [巡園與葉插](qa/preview-site-patrol.png)　[發根與分盆](qa/preview-site-growth.png)　[再次澆水](qa/preview-site-repeat.png)　[根部巡診](qa/preview-site-clinic.png)
+
+## 題字、組盆和花園小事
+
+- [花園小事](src/leisure.js)依伺服器的植株狀態列出下一件事。[工作台](src/craft.js)和[桌面組盆](src/earthenware.js)共用同一批實際植株模型。展示托盤沿用各植株的編號和格位。玩家選擇才提交，伺服器重算報價與空位。
+- [原圖和相簿](src/prints.js)由使用者操作寫入 IndexedDB 的 `garden-prints`，依房間與園主分開。題字照片保存原始 PNG、排版資料與成品 PNG。每次編輯另存新紀錄。[題字](src/lettering.js)只在點開時從本站讀取 [明體](artwork/README.md#留影題字)。字型載入失敗時可以繼續用裝置字型。
+- `node qa/run-ux.cjs idle-guide craft lettered print-safety` 測試拔草、組盆、鋪苔、護欄、題字、輸出與容量。加 `--site` 時僅取公開靜態檔，資料與交易仍在隔離帳本。三個直達網址均需玩家點擊進園，首次先放入幼苗，遇到正在泡盆則優先提盆。
+- `node qa/endurance.cjs --postcards` 在一般 30 分鐘循環中再加入組盆試擺、鋪苔、拍照、題字、合成與取消，檢查是否殘留 WebGL 資源或多出存檔寫入。

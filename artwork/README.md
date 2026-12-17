@@ -10,9 +10,16 @@
 | [timber.png](timber.png) | [timber.webp](timber.webp) | 工作桌木紋、俯視取葉的桌面 |
 | [bower.png](bower.png) | [bower.webp](bower.webp) | 花園遠景、窗台和熟睡的貓 |
 
-[桌景與光影](../src/terrace.js)、[桌上設施](../src/world.js)、[葉面與盆土](../src/ceramics.js)、[圖示與金幣](../src/wharf.js) 和 [排版](../src/wharf.css) 分開維護。由 [build.cjs](../build.cjs) 把 WebP、字型及授權內嵌到單一 HTML。遊戲執行期間不向繪圖服務或字型供應商連線。
+[桌景與光影](../src/terrace.js)、[桌上設施](../src/world.js)、[葉面與盆土](../src/ceramics.js)、[圖示與金幣](../src/wharf.js) 和 [排版](../src/wharf.css) 分開維護。由 [build.cjs](../build.cjs) 產生含授權的建置檔，遊戲依需要從同一站台讀取 WebP 和 WOFF2。遊戲執行期間不向繪圖服務或字型供應商連線。
 
 標題使用 [Noto Serif TC 的 600 字重子集](NotoSerifTC-600-ui.woff2)，透過 [Google Fonts CSS2 的文字子集功能](https://developers.google.com/fonts/docs/css2) 取得。參見 [SIL Open Font License 授權原文](https://raw.githubusercontent.com/google/fonts/main/ofl/notoseriftc/OFL.txt) 和[本機副本](NotoSerifTC-OFL.txt)。玩家自訂姓名等額外字形依系統字型顯示。
+
+### 留影題字
+
+按下「題字排版」才載入 [Noto Serif TC 600](NotoSerifTC-600-v37.woff2)，預覽與輸出共用同一個字型。資料來源為 [Google Fonts 的字型紀錄](https://raw.githubusercontent.com/google/fonts/main/ofl/notoseriftc/METADATA.pb) 與 [v37 靜態字型](https://fonts.gstatic.com/s/notoseriftc/v37/XLYzIZb5bJNDGYxLBibeHZ0BnHwmuanx8cUaGX-EN-pD.ttf)。字型版號 2.003-H1。原檔版權屬 Adobe，依上方 SIL Open Font License 1.1 散布。使用 FontTools 4.69.1 與 Brotli 1.2.1 轉為 WOFF2，保留原始時間戳與 20,748 個字元對應。字庫沒有的字及裝置無法載入的情形會使用系統字型。遊戲不將玩家題字傳給字型提供者。
+
+- TTF SHA-256 `030ecc99c2283c60f199ba528c75932df655e61c329a5db92ad1a7a881340535`
+- WOFF2 SHA-256 `935f24b1525bce514025b682c2f7274e055e7a642ff113c0a7092998c7a983f9`
 
 ## 內建 imagegen 提示詞
 

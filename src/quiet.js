@@ -39,7 +39,7 @@
     if(group.length||c.decor||c.base||c.plan)areas.push(i)
    }
    if(!areas.length){alertBox('先放一盆或布置桌面');return true}
-   folio={areas,at:-1};mode='framing';clearTimeout(gestureTimer);stopVoice();
+   $('gardenGuide')?.remove();folio={areas,at:-1};mode='framing';clearTimeout(gestureTimer);stopVoice();
    A.classList.add('photograph');frameArea(-1);return true
   }
   if(mode==='framing'&&folio){
@@ -104,10 +104,16 @@
   const place=folio.at<0?'全桌':'第'+(folio.at+1)+'區';
   printFrame(shot,'花園留影','多肉園-'+(s.page+1)+'-'+place+'.png')
  }
- function printFrame(shot,title,filename){
-  open(title,`<figure class="picturePrint"><img alt="剛拍下的多肉園"><figcaption>可長按相片儲存，或下載原圖。</figcaption>
-   <a download="${filename}">${Wharf.icon('setdown')}儲存相片</a></figure>`);
-  const fig=modal.querySelector('.picturePrint');fig.querySelector('img').src=shot;fig.querySelector('a').href=shot
+ function printFrame(shot,title,filename,id='',source=shot,layout=null,draft=null){
+  open(title,`<figure class="picturePrint"><img alt="多肉園留影">
+   ${letterKey('letterBegin',id?'編輯副本':layout?'調整題字':'題字排版')}
+   ${localPrintTools(id)}
+   <div class="printLinks"><a download>${Wharf.icon('setdown')}${layout?'下載成品':'下載原圖'}</a>${layout?'<button data-a="letterRaw">看原圖</button>':''}</div></figure>`);
+  const fig=modal.querySelector('.picturePrint'),a=fig.querySelector('a');
+  fig._print={shot,title,filename,id,source,layout,draft};
+  fig.querySelector('img').src=a.href=shot;
+  a.download=layout?filename.replace(/\.png$/, '')+'-題字.png':filename;
+  if(layout)offerPrintShare(fig)
  }
  document.addEventListener('keydown',e=>{
   if(mode!=='framing'||!folio||modal.open||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -127,7 +133,7 @@
    body=`<button class="seedLater" data-a="saveSeed">${I('plant')}先收進花房</button>`+row(soundKey,clock,more)
   }else if(!p){
    const offer=G.missionPage(s,now())?.ready,amount=s.plants.filter(q=>attention(q)).length;
-   body=(ready&&s.page===0?`<button class="seedLater" data-a="placeSeed">${I('leaf')}安置${G.profile(ready).name}</button>`:'')+
+   body=(net&&mode==='home'?'<button class="gardenIdeas" data-a="walkList">'+walkArt('dish')+'<b>花園小事</b><small>拍照 · 組盆 · 拔草</small> ›</button>':'')+(ready&&s.page===0?`<button class="seedLater" data-a="placeSeed">${I('leaf')}安置${G.profile(ready).name}</button>`:'')+
     row(item('quests','任務'+(offer?' · '+offer:''),'🎁'),item('friends','玩家市集','🤝'),book,
      item('shelf','巡園'+(amount?' · '+amount:''),'i:zoom','all'),item('yardAll','庭院來客','🐾'),basics,
      item('dna','育種分享','🧬'),net?clock:item('sky','天氣','🌦️'),item('roof','換棚色','i:roof'))+

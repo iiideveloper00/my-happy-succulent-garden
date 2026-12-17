@@ -1,0 +1,82 @@
+/* The print room. The draft is painted at output resolution, then scaled to
+   the available space. Browser controls and handles are never in the PNG. */
+#game #modal:has(.picturePrint){width:min(94vw,458px);max-height:95dvh}
+#game #modal:has(.picturePrint) .head{min-height:52px;padding:4px 10px 4px 17px}
+#game #modal .picturePrint{gap:7px}
+#game #modal .picturePrint:has(.printTools) img{height:min(54dvh,calc(94dvh - 264px),570px);min-height:112px}
+#game #modal .picturePrint .printLinks{display:flex;width:100%;justify-content:space-evenly;align-items:center;gap:4px}
+#game #modal .printLinks :is(a,button){display:inline-flex;flex:0 1 auto;min-height:44px;max-width:100%;width:auto;justify-content:center;min-width:0;align-items:center;gap:4px;padding:3px 4px;box-shadow:none;border:0;border-radius:5px;background:none;color:#245244;font:600 14px/1.3 var(--ui,sans-serif);text-decoration:underline;text-underline-offset:4px}
+#game #modal .rawOriginal :is(.printShare,.printTools [data-a=printSave]){display:none}
+#game #modal .rawOriginal .printTools:has([data-a=printSave]){grid-template-columns:1fr}
+#game #modal .picturePrint:has(.printTools) .printLinks a{padding:3px 4px}
+#game #modal button.letterEntry{width:100%;min-height:46px;display:flex;gap:10px;align-items:center;margin:0;border:none;border-radius:12px;font:600 18px/1.2 var(--serif);letter-spacing:.09em;color:#fffae9;background:#214e42;box-shadow:none}
+#game #modal button.letterEntry svg{width:23px;height:23px;stroke:#f8d79d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#game #modal .picturePrint .printTools button:first-child{border:1px solid #ccb896;background:#fffaf1;color:#204d3f}
+#game #modal:has(.letterPress){width:min(96vw,485px);max-height:calc(98dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:15px;background:#fbf7ee}
+#game #modal:has(.letterPress) .inside{padding:0;scroll-padding-block:12px}
+#game #modal:has(.letterPress)>.head{min-height:52px;padding:4px 9px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 62px;gap:5px;font:600 19px/1.35 var(--serif);text-align:center}
+#game #modal:has(.letterPress)>.head button{margin:0;box-shadow:none}
+#game #modal:has(.letterPress)>.head .inkDone{width:62px;height:44px;min-width:0;border-radius:10px;background:#f6e5bc;color:#264836;font:700 16px/1 var(--ui,sans-serif)}
+#game #modal:has(.letterPress) button:disabled{opacity:.55}
+.letterPress{--book:GardenLetter,"Songti TC","Noto Serif CJK TC",PMingLiU,serif;--border:#d3c5aa;--pen:#214e42;display:grid;grid-template-columns:minmax(0,1fr);min-height:0;color:var(--pen);font-family:var(--ui,sans-serif)}
+#game #modal .letterPress [hidden],#game #modal .letterPress.hasInk .inkIdea,#game #modal .letterPress:not(.hasInk) .inkSteps{display:none!important}
+.letterPress .inkStudio{min-height:135px;height:min(56dvh,calc(96dvh - 300px),580px);position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 45% 57%,#456358,#233f37 84%);padding:12px}
+#game #modal .letterPress .inkStudio canvas{position:static;inset:auto;height:auto;width:auto;max-width:100%;max-height:100%;display:block;object-fit:contain;cursor:grab;touch-action:none;box-shadow:1px 5px 13px #0d1b1999;user-select:none;-webkit-user-callout:none}
+.letterPress .inkStudio{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.letterPress:not([data-ready]) canvas{visibility:hidden}
+.inkStudio canvas:active{cursor:grabbing}
+.inkStudio .inkHandle{position:absolute;pointer-events:none;border:1px dashed #fff9ef;box-shadow:0 0 0 1px #26413980}
+.inkStudio small{position:absolute;inset:auto 12px;text-align:center;color:#fff9ed;font-size:15px}
+#game #modal:has(.letterPress)>.head button.inkZoom{width:44px;height:44px;background:#ffffff0f;border-radius:50%;color:#fff4d5}
+#game #modal:has(.letterPress)>.head .inkZoom svg{height:22px;width:22px}
+#game #modal .letterPress button{min-width:44px;min-height:44px;display:flex;gap:5px;margin:0;padding:0 5px;border-radius:10px;border:1px solid transparent;background:none;box-shadow:none;color:var(--pen);font:600 15px/1.3 var(--ui,sans-serif)}
+.letterPress.inkInspect .inkInstruments{display:none}
+.letterPress.inkInspect .inkStudio{height:calc(96dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:6px}
+#game #modal .letterPress .inkInstruments{min-width:0;padding:0 14px 6px}
+#game #modal .letterPress .inkTabs{display:flex;gap:5px;border-bottom:1px solid var(--border)}
+#game #modal .letterPress .inkTabs button{position:relative;flex:1;font-size:16px;border-radius:0;letter-spacing:.085em;color:#6d6456}
+#game #modal .letterPress .inkTabs button[aria-pressed=true]{color:var(--pen)}
+.inkTabs button[aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;height:3px;left:14%;right:14%;border-radius:2px;background:#28604d}
+#game #modal .letterPress .inkLeaf{padding:9px 0 2px;display:grid;grid-template-rows:repeat(3,minmax(44px,auto));gap:6px;min-width:0}
+#game #modal .letterPress :is(input,textarea){border:1px solid var(--border);display:block;height:44px;min-height:44px;min-width:0;width:100%;max-width:100%;resize:none;user-select:text;-webkit-user-select:text;touch-action:pan-y;background:#ffffffb3;color:#223b31;padding:6px 12px;border-radius:11px;outline-offset:-1px;font:600 17px/1.4 var(--book)}
+#game #modal .letterPress textarea{height:58px;line-height:1.28;overflow:auto}
+#game #modal .letterPress :is(input,textarea):focus{outline:2px solid #528171}
+#game #modal .letterPress label{display:grid;grid-template-columns:58px minmax(0,1fr);min-width:0;padding:0;background:none;border:0;box-shadow:none;text-align:left;font:600 16px/1.4 var(--ui,sans-serif);letter-spacing:.1em;color:var(--pen)}
+#game #modal .letterPress [aria-label="印文"]{color:#a53d2a;letter-spacing:.09em}
+#game #modal .letterPress button[aria-pressed=true]:not(.inkTabs button){color:#fff9eb;background:var(--pen);border-color:var(--pen)}
+.letterPress :is(.inkRow,.inkIdea,.inkSteps,.inkColors,.inkCluster){display:flex;align-items:center;min-width:0;justify-content:space-between;gap:4px}
+.letterPress .inkCluster{gap:0;border-radius:11px;box-shadow:inset 0 0 0 1px var(--border);background:#fffdf6;justify-content:space-evenly;flex:0 1 46%}
+.letterPress .inkRow .inkCluster:last-child{flex-basis:51%}
+#game #modal .letterPress .inkRow .inkCluster button{flex:1}
+#game #modal .letterPress .inkCluster button svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#game #modal .letterPress .inkPapers button{flex:1;font-family:var(--book);gap:6px}
+#game #modal .letterPress .inkPapers svg{width:20px;fill:#a5aa8a;stroke-width:1.3}
+#game #modal .letterPress [data-a=inkSize]{flex:none;font-size:20px}
+.letterPress .inkSize{min-width:35px;text-align:center;font-size:15px}
+#game #modal .letterPress [data-a=inkFace][data-v="0"]{font-family:var(--book)}
+#game #modal .letterPress :is(.inkIdea,.inkSteps) button{padding:2px 4px;font-size:14px;min-width:0;flex:1;background:#efeadd;color:#5c4a34;font-family:var(--book)}
+#game #modal .letterPress .inkSteps button{font-family:var(--ui,sans-serif);font-weight:600}
+#game #modal .letterPress :is([data-a=inkCrop],[data-a=inkCorner],[data-a=inkDate]){padding:0 12px;flex:0 1 48%;border:1px solid var(--border)}
+#game #modal .letterPress .inkColors button{background:none!important;padding:6px;color:var(--pen);border-radius:50%}
+#game #modal .letterPress .inkColors button[aria-pressed=true]{border:2px solid var(--pen)}
+.inkColors i{width:26px;height:26px;display:block;border-radius:50%;box-shadow:inset 0 0 0 1px #5a422944;background:#1d4038}
+.inkColors .tone1 i{background:#fff8e5}
+.inkColors .tone2 i{background:#8d3727}
+.verticalInk .inkAlign svg{transform:rotate(90deg)}
+.letterPress .inkTip{font:500 13px/1.45 var(--ui,sans-serif);color:#6d5d43;text-align:center;padding:5px 0 2px;overflow-wrap:anywhere}
+@media(max-width:359px){
+ #game #modal .letterPress .inkInstruments{padding-inline:10px}
+ #game #modal .letterPress :is(.inkIdea,.inkSteps) button{font-size:13px;padding:0}
+ #game #modal:has(.picturePrint) .inside{padding:9px 10px}
+}
+@media(orientation:landscape) and (min-width:525px){
+ #game #modal:has(.letterPress){width:min(96vw,976px);max-width:none}
+ .letterPress:not(.inkInspect){grid-template-columns:minmax(0,1fr) minmax(290px,42%)}
+ .letterPress .inkStudio{height:min(76dvh,calc(96dvh - 62px),690px)}
+ .letterPress:not(.inkInspect) .inkInstruments{align-self:center}
+ .letterPress.inkInspect .inkStudio{height:calc(96dvh - 60px)}
+}
+@media(max-height:530px){
+ .letterPress .inkLeaf{gap:4px}
+ #game #modal .letterPress .inkTip{padding-top:2px}
+}

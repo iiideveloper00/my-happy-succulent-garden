@@ -213,6 +213,14 @@ function transaction(db,key,x){
    check(G.potKit(me),'餘額或資材空間不足');
   }else if(x.op==='supply'){
    check(G.supply(me,x.index),'餘額不足或資材庫已滿');
+  }else if(x.op==='setFence'){
+   check(G.setFence(me,x),'已裝過這款護欄或盆況有變，請重新核對')
+  }else if(x.op==='plantDish'){
+   check(G.plantDish(me,x,now),'架位、植株或組盆內容已改變，這次沒有扣款')
+  }else if(x.op==='splitDish'){
+   check(G.splitDish(me,x),'請先收回上架或借出的植株')
+  }else if(x.op==='handWeed'){
+   check(G.handWeed(me,x,now),'這株草的狀況有變，請先重新確認')
   }else if(x.op==='buySun'){
    check(G.stockSun(me,x.qty,x.price),'金幣或庫存有變，這次沒有購買')
   }else if(x.op==='useSun'){
@@ -285,12 +293,13 @@ function transaction(db,key,x){
    transfer(owner,me,item);
    if(!o.price&&p.slot<0)p.slot=owner.land.findIndex((_,i)=>G.empty(owner,i));
    for(const a of [me,owner]){a.history.unshift((a===me?'收到':'送出')+' '+msg);a.history.length=Math.min(10,a.history.length)}
-   G.marketCredit(owner,now);G.marketCredit(me,now);G.record(owner);owner.rev++;
+   G.marketCredit(owner,now);G.marketCredit(me,now);G.syncDishes(owner);G.record(owner);owner.rev++;
   }else check(false);
   changed=true;
  }
  if(me.invite&&!permitted(me,now)){delete me.invite;changed=true}
  for(const p of me.plants)if(enroll(db,me,p,now,'birth'))changed=true;
+ if(G.syncDishes(me))changed=true;
  if(changed){notebook.record(G,me,before,x,now);me.rev++}
  G.record(me);
  const offers=all.flatMap(a=>a.plants.filter(p=>p.offer).map(p=>{
@@ -347,7 +356,8 @@ function transaction(db,key,x){
   ...layoutFields,session:['legacy'],join:['checkReceipt','returning'],peek:[],checkGarden:[],issueCode:[],revokeCode:[],unbindKey:[],recover:['code'],
   keyBegin:['kind'],bindKey:['stamp','nonce','proof'],useKey:['stamp','nonce','proof'],careKit:['id','action','price'],registry:['page','all'],lineage:['seal'],trail:['seal'],retire:['id'],rename:['id','name','seal'],
   study:['id','kind'],claim:['category','index','day'],wholesale:['id','price','seal'],bid:['seal','price','close','previous'],
-  buySun:['qty','price'],useSun:['id','key','due','price'],
+  setFence:['page','id','rail','step','price'],plantDish:['page','index','step','layout','tone','moss','price','back'],splitDish:['page','index'],
+  handWeed:['id','index','step'],buySun:['qty','price'],useSun:['id','key','due','price'],
   orderBatch:['item','page','kind','index','qty','layout','to','ids','seats','price'],
   friend:['no','action'],kit:[],supply:['index'],purchase:['kind','index','to'],act:['id','action'],
   invite:['id','kind','visitor'],withdraw:['token'],visit:['owner','id','kind','token'],pass:['owner','id','kind','token'],

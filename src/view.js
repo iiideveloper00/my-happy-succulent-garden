@@ -14,7 +14,14 @@ function View(canvas){
  const wideRack=()=>scaleW>=scaleH*1.15&&closeSlot===null&&!isBench()&&!!canvas.parentElement?.querySelector('.quietGarden,.quietWork,.quietArrival');
  const rackYaw=()=>wideRack()?Math.PI/2+yaw*.38:yaw;
  const isBench=()=>view==='bench';
- let wateringRig=null;
+ let wateringRig=null,craftRig=null;
+ function craftStage(){
+  clear();orbitId++;activeID=0;editing=null;cutting=null;transitY=null;
+  if(!bench){bench=studio();scene.add(bench)}
+  switchScene('bench');
+  craftRig=GardenCraft.desk(contents,schedule,cam,bench.userData.board);
+  resize();return craftRig
+ }
  function waterStage(pots,tool,detail){
   clear();orbitId++;activeID=0;editing=null;cutting=null;transitY=null;
   switchScene('bench');if(bench)bench.visible=false;
@@ -50,8 +57,12 @@ function View(canvas){
   return x>=scaleW*(1+box.min.x)/2-13&&x<=scaleW*(1+box.max.x)/2+13&&y>=scaleH*(1-box.max.y)/2-14&&y<=scaleH*(1-box.min.y)/2+14
  }
  let tilt=.48,closeZoom=1,editing=null,exhibit=false,centerY=.89,topY=1.4;
- function render(){
+ function render(photoMode=false){
   if(!scaleH)return;
+  if(craftRig){
+   const span=craftRig.frame(scaleW,scaleH,photoMode===true);scenery.frame(1,span,scaleW/scaleH);
+   engine.render(scene,cam);updateUI();return
+  }
   if(wateringRig){
    const stage=wateringRig.frame(cam,scaleW,scaleH,performance.now());
    scenery.frame(stage.wall,stage.span,scaleW/scaleH);
@@ -118,6 +129,7 @@ function View(canvas){
   if(!nextFrame)nextFrame=requestAnimationFrame(()=>{nextFrame=0;render()});
  }
  function clear(){
+  craftRig=null;
   if(wateringRig){wateringRig.close();wateringRig=null;tilt=.48;closeZoom=1}
   if(exhibit){tilt=.48;closeZoom=1;exhibit=false;orbitId++}
   activeAnim++;
@@ -161,9 +173,15 @@ function View(canvas){
    const pots=Garden.zone(s,i),p=pots[0],rack=p&&(pots.length>1||!s.roomOnly&&s.firstSpecies===undefined)&&!(pots.length===1&&p.display&&Garden.large(p,Date.now()));
    if(cell.decor)prop(group(t,0,y,0),cell.decor);
    const dist=[1,2,3,4].includes(cell.base)?.062:.148;
-   const dx=(p?.dx||0)*dist,dz=(p?.dz||0)*dist;
+   const dx=cell.dish?0:(p?.dx||0)*dist,dz=cell.dish?0:(p?.dz||0)*dist;
    if(p){
-    if(rack){
+    if(cell.dish){
+     const vessel=group(t,0,y,0,.825);
+     GardenCraft.mount(vessel,s,cell.dish,i===closeSlot);
+     if(i===closeSlot){
+      vessel.updateWorldMatrix(true,true);bounds=new T.Box3().setFromObject(vessel,true)
+     }
+    }else if(rack){
      const frame=group(t,0,y,0);
      SeaCourt.shelving(frame);
      for(let row=0;row<3;row++){
@@ -180,12 +198,13 @@ function View(canvas){
         if(!lead)extraDetail--;
         plant(pot,{...q,guard:false})
        }else SeaCourt.miniature(pot,q);
+       GardenCraft.barrier(pot,q);
       }
      }
     }else{
     const lift=!cell.base&&!p.tipped&&!Garden.isolateHere(p)?SeaCourt.trivet(t,y,dx,dz,p):0;
      const individual=group(t,dx,y+lift,dz);individual.rotation.y=p.angle*TAU/12;
-    if(p.tipped)individual.rotation.z=-.44;plant(individual,p);
+    if(p.tipped)individual.rotation.z=-.44;plant(individual,p);GardenCraft.barrier(individual,p,i===closeSlot);
      if(i===closeSlot){
       individual.updateWorldMatrix(true,true);bounds=new T.Box3().setFromObject(individual,true);
       individual.traverse(o=>{if(o.isMesh&&o.geometry.userData.lamina)o.geometry=macroSurface(o.geometry)})
@@ -731,11 +750,11 @@ function View(canvas){
  // network, device camera or file handles are involved. Always restore the
  // screen resolution, even if a browser declines the larger drawing buffer.
  function still(){
-  if(!(isBench()?exhibit:framing)||!scaleW||!scaleH)return '';
+  if(!craftRig&&!(isBench()?exhibit:framing)||!scaleW||!scaleH)return '';
   const ratio=engine.getPixelRatio(),limit=Math.min(1680,engine.capabilities.maxTextureSize);
   const target=limit/Math.max(scaleW,scaleH);
   try{
-   engine.setPixelRatio(target);render();
+   engine.setPixelRatio(target);render(true);
    const pixels=canvas.toDataURL('image/png');
    return pixels.startsWith('data:image/png;')?pixels:''
   }catch{return ''}
@@ -1071,7 +1090,7 @@ function View(canvas){
   const col=Math.hypot(b.x-a.x,b.y-a.y),row=Math.hypot(c.x-a.x,c.y-a.y),wide=wideRack();
   return {w:scaleW,h:scaleH,column:wide?row:col,row:wide?col:row,wide,turn:yaw}
  }
- const viewAPI={waterStage,lattice,tableLens,still,pairHit,isClose:()=>closeSlot!==null&&!isBench(),cutCloseup,slicePictures,yardView,yardTarget,showEnd,cutMark,cutAim,cutProjection,cutPick,cutTap,cutZoom,openSection,axisProjection,lowerPoint,feelTissue,examine,examPoint,headPoint,weedPoint,liftWeed,releaseWeed,expose,angle,flowerHit,portrait,hit,garden,observe,orbit,resize,drag,magnify,reset,photo,project,targets:()=>projected,zoom:()=>zoom,onRender:fn=>{updateUI=fn}};
+ const viewAPI={craftStage,waterStage,lattice,tableLens,still,pairHit,isClose:()=>closeSlot!==null&&!isBench(),cutCloseup,slicePictures,yardView,yardTarget,showEnd,cutMark,cutAim,cutProjection,cutPick,cutTap,cutZoom,openSection,axisProjection,lowerPoint,feelTissue,examine,examPoint,headPoint,weedPoint,liftWeed,releaseWeed,expose,angle,flowerHit,portrait,hit,garden,observe,orbit,resize,drag,magnify,reset,photo,project,targets:()=>projected,zoom:()=>zoom,onRender:fn=>{updateUI=fn}};
  window.addEventListener('resize',resize);
  if(typeof ResizeObserver!=='undefined'){
   const fit=new ResizeObserver(()=>{if(canvas.isConnected&&(scaleW!==canvas.clientWidth||scaleH!==canvas.clientHeight))resize();else if(!canvas.isConnected)fit.disconnect()});

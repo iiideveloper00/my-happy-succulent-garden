@@ -12614,15 +12614,17 @@ async function startGardenApp(){
   if(modal.open||!folio)return;
   const shot=view.still();if(!shot)return alertBox('這部裝置暫時無法產生相片');
   const place=folio.at<0?'全桌':'第'+(folio.at+1)+'區';
-  printFrame(shot,'花園留影','多肉園-'+(s.page+1)+'-'+place+'.png')
+  printFrame(shot,'花園留影','多肉園-'+(s.page+1)+'-'+place+'.png',{full:folio.at<0})
  }
- function printFrame(shot,title,filename,id='',source=shot,layout=null,draft=null){
+ function printFrame(shot,title,filename,options={}){
+  const {id='',source=shot,layout=null,full=false}=options;
+  const draft=options.draft||(layout?null:{crop:!full,time:Date.now()});
   open(title,`<figure class="picturePrint"><img alt="多肉園留影">
    ${letterKey('letterBegin',id?'編輯副本':layout?'調整題字':'題字排版')}
    ${localPrintTools(id)}
    <div class="printLinks"><a download>${Wharf.icon('setdown')}${layout?'下載成品':'下載原圖'}</a>${layout?'<button data-a="letterRaw">看原圖</button>':''}</div></figure>`);
   const fig=modal.querySelector('.picturePrint'),a=fig.querySelector('a');
-  fig._print={shot,title,filename,id,source,layout,draft};
+  fig._print={shot,title,filename,id,source,layout,draft,full};
   fig.querySelector('img').src=a.href=shot;
   a.download=layout?filename.replace(/\.png$/, '')+'-題字.png':filename;
   if(layout)offerPrintShare(fig)
@@ -14329,8 +14331,8 @@ function budLensAction(a,v){
   button.disabled=true;
   const time=Date.now(),id=time+'-'+serverReceipt().slice(0,8);
   try{
-   const {source,layout}=frame._print;
-   const ok=await printStore('save',id,{time,png,...(layout?{source,layout}:{})});
+   const {source,layout,full,draft}=frame._print;
+   const ok=await printStore('save',id,{time,png,...(layout?{source,layout}:{full,captured:draft?.time||time})});
    if(!ok){button.disabled=false;frame.querySelector('.printHint').textContent='相簿已滿，請先下載相片或整理舊相片。';return}
    button.textContent='已收藏 ✓';D.vibrate(10);sound.fx('settle')
   }catch{button.disabled=false;frame.querySelector('.printHint').textContent='裝置未開放儲存，可直接下載相片。'}
@@ -14364,7 +14366,10 @@ function budLensAction(a,v){
    const row=await printStore('get',v);
    if(!place.isConnected||!modal.open)return;
    if(!row)return walkAlbum();
-   printFrame(row.png,shotTime(row.time),'我的開心多肉園-'+row.time+'.png',v,...(row.layout&&printPng(row.source)?[row.source,row.layout]:[]))
+   const printed=row.layout&&printPng(row.source),full=row.full===true;
+   printFrame(row.png,shotTime(row.time),'我的開心多肉園-'+row.time+'.png',{
+    id:v,...(printed?{source:row.source,layout:row.layout}:{full,draft:{time:row.captured||row.time,crop:!full}})
+   })
   }catch{if(place)place.textContent='讀取失敗，請再試一次。'}
  }
  function printActions(a,v){
@@ -14851,14 +14856,26 @@ function budLensAction(a,v){
    });
    ctx.restore()
   }
+  // A single vertical column of Arabic numerals and tiny dots is hard to
+  // distinguish on a phone. Use full-width characters and normal spacing.
+  let calendar;
+  function signedDate(r,vertical){
+   if(!r.date)return '';
+   calendar??=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',calendar:'gregory',numberingSystem:'latn',year:'numeric',month:'2-digit',day:'2-digit'});
+   const {year,month,day}=Object.fromEntries(calendar.formatToParts(r.time).map(p=>[p.type,p.value]));
+   if(!vertical)return [year,month,day].join('.');
+   const digit='〇一二三四五六七八九',han=n=>n<10?digit[n]:(n<20?'':digit[Math.floor(n/10)])+'十'+(n%10?digit[n%10]:'');
+   return year.replace(/[0-9]/g,n=>digit[n])+'年'+han(+month)+'月'+han(+day)+'日'
+  }
   function signature(ctx,r,b,vertical){
-   const label=r.name.trim(),date=r.date?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date(r.time)).replace(/-/g,'.'):'';
-   const size=b*.043,small=b*.027,seal=r.seal?b*.096:0;
+   const label=r.name.trim(),date=signedDate(r,vertical);
+   const size=b*.043,small=b*(vertical?.034:.027),seal=r.seal?b*.096:0;
    font(ctx,size,family(r));
    const parts=glyphs(label).map(ch=>({ch,step:Math.max(ctx.measureText(ch).width,size*.36)+size*.13}));
    const textLength=parts.reduce((a,p)=>a+(vertical?size*1.12:p.step),0);
-   font(ctx,small,sans);
-   const dayLength=date?(vertical?date.length*small*.78:ctx.measureText(date).width):0;
+   const dateFace=vertical?family(r):sans,dayStep=small*1.12;
+   font(ctx,small,dateFace);
+   const dayLength=date?(vertical?date.length*dayStep:ctx.measureText(date).width):0;
    const gap=b*.024,letterArea=Math.max(textLength,dayLength);
    const width=(seal&&letterArea?gap:0)+seal+letterArea,
     depth=Math.max(seal,(label?size*1.28:0)+(date?small*1.37:0));
@@ -14872,9 +14889,9 @@ function budLensAction(a,v){
      ctx.fillText(p.ch,x+(vertical?depth-baseline:off+len/2),y+(vertical?off+len/2:baseline));off+=len
     }
     if(date){
-     font(ctx,small,sans);
+     font(ctx,small,dateFace);
      const pt=label?mid+size*.64:mid;
-     if(vertical)glyphs(date).forEach((g,i)=>ctx.fillText(g,x+depth-pt,y+letterArea-dayLength+(i+.5)*small*.78));
+     if(vertical)glyphs(date).forEach((g,i)=>ctx.fillText(g,x+depth-pt,y+letterArea-dayLength+(i+.5)*dayStep));
      else ctx.fillText(date,x+letterArea-dayLength/2,y+pt)
     }
     if(seal)stamp(ctx,r.seal,x+(vertical?mid:width-seal/2),y+(vertical?width-seal/2:mid),seal)
@@ -15071,6 +15088,7 @@ function budLensAction(a,v){
     one('.inkSize').textContent=['細','小','中','大','特大'][r.size];
     one('[data-a=inkSize][data-v="-1"]').disabled=r.size===0;
     one('[data-a=inkSize][data-v="1"]').disabled=r.size===4;
+    canvas.setAttribute('aria-label',['題字預覽，可拖曳文字與落款',r.title.trim(),r.name.trim()&&'署名 '+r.name.trim(),r.seal&&'印文 '+r.seal,signedDate(r,r.paper===1)].filter(Boolean).join('，'));
     one('[data-a=inkDate]').setAttribute('aria-pressed',String(r.date));
     one('[data-a=inkDate]').textContent=r.date?'日期 ✓':'加上日期';
     one('[data-a=inkCrop]').disabled=r.paper===2;
@@ -15097,7 +15115,7 @@ function budLensAction(a,v){
    }
    function back(){
     if(root.classList.contains('inkInspect'))return expanded();
-    printFrame(data.shot,data.title,data.filename,data.id,data.source,data.layout,recipe(r))
+    printFrame(data.shot,data.title,data.filename,{...data,draft:recipe(r)})
    }
    function finish(){
     if(head.querySelector('.inkDone').disabled||!alive())return;
@@ -15106,7 +15124,7 @@ function budLensAction(a,v){
     try{
      const png=plate.toDataURL('image/png');
      if(!printPng(png))throw Error('no image');
-     printFrame(png,'題字留影',data.filename,'',data.source,recipe(r));D.vibrate(8)
+     printFrame(png,'題字留影',data.filename,{source:data.source,layout:recipe(r)});D.vibrate(8)
     }catch{tip.textContent='這台裝置暫時無法合成照片，請再試一次。'}
    }
    const corner=()=>{
@@ -15201,7 +15219,9 @@ function budLensAction(a,v){
     const image=document.createElement('canvas');
     image.width=photo.naturalWidth;image.height=photo.naturalHeight;image.getContext('2d').drawImage(photo,0,0);
     const source=image.toDataURL('image/png');
-    Letterpress.edit({source,shot:source,filename:'多肉園-紀念.png',id:'',title:'紀念留影'})
+    // Existing share cards can contain a species name, trading number or
+    // a note at the very bottom. Keep every pixel unless cropped by hand.
+    Letterpress.edit({source,shot:source,filename:'多肉園-紀念.png',id:'',title:'紀念留影',full:true,draft:{crop:false}})
    }catch{alertBox('讀不到這張相片，請再試一次。')}
    return true
   }

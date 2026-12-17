@@ -190,3 +190,17 @@ Thumbs.db
 !/evidence/print-wide-320.png
 !/evidence/print-done-390.png
 !/evidence/safeprint-blocked-320.png
+
+!/qa/photo-layout.cjs
+
+!/qa/photo-journey.cjs
+
+!/qa/first-photo.cjs
+
+!/evidence/folio-plant-390.png
+!/evidence/folio-collection-390.png
+!/evidence/folio-limit-390.png
+!/evidence/folio-specimen-390.png
+!/evidence/newshot-card-320.png
+
+!/qa/photo-engine.cjs

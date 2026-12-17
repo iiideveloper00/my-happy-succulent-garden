@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {marketHarness}=require('./market-memory.cjs'),G=require('../src/model.js');
 const html=fs.readFileSync(path.join(__dirname,'../index.html')),hash=x=>crypto.createHash('sha256').update(x).digest('hex');
 const root='https://yaya-succulent-island-test-1214.vercel.app/';
-async function attach(page,{site=false,seed,wall=true,legacy,existingFive=false,backend}={}){
+async function attach(page,{site=false,seed,wall=true,legacy,existingFive=false,backend,webkitMockJar=false}={}){
  const origin=site?root:'https://garden.test/';
  const store=backend||marketHarness({existingFive,model:seed?{...G,openGarden:()=>structuredClone(seed)}:G});
  let reference=1800000000000,me,fail='',drop='',firstKey,now;
@@ -36,10 +36,17 @@ async function attach(page,{site=false,seed,wall=true,legacy,existingFive=false,
    return r.abort()
   }
   const m=req.postDataJSON(),h=await req.allHeaders();
+  // Windows WebKit stores a fulfilled Set-Cookie but omits Cookie from routed
+  // request headers. Only replay the first-party cookie in this isolated API.
+  if(webkitMockJar&&!h.cookie&&h.origin===u.origin&&h['sec-fetch-site']==='same-origin'){
+   const cookie=(await page.context().cookies(req.url())).find(c=>c.name==='__Host-yaya-island'&&c.secure&&c.httpOnly&&c.path==='/'&&c.domain===u.hostname);
+   if(cookie)h.cookie=cookie.name+'='+cookie.value
+  }
   const call={op:m.op,action:m.action,id:m.id,version:m.rev};calls.push(call);
   if(fail===m.op){fail='';call.lost='before';return r.abort()}
   if(wall){const t=Date.now();store.advance(t-reference);reference=t}
   const response=await store.post(m,{...h,host:'garden.test',origin:'https://garden.test'});
+  if(webkitMockJar&&response['Set-Cookie'])assert.match(response['Set-Cookie'],/; Secure; HttpOnly; SameSite=Strict$/);
   call.code=response.code;
   if(response.json.me){me=response.json.me;now=response.json.now;firstKey??=me.plants[0]?.origin}
   if(drop===m.op){drop='';call.lost='after';return r.abort()}

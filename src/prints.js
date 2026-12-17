@@ -50,8 +50,8 @@
   button.disabled=true;
   const time=Date.now(),id=time+'-'+serverReceipt().slice(0,8);
   try{
-   const {source,layout}=frame._print;
-   const ok=await printStore('save',id,{time,png,...(layout?{source,layout}:{})});
+   const {source,layout,full,draft}=frame._print;
+   const ok=await printStore('save',id,{time,png,...(layout?{source,layout}:{full,captured:draft?.time||time})});
    if(!ok){button.disabled=false;frame.querySelector('.printHint').textContent='相簿已滿，請先下載相片或整理舊相片。';return}
    button.textContent='已收藏 ✓';D.vibrate(10);sound.fx('settle')
   }catch{button.disabled=false;frame.querySelector('.printHint').textContent='裝置未開放儲存，可直接下載相片。'}
@@ -85,7 +85,10 @@
    const row=await printStore('get',v);
    if(!place.isConnected||!modal.open)return;
    if(!row)return walkAlbum();
-   printFrame(row.png,shotTime(row.time),'我的開心多肉園-'+row.time+'.png',v,...(row.layout&&printPng(row.source)?[row.source,row.layout]:[]))
+   const printed=row.layout&&printPng(row.source),full=row.full===true;
+   printFrame(row.png,shotTime(row.time),'我的開心多肉園-'+row.time+'.png',{
+    id:v,...(printed?{source:row.source,layout:row.layout}:{full,draft:{time:row.captured||row.time,crop:!full}})
+   })
   }catch{if(place)place.textContent='讀取失敗，請再試一次。'}
  }
  function printActions(a,v){

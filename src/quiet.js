@@ -102,15 +102,17 @@
   if(modal.open||!folio)return;
   const shot=view.still();if(!shot)return alertBox('這部裝置暫時無法產生相片');
   const place=folio.at<0?'全桌':'第'+(folio.at+1)+'區';
-  printFrame(shot,'花園留影','多肉園-'+(s.page+1)+'-'+place+'.png')
+  printFrame(shot,'花園留影','多肉園-'+(s.page+1)+'-'+place+'.png',{full:folio.at<0})
  }
- function printFrame(shot,title,filename,id='',source=shot,layout=null,draft=null){
+ function printFrame(shot,title,filename,options={}){
+  const {id='',source=shot,layout=null,full=false}=options;
+  const draft=options.draft||(layout?null:{crop:!full,time:Date.now()});
   open(title,`<figure class="picturePrint"><img alt="多肉園留影">
    ${letterKey('letterBegin',id?'編輯副本':layout?'調整題字':'題字排版')}
    ${localPrintTools(id)}
    <div class="printLinks"><a download>${Wharf.icon('setdown')}${layout?'下載成品':'下載原圖'}</a>${layout?'<button data-a="letterRaw">看原圖</button>':''}</div></figure>`);
   const fig=modal.querySelector('.picturePrint'),a=fig.querySelector('a');
-  fig._print={shot,title,filename,id,source,layout,draft};
+  fig._print={shot,title,filename,id,source,layout,draft,full};
   fig.querySelector('img').src=a.href=shot;
   a.download=layout?filename.replace(/\.png$/, '')+'-題字.png':filename;
   if(layout)offerPrintShare(fig)

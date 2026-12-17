@@ -3,7 +3,7 @@
 // between renderer processes. No browser may write to the public API.
 const {spawnSync}=require('node:child_process');
 const path=require('node:path');
-const all=["first-minute","basket","shelf-flow","online-garden","failure-paths","recovery-browser","care-loop","walk-plants","friends-sale","leaf-line","lesson-cluster","lesson-clinic","resolution-matrix","sound-feedback","water-circuit","leaf-buds","sun-drops","idle-guide","craft","lettered","print-safety"];
+const all=["first-minute","basket","shelf-flow","online-garden","failure-paths","recovery-browser","care-loop","walk-plants","friends-sale","leaf-line","lesson-cluster","lesson-clinic","resolution-matrix","sound-feedback","water-circuit","leaf-buds","sun-drops","idle-guide","craft","lettered","print-safety","first-photo","photo-journey","photo-layout"];
 const site=process.argv.includes('--site');
 const sections=process.argv.slice(2).filter(k=>!k.startsWith('--'));
 const results=[];

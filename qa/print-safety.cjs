@@ -9,7 +9,7 @@ run('safeprint',()=>({backend:returningHarness({random:Array(100).fill(6)})}),as
  await tap('inkTab',2);await p.getByLabel('印文',{exact:true}).fill('光');await wait();await shot('offline');
  await tap('inkDone');
  const layout=await p.locator('.picturePrint').evaluate(el=>el._print.layout);
- assert(!layout.title&&!layout.date&&!layout.name&&layout.seal==='光');
+ assert(!layout.title&&!layout.date&&!layout.name&&layout.seal==='光');assert.equal(layout.crop,false);
  await p.unroute(face);
  await tap('letterBegin');await p.locator('.letterPress[data-font=ready]').waitFor({timeout:30000});
  await tap('inkLine',1);await tap('inkTab',2);await p.getByLabel('署名',{exact:true}).fill('草木');
@@ -45,11 +45,22 @@ run('safeprint',()=>({backend:returningHarness({random:Array(100).fill(6)})}),as
  assert.equal(await p.locator('[data-a=printOpen]').count(),12);
  await tap('printOpen');assert.equal(await p.locator('.picturePrint').evaluate(el=>el._print.layout.name),'草木');
  await tap('printDiscard');await tap('printRemove');await p.locator('.printIndex img[src]').nth(10).waitFor();
- assert.equal(await p.locator('[data-a=printOpen]').count(),11);await tap('close');await tap('pictureStill');await tap('printSave');
+ assert.equal(await p.locator('[data-a=printOpen]').count(),11);await tap('close');await tap('pictureStill');
+ // This original was captured just after midnight on leap day in Taipei,
+ // but its album entry is created much later. Select by its real save time.
+ await p.locator('.picturePrint').evaluate(el=>{el._print.draft.time=Date.UTC(2024,1,28,16,5)});
+ await tap('printSave');
  await p.getByText('已收藏 ✓').waitFor();
  assert.equal(g.me.cash,start);
  await g.open('?start&prints');await g.enter();await p.locator('.printIndex img[src]').nth(11).waitFor();
+ await tap('printOpen');await tap('letterBegin');await tap('inkTab',1);
+ assert.equal(await p.locator('[data-a=inkCrop]').textContent(),'裁切取景');
+ await tap('inkTab',2);await tap('inkDate');
+ const caption=()=>p.locator('.inkStudio canvas').getAttribute('aria-label');
+ assert((await caption()).endsWith('2024.02.29'));
+ await tap('inkTab',1);await tap('inkPaper',1);
+ assert((await caption()).endsWith('二〇二四年二月二十九日'));
  await g.open('?start&ideas');await g.enter();await p.locator('.walkCards').waitFor();
  await g.open('?start&photo');await g.enter();await p.locator('.photoDock').waitFor();
- return {deepLinks:3,fontFallback:true,onlySeal:true,cap:12,otherOwnerHidden:true,pricesUnchanged:true}
+ return {deepLinks:3,fontFallback:true,onlySeal:true,cap:12,otherOwnerHidden:true,pricesUnchanged:true,taipeiLeapDay:true}
 },[[320,568]]).catch(fail);

@@ -64,3 +64,5 @@ node qa/endurance.cjs
 - [原圖和相簿](src/prints.js)由使用者操作寫入 IndexedDB 的 `garden-prints`，依房間與園主分開。題字照片保存原始 PNG、排版資料與成品 PNG。每次編輯另存新紀錄。[題字](src/lettering.js)只在點開時從本站讀取 [明體](artwork/README.md#留影題字)。字型載入失敗時可以繼續用裝置字型。
 - `node qa/run-ux.cjs idle-guide craft lettered print-safety` 測試拔草、組盆、鋪苔、護欄、題字、輸出與容量。加 `--site` 時僅取公開靜態檔，資料與交易仍在隔離帳本。三個直達網址均需玩家點擊進園，首次先放入幼苗，遇到正在泡盆則優先提盆。
 - `node qa/endurance.cjs --postcards` 在一般 30 分鐘循環中再加入組盆試擺、鋪苔、拍照、題字、合成與取消，檢查是否殘留 WebGL 資源或多出存檔寫入。
+- `node qa/run-ux.cjs first-photo photo-journey photo-layout` 驗證新園放第一盆後直接拍攝、檔案分享替身、完整相簿與十種裝置尺寸。這些測試不會啟用真實的系統分享或上傳玩家照片。
+- `node qa/photo-engine.cjs` 使用已安裝的 Playwright WebKit，`--edge` 改用 Edge。兩者用隔離的瀏覽器環境檢查旋轉畫面、編輯、下載內容與相簿重開。Windows WebKit 對攔截器隱藏 Cookie，這項測試僅對同來源的模擬 API 使用該瀏覽器測試環境中的暫時 Cookie。未測真實登入、iPhone 或 App 分享。

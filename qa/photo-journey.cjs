@@ -45,17 +45,43 @@ run('folio',()=>({backend:returningHarness({random:Array(75).fill(6)})}),async({
    assert.equal(await photo.evaluate(el=>el._print.layout.title),'多肉小記\n一株一景');
    await shot('first')
   }
-  if(i!==11)await tap('close')
+  if(i!==11){await tap('close');assert.equal(await p.locator('dialog:not([open]) .picturePrint').count(),0)}
  }
  const firstMs=await album(12);await shot('collection');
+ const grid=async()=>p.locator('.printIndex img[src]').evaluateAll(imgs=>{
+  const sizes=imgs.map(i=>[i.naturalWidth,i.naturalHeight,i.src.length]);
+  return {maxW:Math.max(...sizes.map(s=>s[0])),maxH:Math.max(...sizes.map(s=>s[1])),
+   pixels:sizes.reduce((n,[w,h])=>n+w*h,0),chars:sizes.reduce((n,s)=>n+s[2],0)}
+ });
+ const preview=await grid();
+ assert(preview.maxW<=360&&preview.maxH<=480&&preview.pixels>300000);
  const keys=()=>p.locator('[data-a=printOpen]').evaluateAll(b=>b.map(el=>el.dataset.v));
  const saved=await keys();assert.equal(new Set(saved).size,12);
  await tap('printOpen',saved[11]);await tap('letterBegin');
  assert.equal(await title.inputValue(),'多肉小記\n一株一景');
  await title.fill('第十三張');await tap('inkDone');await tap('printSave');
  await p.getByText(/相簿已滿/).waitFor();await shot('limit');await album(12);assert.deepEqual(await keys(),saved);
+ await tap('close');await wait(200);await cdp.send('HeapProfiler.collectGarbage');
+ const closedImages=await p.locator('dialog:not([open]) img').count();
+ assert.equal(closedImages,0);
+ // Simulate a prior album without any thumbnail fields, then reload.
+ const snapshots=await p.evaluate(async()=>{
+  const db=await new Promise((ok,no)=>{const r=indexedDB.open('garden-prints');r.onsuccess=()=>ok(r.result);r.onerror=no});
+  try{return await new Promise((ok,no)=>{
+   const t=db.transaction('prints','readwrite'),list=t.objectStore('prints'),r=list.openCursor();let n=0;
+   r.onsuccess=()=>{
+    const c=r.result;if(!c)return;
+    const item=c.value;if(item.thumb){delete item.thumb;c.update(item);n++}c.continue()
+   };t.oncomplete=()=>ok(n);t.onabort=t.onerror=no
+  })}finally{db.close()}
+ });
+ assert.equal(snapshots,12);
  await home();await tap('quietMenu');await tap('album');
  const nextMs=await album(12);assert.deepEqual(await keys(),saved);
+ const legacy=await grid();assert(legacy.maxW<=360&&legacy.maxH<=480);
+ await tap('printOpen',saved[11]);assert((await photo.locator('img').evaluate(i=>i.naturalWidth))>360);
+ assert.equal(await photo.evaluate(el=>el._print.layout.title),'多肉小記\n一株一景');
+ await album(12);
  await tap('printOpen',saved[2]);await tap('printDiscard');await tap('printRemove');
  await p.locator('.printIndex img[src]').nth(10).waitFor();assert.equal((await keys()).length,11);
  await tap('close');await tap('slot',6);await tap('quietMenu');await tap('exhibit');await tap('printShow');
@@ -70,5 +96,5 @@ run('folio',()=>({backend:returningHarness({random:Array(75).fill(6)})}),async({
  assert.equal(g.me.cash,initial);assert.deepEqual(g.me.plants.map(q=>q.origin),originals);
  assert(!contents.some(s=>/多肉小記|第十三張|夏日手記|我的收藏|image\/png;base64/.test(s)));
  const storage=await p.evaluate(async()=>Math.round((await navigator.storage.estimate()).usage/1024));
- return {twelveRealPhotos:true,imeComposition:true,firstMs,nextMs,originKiB:storage,fonts:eventNames.filter(s=>s.endsWith('600-v37.woff2')).length}
+ return {twelveRealPhotos:true,imeComposition:true,firstMs,nextMs,preview,legacy,closedImages,originKiB:storage,fonts:eventNames.filter(s=>s.endsWith('600-v37.woff2')).length}
 },[[390,844]]).catch(fail);

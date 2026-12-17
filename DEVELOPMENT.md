@@ -66,3 +66,6 @@ node qa/endurance.cjs
 - `node qa/endurance.cjs --postcards` 在一般 30 分鐘循環中再加入組盆試擺、鋪苔、拍照、題字、合成與取消，檢查是否殘留 WebGL 資源或多出存檔寫入。
 - `node qa/run-ux.cjs first-photo photo-journey photo-layout` 驗證新園放第一盆後直接拍攝、檔案分享替身、完整相簿與十種裝置尺寸。這些測試不會啟用真實的系統分享或上傳玩家照片。
 - `node qa/photo-engine.cjs` 使用已安裝的 Playwright WebKit，`--edge` 改用 Edge。兩者用隔離的瀏覽器環境檢查旋轉畫面、編輯、下載內容與相簿重開。Windows WebKit 對攔截器隱藏 Cookie，這項測試僅對同來源的模擬 API 使用該瀏覽器測試環境中的暫時 Cookie。未測真實登入、iPhone 或 App 分享。
+
+- 相簿在原有資料列加上選用的 JPEG 預覽。沒有提升 IndexedDB 版本，也沒有改動舊紀錄或傳送到伺服器。原圖和題字版仍為 PNG。若選用的預覽使空間不足，會重試一次不帶預覽的交易。
+- `node qa/endurance.cjs --album` 以全新的測試瀏覽器多次收藏、打開、整理與重讀相片，僅在這個隔離相簿滿 12 張時移除最早一張測試圖。加 `--short` 可快速測試部分循環。一般遊戲不會自動刪圖。

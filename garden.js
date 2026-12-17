@@ -14282,6 +14282,36 @@ function budLensAction(a,v){
  // A private album of rendered views, local to this browser. Only a user
  // press writes a copy. These PNGs never enter the plant or market save.
  const printOwner=()=>net.room+'/'+s.no,photoLimit=12;
+ // A closed dialog can stay in the document until the next game action.
+ // Drop its photos, file handles and editing canvases when leaving it.
+ modal.addEventListener('close',()=>{
+  if(!modal.open&&modal.querySelector('.picturePrint,.printRoll,.printErase,.letterPress'))modal.replaceChildren()
+ });
+ function makePrintPreview(img){
+  const w=img.naturalWidth,h=img.naturalHeight,scale=Math.min(360/w,480/h);
+  if(!w||!h||scale>=1)return '';
+  const canvas=document.createElement('canvas');
+  try{
+   canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+   const ctx=canvas.getContext('2d',{alpha:false});
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const thumb=canvas.toDataURL('image/jpeg',.9);
+   return thumb.startsWith('data:image/jpeg;base64,')&&thumb.length<180000?thumb:''
+  }catch{return ''}
+  finally{canvas.width=canvas.height=0}
+ }
+ async function printThumbnail(row){
+  if(typeof row.thumb==='string'&&row.thumb.length<180000&&row.thumb.startsWith('data:image/jpeg;base64,'))return row.thumb;
+  // Early saves have no preview. Resize at most one original at a time
+  // and leave the old record untouched.
+  const img=new Image();
+  try{
+   img.src=row.png;await img.decode();
+   return makePrintPreview(img)||row.png
+  }catch{return row.png}
+  finally{img.removeAttribute('src')}
+ }
  function openPrints(){
   return new Promise((resolve,reject)=>{
    const init=indexedDB.open('garden-prints',1);
@@ -14294,12 +14324,12 @@ function budLensAction(a,v){
   })
  }
  async function printStore(op,id,record){
-  const db=await openPrints(),owner=printOwner();
+  const owner=printOwner(),db=await openPrints();
   try{
    return await new Promise((ok,no)=>{
     const txn=db.transaction('prints',['get','index'].includes(op)?'readonly':'readwrite'),box=txn.objectStore('prints');
     let result;
-    txn.oncomplete=()=>ok(result);txn.onabort=txn.onerror=()=>no(Error('album'));
+    txn.oncomplete=()=>ok(result);txn.onabort=txn.onerror=e=>no(e.target.error||Error('album'));
     const key=owner+'/'+id;
     if(op==='save'){
      const count=box.index('owner').count(owner);
@@ -14332,10 +14362,17 @@ function budLensAction(a,v){
   const time=Date.now(),id=time+'-'+serverReceipt().slice(0,8);
   try{
    const {source,layout,full,draft}=frame._print;
-   const ok=await printStore('save',id,{time,png,...(layout?{source,layout}:{full,captured:draft?.time||time})});
+   const record={time,png,...(layout?{source,layout}:{full,captured:draft?.time||time})};
+   const img=frame.querySelector('img'),thumb=img?.complete?makePrintPreview(img):'';
+   let ok;
+   try{ok=await printStore('save',id,thumb?{...record,thumb}:record)}
+   catch(e){
+    if(!thumb||e.name!=='QuotaExceededError')throw e;
+    ok=await printStore('save',id,record)
+   }
    if(!ok){button.disabled=false;frame.querySelector('.printHint').textContent='相簿已滿，請先下載相片或整理舊相片。';return}
    button.textContent='已收藏 ✓';D.vibrate(10);sound.fx('settle')
-  }catch{button.disabled=false;frame.querySelector('.printHint').textContent='裝置未開放儲存，可直接下載相片。'}
+  }catch(e){button.disabled=false;frame.querySelector('.printHint').textContent=e.name==='QuotaExceededError'?'裝置空間不足，可直接下載相片。':'裝置未開放儲存，可直接下載相片。'}
  }
  async function walkAlbum(){
   open('我的相片','<section class="printRoll"><small>正在翻開相簿…</small></section>');
@@ -14350,7 +14387,10 @@ function budLensAction(a,v){
    for(const b of container.querySelectorAll('[data-a=printOpen]')){
     if(!container.isConnected||!modal.open)return;
     const row=await printStore('get',b.dataset.v);if(!row){b.remove();continue}
-    b.querySelector('img').src=row.png;b.querySelector('small').textContent=shotTime(row.time);
+    if(!b.isConnected||!modal.open)return;
+    const src=await printThumbnail(row);
+    if(!b.isConnected||!modal.open)return;
+    b.querySelector('img').src=src;b.querySelector('small').textContent=shotTime(row.time);
     const title=b.querySelector('b'),line=[row.layout?.title,row.layout?.name,row.layout?.seal].find(v=>typeof v==='string'&&v.trim());
     if(line){title.textContent=line.trim().split('\n')[0].slice(0,60);title.hidden=false}
    }

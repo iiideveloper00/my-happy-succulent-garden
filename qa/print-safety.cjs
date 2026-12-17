@@ -19,8 +19,29 @@ run('safeprint',()=>({backend:returningHarness({random:Array(100).fill(6)})}),as
  await p.evaluate(()=>{const fn=IDBFactory.prototype.open;window.restoreOpen=()=>{IDBFactory.prototype.open=fn};IDBFactory.prototype.open=()=>{throw Error('isolated storage failure')}});
  await tap('printSave');await p.getByText(/裝置未開放儲存/).waitFor();
  assert(await p.locator('.printLinks a[download]').isVisible());await shot('blocked');
- await p.evaluate(()=>window.restoreOpen());
+ await p.evaluate(()=>{
+  window.restoreOpen();const add=IDBObjectStore.prototype.add;
+  // Exercise a rejected optional thumbnail, both successful retry and full quota.
+  window.albumTrials=[];window.albumFull=true;
+  window.restoreAdd=()=>IDBObjectStore.prototype.add=add;
+  IDBObjectStore.prototype.add=function(record,...rest){
+   if(this.name==='prints'){
+    window.albumTrials.push(!!record.thumb);
+    if(window.albumFull||record.thumb){
+     // Roll back a real transaction and report the simulated storage limit.
+     const tx=this.transaction;
+     Object.defineProperty(tx,'error',{value:new DOMException('full','QuotaExceededError')});
+     tx.abort();return
+    }
+   }
+   return add.call(this,record,...rest)
+  }
+ });
+ await tap('printSave');await p.getByText(/裝置空間不足/).waitFor();
+ await p.evaluate(()=>window.albumFull=false);
  await tap('printSave');await p.getByText('已收藏 ✓').waitFor();
+ assert.deepEqual(await p.evaluate(()=>window.albumTrials),[true,false,true,false]);
+ await p.evaluate(()=>window.restoreAdd());
  const seed=await p.evaluate(async()=>{
   return await new Promise((resolve,reject)=>{
    const open=indexedDB.open('garden-prints',1);
@@ -62,5 +83,5 @@ run('safeprint',()=>({backend:returningHarness({random:Array(100).fill(6)})}),as
  assert((await caption()).endsWith('二〇二四年二月二十九日'));
  await g.open('?start&ideas');await g.enter();await p.locator('.walkCards').waitFor();
  await g.open('?start&photo');await g.enter();await p.locator('.photoDock').waitFor();
- return {deepLinks:3,fontFallback:true,onlySeal:true,cap:12,otherOwnerHidden:true,pricesUnchanged:true,taipeiLeapDay:true}
+ return {deepLinks:3,fontFallback:true,onlySeal:true,cap:12,otherOwnerHidden:true,pricesUnchanged:true,taipeiLeapDay:true,quotaRetry:true}
 },[[320,568]]).catch(fail);

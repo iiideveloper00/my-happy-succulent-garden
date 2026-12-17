@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-Hant-TW"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'sha256-YQOjemY4ATrUcom1oColMnzt2zpYfVdR98XUlr0e5+0=' 'sha256-ZSHzWMrijtYGTWkCTLA9HX6JCAwptEhrj07291IjLcE=' 'sha256-+lXAMoHmaYvdEhnO09HO4sVY5e/hLNtf7wwAilPzzCA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'sha256-MefsX4J0+/CvlmrEkGDSefTQFaJ2C5Knr/IuGiyw8UY=' 'sha256-y09N8LKZIEblytDK/nze/1OXNsqAqw+XNkC0s2Wr5zo=' 'sha256-+lXAMoHmaYvdEhnO09HO4sVY5e/hLNtf7wwAilPzzCA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#245946"><title>我的開心多肉園</title>
 <meta name="description" content="佈置自己的 3D 多肉花園。從葉插、砍頭到群生，養出獨一無二的收藏，和親友交換盆栽。">
 <meta name="apple-mobile-web-app-title" content="我的開心多肉園">
@@ -213,7 +213,7 @@ const GardenDoor=(()=>{
   starting=true;wait.hidden=false;wait.querySelector('b').textContent=forceLite?'打開照護簿':'載入溫室';
   const bundle=document.createElement('script');
   if(forceLite){bundle.src='care.js?v=fa55c03281e6698b';bundle.integrity='sha256-+lXAMoHmaYvdEhnO09HO4sVY5e/hLNtf7wwAilPzzCA='}
-  else{bundle.src='garden.js?v=6521f358cae28ed6';bundle.integrity='sha256-ZSHzWMrijtYGTWkCTLA9HX6JCAwptEhrj07291IjLcE='}
+  else{bundle.src='garden.js?v=cb4f4df0b2992046';bundle.integrity='sha256-y09N8LKZIEblytDK/nze/1OXNsqAqw+XNkC0s2Wr5zo='}
   bundle.crossOrigin='anonymous';
   bundle.onerror=()=>{bundle.remove();failure('load')};
   bundle.onload=async()=>{

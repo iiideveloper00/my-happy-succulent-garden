@@ -53,6 +53,8 @@ async function exercise(browser,width,height){
   row.digest=crypto.createHash('sha256').update(stored).digest('hex');
   await tap('printSave');await p.getByText('已收藏 ✓').waitFor();
   await g.open('?start&prints');await g.enter();await p.locator('.printIndex img[src]').waitFor();
+  row.thumbnail=await p.locator('.printIndex img[src]').evaluate(async i=>{await i.decode();return [i.naturalWidth,i.naturalHeight]});
+  assert(row.thumbnail[0]<=360&&row.thumbnail[1]<=480);
   await tap('printOpen');await image.evaluate(el=>el.decode());
   assert.equal((await image.getAttribute('src'))===href,true);
   await tap('letterRaw');assert.equal(await image.evaluate(el=>el.src.length),raw[2]);await tap('letterRaw');await tap('letterBegin');
@@ -61,7 +63,9 @@ async function exercise(browser,width,height){
   assert.equal(await p.getByLabel('印文',{exact:true}).inputValue(),'靜觀');
   assert((await preview.getAttribute('aria-label')).endsWith(row.date));
   await tap('inkTab',1);await tap('inkPaper',0);
-  assert.match(await preview.getAttribute('aria-label'),/\d{4}\.\d{2}\.\d{2}$/);await g.clean();
+  assert.match(await preview.getAttribute('aria-label'),/\d{4}\.\d{2}\.\d{2}$/);
+  await tap('inkBack');await tap('close');
+  assert.equal(await p.locator('dialog:not([open]) .picturePrint').count(),0);await g.clean();
   assert.equal(g.calls.filter(c=>!['session','join'].includes(c.op)).length,0);assert.deepEqual(row.errors,[]);
   row.passed=true;console.log(engine,report.browser,width,'OK',row.bytes)
  }catch(err){

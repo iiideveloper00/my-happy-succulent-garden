@@ -37,15 +37,26 @@ async function run(){
    await press('inkDone');await shot('card');
    assert.deepEqual(await p.evaluate(()=>window.fileProbes),[]);
    assert(await p.evaluate(()=>Object.hasOwn(navigator,'share')&&Array.isArray(window.fileProbes)));
-   await p.locator('.printShare').tap();
+   await press('letterRaw');
+   assert(await p.locator('.printShare').isHidden());
+   assert(await p.locator('[data-a=printSave]').isHidden());
+   assert(!/-題字\.png$/.test(await p.locator('.printLinks a').getAttribute('download')));
+   await press('letterRaw');await p.locator('.printShare').tap();
    await p.waitForFunction(()=>window.fileProbes.length===1);
    const [[name,type,bytes,start]]=await p.evaluate(()=>window.fileProbes);
    assert.match(name,/-題字\.png$/);assert.equal(type,'image/png');assert(bytes>100000);
    assert.equal(start,'137,80,78,71,13,10,26,10');
    await press('printSave');await p.getByText('已收藏 ✓').waitFor();await press('close');await press('closeWalk');
    await p.locator('.quietGarden').waitFor();
+   assert.equal(await p.locator('dialog:not([open]) .picturePrint').count(),0);
    await g.open('?start&prints');await g.enter();await p.locator('.printIndex img[src]').waitFor();
    assert.match(await p.locator('.printIndex b').textContent(),/慢慢長大/);
+   const tile=p.locator('.printIndex img[src]').first();
+   await tile.evaluate(i=>i.decode());
+   assert(await tile.evaluate(i=>i.naturalWidth<=360&&i.naturalHeight<=480));
+   await press('printOpen');const full=p.locator('.picturePrint img');await full.evaluate(i=>i.decode());
+   assert.equal(await full.evaluate(i=>atob(i.src.split(',')[1]).length),bytes);
+   await press('close');await p.waitForTimeout(250);assert.equal(await p.locator('.picturePrint').count(),0);
    assert.equal(g.me.cash,150);assert.equal(g.me.plants[0].slot,7);assert.equal(g.calls.filter(x=>x.op==='move').length,1);
    assert.deepEqual(errors,[]);await g.clean();console.log('first-photo',width,'one placement, local share file',bytes,'bytes, reload OK')
   }catch(e){await snap(p,'newshot-failed-'+width,false).catch(()=>{});throw e}

@@ -1,9 +1,11 @@
 # 《我的開心多肉園》溫室原畫和材質
 
-這批原創場景圖由 ChatGPT 內建 imagegen 以文字生成。三張原圖放在本目錄，建置使用同名 WebP。桌椅、遮陰棚、盆器、母株、葉片和切點由 Three.js 在遊戲中建模。以下室景是虛構的美術設定，不用來認定物種、生理症狀、光照或氣候條件。
+這批原創場景圖由 ChatGPT 內建 imagegen 以文字生成。四張原圖放在本目錄，建置使用同名 WebP。桌椅、遮陰棚、盆器、母株、葉片和切點由 Three.js 在遊戲中建模。以下室景是虛構的美術設定，不用來認定物種、生理症狀、光照或氣候條件。
 
 | 原畫 | 前端材質 | 用途 |
 | --- | --- | --- |
+| [rosette.png](rosette.png) | [rosette.webp](rosette.webp) | 首頁的陶盆與石蓮插畫。透明背景，保留葉面水珠和盆沿砂石 |
+| [species.webp](species.webp) | [產生程式](../qa/species-sheet.cjs) | 輕量畫面使用遊戲內 74 款 3D 植株的渲染縮圖，供辨識品種，沒有個體花紋細節 |
 | [veranda.png](veranda.png) | [veranda.webp](veranda.webp) | 入口與工作室窗景 |
 | [timber.png](timber.png) | [timber.webp](timber.webp) | 工作桌木紋、俯視取葉的桌面 |
 | [bower.png](bower.png) | [bower.webp](bower.webp) | 花園遠景、窗台和熟睡的貓 |

@@ -1,7 +1,14 @@
 // Garden audio, pre-rendered Walzer music, original foley and short optional Mandarin cues.
-// Buffers are decoded on first use only. No microphone, network speech or browser TTS.
+// Local origin, fetched only on audio opt-in. No microphone or remote speech provider.
 const GardenSound=(()=>{
- const {clips,prompts}=IslandClips;
+ const {names,prompts,url,integrity}=IslandClips;
+ let sounds;
+ function loadClips(){
+  if(!sounds)sounds=fetch(url,{integrity,credentials:'omit',cache:'force-cache'})
+   .then(r=>{if(!r.ok)throw Error('Audio unavailable');return r.json()})
+   .then(bank=>bank.clips).catch(e=>{sounds=null;throw e});
+  return sounds
+ }
  const key='plan30.succulent.sound.v2';
  const prefs={on:false,music:50,sky:44,fx:55,speech:78,auto:false};
  try{
@@ -43,7 +50,8 @@ const GardenSound=(()=>{
    return true
   }catch{warn('聲音未啟用，仍能用圖示玩');return false}
  }
- function buffer(name){
+ async function buffer(name){
+  const clips=await loadClips();
   if(!bank.has(name)){
    const [length,encoded]=clips[name];
    const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
@@ -107,8 +115,42 @@ const GardenSound=(()=>{
  function stopSpeech(){
   voiceId++;fade(voice);voice=null;mix()
  }
+ // Reuse the original short watering foley. Blend the body of the
+ // recording into a loop, with a soft onset/release at the user's finger.
+ let liveStream=null,flowGain=0,flowPending=0,waterBody=null;
+ function smoothWater(sample){
+  if(waterBody)return waterBody;
+  const n=sample.length,from=Math.floor(n*.12),length=Math.floor(n*.49),overlap=Math.floor(n*.12);
+  const out=ctx.createBuffer(sample.numberOfChannels,length,sample.sampleRate);
+  for(let c=0;c<sample.numberOfChannels;c++){
+   const src=sample.getChannelData(c),dest=out.getChannelData(c);
+   for(let j=0;j<length;j++){
+    const a=Math.min(1,j/overlap),f=a*a*(3-2*a);
+    dest[j]=src[from+j]*f+(1-f)*src[from+j+length]
+   }
+  }
+  return waterBody=out
+ }
+ function flow(amount=0){
+  const next=prefs.on&&prefs.fx&&!document.hidden?Math.min(.74,Math.max(0,amount)):0;
+  if(!next){
+   flowGain=0;flowPending++;
+   if(liveStream){fade(liveStream,paused||!prefs.on?.035:.165);liveStream=null}
+   return
+  }
+  if(liveStream){if(Math.abs(next-flowGain)>.01)volume(liveStream.fader,next,.07);flowGain=next;return}
+  if(flowGain){flowGain=next;return}
+  flowGain=next;
+  const mark=++flowPending;
+  (async()=>{
+   if(!await unlock()){if(mark===flowPending)flowGain=0;return}
+   const clip=await buffer('water');
+   if(mark!==flowPending||!flowGain||!prefs.on||paused||document.hidden)return;
+   liveStream=play(smoothWater(clip),'fx',true,flowGain,0,.96)
+  })().catch(()=>{if(mark===flowPending)flowGain=0})
+ }
  function quiet(){
-  stopSpeech();fxId++;
+  flow(0);stopSpeech();fxId++;
   for(const node of effects)fade(node);
   effects.clear();sync()
  }
@@ -125,15 +167,15 @@ const GardenSound=(()=>{
    mix()
   }catch{warn('語音無法播放，可以點小手看提示')}
  }
- async function fx(name){
-  if(!clips[name]||!prefs.on||!prefs.fx||document.hidden)return;
+ async function fx(name,level=1){
+  if(!names.includes(name)||!prefs.on||!prefs.fx||document.hidden)return;
   const local=++fxId;
   try{
    if(!await unlock())return;
    const data=await buffer(name);
    if(local!==fxId||document.hidden||paused||!prefs.on)return;
    if(effects.size>=2)fade(effects.values().next().value);
-   const player=play(data,'fx',false,name==='unfurl'?1.13:.77,0,name==='unfurl'?1:.975+Math.random()*.05);
+   const player=play(data,'fx',false,(name==='unfurl'?1.13:.77)*Math.min(1,Math.max(0,level)),0,name==='unfurl'?1:.975+Math.random()*.05);
    effects.add(player);player.onended=()=>effects.delete(player)
   }catch{}
  }
@@ -144,6 +186,7 @@ const GardenSound=(()=>{
   if(!prefs.on)quiet();
   else{
    if(!prefs.speech)stopSpeech();
+   if(!prefs.fx)flow(0);
    sync();if(!ready||ctx?.state!=='running')unlock()
   }
  }
@@ -157,7 +200,7 @@ const GardenSound=(()=>{
  document.addEventListener('keydown',wake,true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)sleep();else if(ready)wake()});
  window.addEventListener('pagehide',sleep);window.addEventListener('pageshow',()=>{if(ready)wake()});
- const status=()=>({enabled:prefs.on,ready,paused,mode,beds:Array.from(loops.keys()),speaking:voice?spoken:null,fx:effects.size});
- return {prefs,set,scene,fx,speak,prompts,stopSpeech,status,warning(fn){warn=fn}}
+ const status=()=>({enabled:prefs.on,ready,paused,mode,beds:Array.from(loops.keys()),speaking:voice?spoken:null,fx:effects.size,flow:liveStream?flowGain:0});
+ return {prefs,set,scene,fx,flow,speak,prompts,stopSpeech,status,warning(fn){warn=fn}}
 })();
 const stopVoice=()=>GardenSound.stopSpeech();

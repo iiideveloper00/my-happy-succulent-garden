@@ -1,12 +1,13 @@
 // Independent title scene. It never instantiates a garden or reads a player's collection.
 function frontPorch(canvas,village,initial,themeSeed){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ const detail=GardenDoor.quality();
+ const renderer=new T.WebGLRenderer({canvas,antialias:detail!=='low',alpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(detail==='low'?1:detail==='mid'?1.5:2,window.devicePixelRatio||1));
+ renderer.shadowMap.enabled=detail!=='low';renderer.shadowMap.type=T.PCFSoftShadowMap;
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-4,4,8,-8,.1,80);
  const morning=new T.DirectionalLight(0xffefc9,2.35);morning.position.set(-4.9,10,4.4);morning.castShadow=true;
  Object.assign(morning.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:23});
- morning.shadow.mapSize.set(1024,1024);morning.shadow.bias=-.00032;morning.shadow.normalBias=.022;
+ const resolution=detail==='high'?1024:512;morning.shadow.mapSize.set(resolution,resolution);morning.shadow.bias=-.00032;morning.shadow.normalBias=.022;
  const glow=new T.DirectionalLight(0xffefc7,1.1);glow.position.set(-2,6,-6);
  scene.add(morning,glow,new T.HemisphereLight(0xfffcef,0xffebcb,1.45));
  const deck=group(),left='#795541',sand='#d19864',honey='#e0a269',maple='#bd7a49';
@@ -107,7 +108,7 @@ function frontPorch(canvas,village,initial,themeSeed){
  canvas.addEventListener('pointerdown',e=>{pressed=[e.clientX,pan];canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{
   if(!pressed||!canvas.hasPointerCapture(e.pointerId))return;
-  pan=Math.max(-.195,Math.min(.195,pressed[1]+(pressed[0]-e.clientX)*.65/width));frame()
+  pan=village?Math.max(-.195,Math.min(.195,pressed[1]+(pressed[0]-e.clientX)*.65/width)):pressed[1]+(pressed[0]-e.clientX)*TAU/width;frame()
  });
  canvas.addEventListener('lostpointercapture',()=>{pressed=null});
  addEventListener('resize',frame);

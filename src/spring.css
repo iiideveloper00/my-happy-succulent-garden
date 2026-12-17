@@ -1,0 +1,231 @@
+/* Keep labels quiet, with richer contrast where a player makes a decision. */
+:root{--green:#214e42;--cream:#fff7e3;--paper:#faf6eb;--healthy:#345c40;--risk:#92362c}
+#entryHall button[hidden],#entryHall a[hidden]{display:none!important}
+#entryHall .hallPlant:disabled{cursor:default}
+#doorSheet :is(input,label,textarea){font-family:var(--reading);user-select:text}
+#doorSheet label:not(.doorToggle){display:block;border:none;box-shadow:none;border-radius:0;background:none;color:#214e42;text-align:left}
+#doorSheet button{border-radius:0;box-shadow:none;min-width:0}
+#doorSheet .doorClose{min-width:44px}
+#doorSheet #ownRescue{width:100%;box-sizing:border-box;padding:13px;font:600 16px/1.5 monospace;border:1px solid #c5ad85;background:white;color:var(--pine);border-radius:10px;resize:none;user-select:text;overflow-wrap:anywhere}
+#game.porch a.showcaseExit{position:absolute;top:max(10px,var(--brow));left:10px;background:#fff9e7d9;border-radius:28px;display:flex;align-items:center;min-height:44px;font:500 14px var(--reading);padding:0 14px;color:var(--pine);text-decoration:none}
+#game.porch .porchBackup img{width:100%;height:100%;object-fit:contain}
+#game[data-sync=offline] .quietMore:after{content:'待同步';font:600 12px var(--reading);position:absolute;right:5px;top:48px;padding:4px 7px;border-radius:9px;background:#fff0cb;color:#92362c}
+#modal .keepLine{display:grid;grid-template-columns:auto auto;gap:9px;padding:7px 0}
+#modal .keepLine button{display:flex;gap:6px;min-height:45px;font:600 14px var(--reading);margin:0;border:1px solid #c2ae8c;border-radius:12px;background:var(--paper);color:var(--pine);box-shadow:none}
+#modal .keepLine svg{width:19px}
+#modal .saveExit{display:flex;align-items:center;justify-content:center;min-height:46px;padding:6px;margin:10px 0 0;color:var(--pine);text-decoration:underline;text-underline-offset:4px}
+#modal .inviteCard,#modal .syncCard{display:grid;gap:6px;background:#e7eddb;border:1px solid #c7cdb6;padding:14px 10px;border-radius:15px;text-align:center;color:var(--pine);font:600 16px var(--display)}
+#modal .inviteCard strong{letter-spacing:.12em;font:600 24px monospace}
+#modal :is(.protectGarden,.inviteCard) small{display:block;font:400 14px/1.5 var(--reading);color:#415743}
+#modal .roomLink{width:100%;display:block;border:1px solid #c2b093;background:#fffef8;padding:10px;border-radius:9px;font:400 16px var(--reading);margin-bottom:10px;user-select:text}
+#modal .protectGarden p{font:400 15px/1.65 var(--reading)}
+#modal :is([data-a=rescueAsk],[data-a=rescueIssue],[data-a=confirmRoom]){background:#214e42;color:#fff4db;min-height:52px;border-radius:13px}
+
+
+#game.watering #top .wetNav{grid-template-columns:57px minmax(0,1fr) 57px}
+#game.watering #top .wetNav [data-a=waterMeter]{min-height:48px;width:100%;max-width:100%;gap:0}
+#game.watering #top .wetNav :is(#wetName,#wetNote){max-width:100%;white-space:nowrap}
+#game.watering #top .wetNav #wetNote{font:550 clamp(13px,3.7cqw,16px)/1.5 var(--reading);font-variant-numeric:tabular-nums;color:#fff8df}
+#game.watering #top #wetScale{height:9px;border-radius:8px;background:linear-gradient(to right,#a98863 0 35%,#579567 35% 50%,#559bc4 50% var(--pool),#ce6659 var(--pool));overflow:visible}
+#game.watering #top #wetScale i{opacity:.15}
+#game.watering #top #wetScale:before{background:none;border-color:#fff9de}
+#game.watering #top #wetScale:after{width:10px;height:10px;box-shadow:0 1px 4px #27291b}
+#game.watering #spots .wetPot[data-waterword]:after{content:attr(data-waterword);font:600 clamp(12px,3.45cqw,14px)/1.55 var(--reading);border-radius:9px;right:-3px}
+#game.watering #spots .wetPot[data-band=light]:after{background:#704d36}
+#game.watering #spots .wetPot[data-band=heavy]:after{background:#215879}
+#game.watering #message .waterOperation button{border-radius:13px;font:600 clamp(14px,4.1cqw,16px)/1.32 var(--reading);min-height:48px}
+#game.watering #message .waterOperation:has([data-a=waterAssist]){grid-template-columns:minmax(0,1fr) minmax(0,1.22fr)}
+#game.watering #message .waterOperation [data-a=waterAssist]{font-size:14px}
+#game.watering #message .waterOperation [data-a=waterAssist][aria-pressed=true]{border:1px solid #a9d1ac;background:#173e34b8}
+#game.watering #message .waterOperation .wetRisk{color:#ffe1bb}
+#game.watering #message .waterOperation .wetRisk svg{display:none}
+#game.watering #message .closeWater output{font:550 clamp(13px,3.8cqw,16px)/1.5 var(--reading);font-variant-numeric:tabular-nums}
+#modal :is(.careTotal,.mixCheck p){display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;padding:11px 9px;background:#e8efdd;color:var(--pine);border-radius:12px;font:600 15px/1.45 var(--reading)}
+#modal .mixCheck>div{font:500 14px/1.5 var(--reading);padding:12px 0;border-bottom:1px solid #d5c9af}
+#modal :is(.mixCheck,.carePacks) small{font-size:13px}
+#modal :is([data-a=careKitAsk],[data-a=careKitBuy]){color:var(--cream);background:var(--pine);border-radius:14px;min-height:52px}
+#modal :is(.protectGarden button.merch,[data-a=protection],[data-a=roomShare],[data-a=quietMenu],[data-a=rejoin],[data-a=forgetCode],[data-a=unbindNow]){font:600 15px/1.42 var(--reading);border-radius:12px;border:1px solid #b6a585;color:var(--pine);background:none;box-shadow:none;min-height:46px;display:flex;gap:7px;align-items:center;justify-content:center}
+#modal .protectGarden button[data-a=rescueAsk]{background:#214e42;color:#fff4db;min-height:52px;border-radius:13px}
+
+/* One small guide above the tools, never over the work surface. */
+#game #gardenGuide{position:absolute;z-index:19;bottom:calc(clamp(88px,11.8dvh,111px) + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:0;background:var(--paper,#faf6eb);border:1px solid #f1e0bd;box-shadow:0 5px 18px #1c352f36;border-radius:22px;overflow:hidden;animation:budHello .23s ease-out}
+#game:not(:has(.quietGarden)) #gardenGuide,#game:is(.watering,.workshop,.building,.photograph,:has(dialog[open])) #gardenGuide,#game:has(.bubble[data-a]) #gardenGuide{display:none}
+#game #gardenGuide button{font:600 15px/1.22 var(--ui,sans-serif);box-shadow:none;background:none;color:#214e42;display:flex;border:0;border-radius:0;min-height:48px;gap:7px;align-items:center;padding:0 10px}
+#game #gardenGuide button:first-child{padding-left:14px}
+#game #gardenGuide button:last-child{width:44px;justify-content:center;border-left:1px solid #6f987836;font-size:20px;color:#547369}
+#game #gardenGuide button:active{background:#e4edde}
+#game #gardenGuide button span{font-size:13px;color:#635543}
+#game #gardenGuide button .icon,#game #gardenGuide button svg{width:25px;height:25px;flex-shrink:0}
+#game #gardenGuide b{white-space:nowrap}
+#game .coinTrip{pointer-events:none;position:absolute;z-index:31;left:50%;top:56%;padding:7px 13px;color:#503907;font-weight:800;border-radius:100px;background:#fff2c9;box-shadow:0 2px 16px #775c0633;animation:goldTrip .95s both}
+#game .coinTrip svg{width:22px;height:22px;vertical-align:middle}
+#game #modal .letterHome{display:grid;gap:8px}
+#game #modal .letterHome button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:5px;padding:10px;min-height:52px;font-size:15px}
+#game #modal .letterHome small{font-size:13px;color:#52644c}
+@keyframes goldTrip{0%{opacity:0;transform:translate(-50%,10%) scale(.75)}18%,45%{opacity:1;transform:translate(-50%,-50%)}95%,100%{opacity:0;transform:translate(calc(-50% + var(--endX)),calc(-50% + var(--endY))) scale(.65)}}
+@keyframes budHello{0%{opacity:0;transform:translate(-50%,8px)}}
+@media(max-height:460px){#game #gardenGuide{bottom:calc(68px + env(safe-area-inset-bottom));left:12px;transform:none;animation:none}}
+@media(max-width:359px){#game #gardenGuide button{gap:4px;font-size:14px}#game #gardenGuide button svg{width:20px;height:20px}}
+
+
+/* Garden walks fit a thumb, and the plant keeps its own portrait. */
+#game #modal:has(.patrol),#game #modal.plantDrawer{width:min(100vw - 20px,535px);border-radius:19px;max-height:calc(100dvh - 28px - env(safe-area-inset-top));background:#faf6eb}
+#game #modal:has(.patrol)>.head,#game #modal.plantDrawer>.head{min-height:53px;padding:4px 9px 4px 17px;background:#214e42;font-size:19px}
+#game #modal:has(.patrol) .inside{padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
+#game #modal .patrol .specimens{gap:10px}
+#game #modal .patrol .potCard{border-radius:14px;border:1px solid #e0d8c8;background:#fffdf8;box-shadow:0 2px 4px #7156380a}
+#game #modal .patrol .potCard button{box-shadow:none;border:0;border-radius:0;margin:0;gap:1px}
+#game #modal .patrol .potCard button.spec{padding:0 0 7px;background:#fffdf8;min-width:0}
+#game #modal .patrol .potCard .preview{position:relative;background-position:center 47%;background-size:contain;aspect-ratio:1.28;filter:none;overflow:hidden}
+#game #modal .patrol .potCard .preview .potSeal{display:inline-block;position:absolute;inset:5px auto auto 5px;font:600 12px/1.4 var(--ui,sans-serif);color:#644727;padding:1px 5px;border-radius:6px;background:#fff9e7ed;max-width:calc(100% - 29px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#game #modal .patrol .potCard strong{width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;font:600 17px/1.4 var(--serif);padding:4px 6px 0}
+#game #modal .patrol .potCard small{color:#6b5846;font:500 13px/1.35 var(--ui,sans-serif)}
+#game #modal .patrol .potCard .taskBtn{flex-flow:column;gap:2px;background:#f2eee3;color:#29493f;padding:5px;min-height:55px}
+#game #modal .patrol .potCard .taskBtn span{font:500 13px/1.3 var(--ui,sans-serif);color:inherit}
+#game #modal .patrol .potCard .taskBtn b{display:flex;align-items:center;justify-content:center;gap:4px;font:700 14px/1.35 var(--ui,sans-serif)}
+#game #modal .patrol .potCard .taskBtn svg{width:17px;height:17px}
+#game #modal .patrol .potCard .taskBtn svg:last-child{width:11px}
+#game #modal .patrol .potCard[data-health=drink] .taskBtn{background:#deebec;color:#235267}
+#game #modal .patrol .potCard[data-health=act] .taskBtn{background:#e0ecd9;color:#244d3d}
+#game #modal .patrol .potCard[data-health=risk] .taskBtn{background:#f9e5d3;color:#873e2b}
+#game #modal .patrol .potCard button:active{filter:brightness(.94)}
+#game #modal.plantDrawer{border-radius:20px 20px 0 0;inset:auto 0 0;margin:0 auto;width:min(100vw,520px);height:min(78dvh,760px);animation:springRise .24s ease-out;transition:height .22s ease-out}
+#game #modal.plantDrawer.plantTall{height:calc(100dvh - 28px - env(safe-area-inset-top))}
+#game #modal.plantDrawer .inside{padding:0 15px calc(18px + env(safe-area-inset-bottom));scroll-padding-top:52px}
+#game #modal.plantDrawer .specHero{touch-action:pan-y;user-select:none;gap:9px}
+#game #modal.plantDrawer .specHero img{width:40%;min-width:0;height:auto;pointer-events:none}
+#game #modal.plantDrawer .specHero div{min-width:0;overflow-wrap:anywhere}
+#game #modal .drawerControl{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;position:sticky;top:0;background:#faf6eb;z-index:5}
+#game #modal .drawerControl button{display:flex;flex-direction:column;gap:5px;font:600 14px/1.2 var(--ui,sans-serif);background:none;border:none;box-shadow:none;border-radius:8px;color:#415f51;min-height:46px;min-width:44px;padding:0}
+#game #modal .drawerControl button:disabled{opacity:.32}
+#game #modal .drawerControl [data-a=plantExpand]{touch-action:none;cursor:ns-resize}
+#game #modal .drawerControl i{width:40px;height:4px;background:#acb8a3;border-radius:10px}
+#game #modal .drawerControl svg{width:23px;height:23px}
+#game #modal.plantDrawer .leafTabs button,#game #modal .patrol .leafTabs button{min-height:44px;font-size:14px;padding:3px}
+#game #modal .patrol .searchGarden input{font-size:16px}
+@keyframes springRise{from{opacity:.15;transform:translateY(42px)}}
+@media(max-width:359px){#game #modal:has(.patrol) .inside{padding-inline:9px}#game #modal .patrol .specimens{gap:8px}#game #modal .patrol .leafTabs button{font-size:13px}}
+@media(min-width:760px){#game #modal.plantDrawer{inset:0;margin:auto;border-radius:20px;height:min(84dvh,760px)}#game #modal:has(.patrol){width:min(90vw,680px)}#game #modal .patrol .specimens{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:500px){#game #modal.plantDrawer{height:90dvh}}
+
+
+#game #modal.plantDrawer .specHero :is(small,em){display:block;margin:4px 0 0;font-size:13px;line-height:1.35}
+#game #modal.plantDrawer .specHero small{font-family:var(--ui,sans-serif)}
+#game #modal.plantDrawer .specHero em{font-size:14px}
+#game #modal.plantDrawer .inside .nameLine{background:#f3ebdc;border:1px solid #d6c7ad;box-shadow:none;color:#604b2e}
+#game #modal.plantDrawer .inside button{box-shadow:none;border-radius:12px}
+#game #modal.plantDrawer .inside .drawerControl button{border-radius:8px}
+#game #modal .patrol .specimens .potCard .preview{background-size:81%}
+#game #modal:has(.patrol),#game #modal.plantDrawer{max-width:calc(100vw - 16px)}
+
+/* The photo book is rebuilt from the same recorded states as the model. */
+#game #modal .gardenJournal,#game #modal .plantTree{display:grid;gap:12px;color:#264e40;font-size:15px}
+#game #modal .gardenReel{overflow:hidden;background:#f0ecdf;border-radius:16px;margin-top:10px;border:1px solid #dbd3bf}
+#game #modal .gardenReel figure{display:flex;align-items:center;margin:0;gap:11px;padding:0 10px 0 0;background:linear-gradient(112deg,#e1ebdc,#f3ebd9)}
+#game #modal .gardenReel figure img{width:54%;max-height:180px;object-fit:contain}
+#game #modal .gardenReel figcaption{display:grid;gap:6px;text-align:left;min-width:0;font:600 17px/1.45 var(--serif)}
+#game #modal .gardenJournal small,#game #modal .plantTree small{display:block;color:#60553e;font:500 13px/1.5 var(--ui,sans-serif);overflow-wrap:anywhere}
+#game #modal .reelNav{display:grid;grid-template-columns:48px 1fr 48px;background:#fffdf7}
+#game #modal .reelNav button,#game #modal .journalWays button,#game #modal .plantTree button{min-height:46px;min-width:0;margin:0;padding:6px;border:none;box-shadow:none;color:#214e42;background:transparent;font-weight:600}
+#game #modal .reelNav button:disabled{opacity:.45}
+#game #modal :is(.reelNav,.journalWays) svg{width:22px;height:22px}
+#game #modal .journalWays{display:flex;gap:10px}
+#game #modal .journalWays button,#game #modal .plantTree>.merch{flex:1;border:1px solid #bab59d;border-radius:12px;background:#fffaf1;justify-content:center;font-size:15px}
+#game #modal .journalWays button:first-child{background:#214e42;border:0;color:#faf6eb}
+#game #modal .gardenJournal h3,#game #modal .plantTree h3{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0;font:600 18px/1.3 var(--serif)}
+#game #modal .datebook ol{list-style:none;margin:7px 0 15px 5px;border-left:1px solid #9ba987;padding:0}
+#game #modal .datebook li{position:relative;display:grid;grid-template-columns:9ch minmax(0,1fr);column-gap:12px;align-items:center;margin:0 0 0 13px;padding:8px 0;border-bottom:1px solid #e2dbcd;font:500 15px/1.5 var(--ui,sans-serif)}
+#game #modal .datebook li:before{content:"";position:absolute;left:-18px;top:calc(50% - 4px);width:9px;height:9px;border-radius:50%;background:#628569}
+#game #modal .datebook time{display:block;font-size:13px;font-variant-numeric:tabular-nums;color:#73614a}
+#game #modal .plantTree{padding:0 0 calc(10px + env(safe-area-inset-bottom));gap:14px}
+#game #modal .plantTree .twig{position:relative;display:grid;grid-template-columns:25% minmax(0,1fr) 16px;align-items:center;text-align:left;gap:8px;background:#fffdf7;padding:9px 7px;border:1px solid #d4c9af;border-radius:14px}
+#game #modal .plantTree .twig.here{background:#e4ecdb;border-color:#9cbb99}
+#game #modal .plantTree .twig+.twig:before,#game #modal .plantTree h3+.twig:before{content:"";position:absolute;height:15px;bottom:100%;left:15%;border-left:1px solid #7e9a74}
+#game #modal .plantTree .twig [data-portrait]{display:block;width:100%;aspect-ratio:1/1.15;background:center center/contain no-repeat}
+#game #modal .plantTree .twig b{color:#214e42;display:block;font:600 17px/1.5 var(--serif);overflow-wrap:anywhere}
+#game #modal .plantTree .twig code{font:500 13px/1.25 monospace;color:#69573d;overflow-wrap:anywhere}
+#game #modal .plantTree .twig svg{max-width:100%;margin:auto}
+#game #modal .plantTree h3{margin:0;padding-left:13%}
+#game #modal .plantTree p{margin:0}
+
+
+#game #modal .roomShareGate{border:1px solid #cfc2a6;box-shadow:none;color:#214e42;background:#fffaf0;border-radius:12px;font-size:15px;gap:8px;min-height:46px;width:100%}
+#game #modal .roomShareGate svg{width:23px;height:23px}
+#game #modal .transaction small,#game #modal .tradeReadout small{display:block;font:500 13px/1.6 var(--ui,sans-serif);color:#635742;overflow-wrap:anywhere}
+#game #modal .receiptStrip,#game #modal .transactionCost>span{display:flex;justify-content:space-between;gap:10px;align-items:center;font:500 15px/1.5 var(--ui,sans-serif);font-variant-numeric:tabular-nums}
+#game #modal .receiptStrip,#game #modal .transactionCost{padding:12px 14px;background:#e3ebdc;color:#254d40;border-radius:13px;margin:12px 0}
+#game #modal .transactionCost>span+span{margin-top:7px}
+#game #modal .transactionCost>span:last-child{border-top:1px solid #9fb699;padding-top:7px}
+#game #modal .transactionCost>span:last-child b{font-size:17px}
+#game #modal .tradeReadout{color:#644f38;font-size:14px;padding:2px 3px}
+#game #modal .tradeReadout ul{padding:0;list-style:none;font-variant-numeric:tabular-nums}
+#game #modal .transactionFoot{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+#game #modal .transactionFoot button{min-width:0;margin:0;min-height:52px;font-size:16px;border-radius:14px;background:#fffdf5;border:1px solid #b6a486;box-shadow:none}
+#game #modal .transactionFoot .signTrade,#game #modal .inside [data-a=publish]{color:#faf6eb;background:#214e42;border:none}
+
+
+/* A landscape table is shown from the long side. Pot and slot IDs do not move. */
+#game #spots .cutTag{width:calc(var(--pinHalf,26px) * 2)}
+#game #spots .cutTag>button{width:var(--pinHalf,26px);height:42px}
+#game #spots .cutTag:before{inset:6px 0}
+@media(min-aspect-ratio:6/5){
+ body:has(#game:not([hidden])){background:linear-gradient(#122c2baf,#173931e0),url('artwork/veranda.webp') center/cover}
+ #game:has(.quietGarden,.quietArrival,.quietWork):not(.workshop,.watering,.photograph){width:min(100vw,155dvh)}
+ #game:has(.quietGarden) #tools .bar:has([data-a=zones]){width:min(94%,650px);margin:auto}
+ #game:has(.quietGarden) #spots .markerLens{right:12px}
+ #game:has(.quietGarden) .quietNav{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+}
+@media(min-aspect-ratio:6/5) and (max-height:500px){
+ #game:has(.quietGarden) #tools .bar:has([data-a=zones]){padding:2px 5px 3px;max-width:480px}
+ #game:has(.quietGarden) #tools .bar:has([data-a=zones]) .tool{height:48px;gap:0;font-size:13px}
+ #game:has(.quietGarden) #tools .bar .tool .icon{height:24px;width:24px}
+ #game:has(.quietGarden) #spots .markerLens{top:56px;right:max(2px,env(safe-area-inset-right))}
+ #game:has(.quietGarden) #top{top:max(0px,env(safe-area-inset-top))}
+ #game:has(.quietGarden) #top .quietNav{padding-top:0}
+ #game:has(.quietGarden) #top .isleTime b{font-size:16px}
+ #game:has(.quietGarden) #spots .cutTag:before{inset:9px 0}
+}
+
+@media(min-aspect-ratio:6/5){
+ /* In this projection the shade roller runs down the right edge. Its
+    vertical-view hot spot would cover a pot. Keep the menu command. */
+ #game:has(.quietGarden) #spots .spot.roof{display:none}
+}
+
+#game #modal .sprigBook .sprigHead{background:#214e42;color:#faf6eb;padding:12px;border-radius:13px 13px 0 0}
+#game #modal .sprigBook .sprigCounts{background:#e2ebd8;color:#315047;font:600 14px var(--ui,sans-serif);padding:10px 12px}
+#game #modal .sprigBook .sprigRow>button{margin:0;width:auto;padding:5px 12px;border-radius:10px}
+#game #modal .sprigBook .growthPath{padding:13px;background:#fffdf7;color:#1e4c3c}
+#game #modal .growthPath b{font:600 20px/1.5 var(--serif);display:block}
+#game #modal .growthPath.halted b{color:#8b3d2f}
+#game #modal .growthPath small{display:block;font:500 14px/1.65 var(--ui,sans-serif);color:#63553e}
+#game #modal .growthPath [data-sprig-due]{font-variant-numeric:tabular-nums;color:#1e594b}
+#game #modal .growthPath details{margin:3px 0 0}
+#game #modal .growthPath summary{min-height:44px;display:flex;align-items:center;font:600 14px var(--ui,sans-serif);color:#3b5940}
+#game #modal .growthPath summary:before{content:"＋";margin-right:4px}
+#game #modal .growthPath details[open] summary:before{content:"−"}
+#game #modal .growthPath ol{list-style:none;padding:0;margin:0 0 0 7px;border-left:1px solid #ada48d}
+#game #modal .growthPath li{display:flex;gap:12px;align-items:center;min-height:31px;font:500 14px var(--ui,sans-serif);color:#70634e}
+#game #modal .growthPath li i{margin-left:-6px;display:block;width:9px;height:9px;background:#fffdf5;border:1px solid #897a65;border-radius:50%}
+#game #modal .growthPath li.here{font-weight:bold;color:#214e42}
+#game #modal .growthPath li.here i{background:#d6a84f;outline:3px solid #eadcc3}
+#game #modal .growthPath li.past i{background:#579567;border-color:#336e42}
+#game #modal .growthPath.halted li.here i{background:#ce6659}
+#game #modal .potWelcome{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:10px;margin-bottom:14px}
+#game #modal .potWelcome article{min-width:0;padding:6px 9px 10px;display:flex;flex-direction:column;gap:5px;align-items:stretch;background:linear-gradient(160deg,#e1ead7,#fffbec);border-radius:14px;text-align:center;animation:seedAwake .42s ease-out}
+#game #modal .potWelcome article button{margin:0;display:grid;align-content:center;justify-items:center;border:none;background:none;color:#224638;padding:0;min-width:0;box-shadow:none;gap:2px}
+#game #modal .potWelcome article button:last-child{min-height:44px;border:1px solid #829784;font-size:15px;border-radius:11px;background:#ffffffa0}
+#game #modal .potWelcome i{display:block;width:min(100%,169px);aspect-ratio:1.22;background:center 48%/contain no-repeat}
+#game #modal .potWelcome b{font:600 19px/1.4 var(--serif)}
+#game #modal .potWelcome small{font:500 13px/1.45 var(--ui,sans-serif);color:#685234;margin:2px 0 7px}
+.firstRoots{pointer-events:none;position:absolute;z-index:4;left:50%;top:46%;width:1px;height:1px}
+.firstRoots i{position:absolute;top:0;left:0;width:5px;height:5px;background:#ffefbb;border-radius:100%;box-shadow:0 0 7px 3px #fff4da97;animation:germinate 1s var(--wait) both}
+@keyframes germinate{0%{transform:rotate(var(--arc)) translateY(20px);opacity:0}32%{opacity:.92}100%{transform:rotate(var(--arc)) translateY(min(35cqw,160px));opacity:0}}
+@keyframes seedAwake{from{opacity:.25;transform:translateY(11px) scale(.97)}}
+
+
+#game #modal .sprigBook .sprigWhy{background:#f6e5ce;margin:7px 0;border-radius:12px;color:#713e22;border:0}
+#game #modal .sprigBook .sprigWhy summary{padding:12px 9px;font:600 14px/1.5 var(--ui,sans-serif);min-height:45px}
+#game #modal .sprigBook .sprigWhy p{margin:0;background:none;padding-top:0;font-size:14px}
+#game #modal .potWelcome i{background-size:128%;aspect-ratio:1.36}
+#game #modal .plantTree .twig [data-portrait]{background-size:130%}

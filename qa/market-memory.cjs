@@ -50,6 +50,8 @@ function marketHarness({random=[],legacyGarden,existingFive=false,model=G}={}){
    if(name==='@vercel/blob')return store;
    if(name==='node:crypto')return crypto;
    if(name==='../lib/model.js')return engine;
+   if(name==='../lib/keepers.js')return require('../lib/keepers.js');
+   if(name==='../lib/notebook.js')return require('../lib/notebook.js');
    throw Error('Unexpected dependency '+name)
  }});
  const source=readFileSync(path.join(__dirname,'../api/market.js'),'utf8');
@@ -61,7 +63,7 @@ function marketHarness({random=[],legacyGarden,existingFive=false,model=G}={}){
   const response={setHeader(k,v){out[k]=v},status(status){out.code=status;return this},json(value){out.json=JSON.parse(JSON.stringify(value))}};
   await handle(request,response);
   assert.equal(out['Cache-Control'],'private, no-store');
-  if(out.code===200&&body.op!=='session'){assert(model.valid(out.json.me),'invalid player snapshot');assert.equal(out.json.me.roomOnly,true)}
+  if(out.code===200&&!['session','peek','checkGarden','keyBegin'].includes(body.op)){assert(model.valid(out.json.me),'invalid player snapshot');assert.equal(out.json.me.roomOnly,true)}
   return out
  }
  const jar=new Map();
@@ -76,7 +78,7 @@ function marketHarness({random=[],legacyGarden,existingFive=false,model=G}={}){
    const cookie=await jar.get(idx);
    const result=await post({op,room:state?.room,rev:state?.me.rev,...props},{cookie});
    assert.equal(result.code,code,op+' '+JSON.stringify(result.json.error));
-   if(result.code===200)state=result.json;
+   if(result.code===200&&result.json.me)state=result.json;
    return result.json
   }}
  }

@@ -141,8 +141,9 @@
      G.canFinishPour(p)?item('waterDesk','補水','i:can','can'):!G.wateringReason(s,p,now())?item('act','一鍵澆透','i:water','water'):G.canRewater(s,p,now())?item('waterDesk','再次澆水','i:can','again'):'')+
     row(soundKey,clock,more)
   }
+  if(net&&!isHall()&&!p)body+='<button class="roomShareGate" data-a="roomShare">'+Wharf.icon('share')+'邀請親友</button>';
   const link='<a href="?welcome">回入口</a>';
-  open(p?pretty(p):design.name,`<div class="foldMenu"><small>${scope}</small>${body}<nav>${link}<a href="?village">新手村</a></nav></div>`)
+  open(p?pretty(p):design.name,`<div class="foldMenu"><small>${scope}</small>${body}${net?'<div class="keepLine">'+btn('protection',Wharf.icon('journal')+'存檔與換機')+btn('options','偏好設定')+'</div>':''}<nav>${link}<a href="?village">新手村</a></nav></div>`)
  }
  function seedTargets(){
   const open=s.land.map((cell,i)=>G.empty(s,i)?i:-1).filter(i=>i!==-1);
@@ -156,14 +157,14 @@
   const name=G.profile(p).name;
   $('tools').innerHTML=`<div class="seedTray">
     <button data-a="selectSeed" aria-label="${name}幼苗，可拖往空地，也能直接點位置" class="seedPreview"><img alt="" draggable="false" src="${view.portrait(p)}"></button>
-    <div class="seedTag"><small>開園幼苗</small><b>${name}</b></div>
+    <div class="seedTag"><small>幼苗 · ${G.profile(p).shape==='stones'?'看換葉':p.kind===2?'看側芽':'看葉形'}</small><b>${name}</b></div>
     <span>${Wharf.icon('setdown')}點空地放下</span></div>`;
   locate();save()
  }
  function settleSeed(i){
   const p=G.firstSeedling(s);
   if(!p||!G.empty(s,i)||i<0||i>=G.N||busy)return;
-  const finish=()=>{sound.fx('settle');home();const item=A.querySelector('[data-slot="'+i+'"]');item?.classList.add('justPlanted');followGardenLink()};
+  const finish=()=>{sound.fx('settle');firstGuide();home();const item=A.querySelector('[data-slot="'+i+'"]');item?.classList.add('justPlanted');followGardenLink()};
   if(net)return arrangeGarden({op:'move',id:p.id,to:i},finish);
  }
  function dragPreview(e){

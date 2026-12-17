@@ -6,3 +6,5 @@
 *.woff2 binary
 music/out/sounds.json -diff
 index.html -diff
+garden.js -diff
+care.js -diff

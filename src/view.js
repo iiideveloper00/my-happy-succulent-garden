@@ -1,15 +1,18 @@
 function View(canvas){
- const engine=new T.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
- engine.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
- engine.shadowMap.enabled=true;engine.shadowMap.type=T.PCFSoftShadowMap;
+ const detail=GardenDoor.quality();
+ const engine=new T.WebGLRenderer({canvas,antialias:detail!=='low',alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
+ engine.setPixelRatio(Math.min(detail==='low'?1:detail==='mid'?1.5:2,window.devicePixelRatio||1));
+ engine.shadowMap.enabled=detail!=='low';engine.shadowMap.type=T.PCFSoftShadowMap;
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-5,5,8,-8,.1,120);
  const sun=new T.DirectionalLight(0xfff1dc,2.12);sun.position.set(-7,14,6);sun.castShadow=true;
- sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.00032;sun.shadow.normalBias=.022;
+ const resolution=detail==='high'?1024:512;sun.shadow.mapSize.set(resolution,resolution);sun.shadow.bias=-.00032;sun.shadow.normalBias=.022;
  const fill=new T.HemisphereLight(0xfff9ed,0xffeadb,1.84);scene.add(sun,fill);
  const rim=new T.DirectionalLight(0xc6f4ff,.68);rim.position.set(1,4,-6);scene.add(rim);
  let town=null,bench=null,contents=group(scene),scaleW=0,scaleH=0,view='island',yaw=.132,zoom=1,focus=new T.Vector3(0,.12,-.43),spin=-.18;
  let thing=null,projected=[],activeAnim=0,rootMap=new Map(),lastRoof=-1,activeID=0,updateUI=()=>{},nextFrame=0;
  const scenery=SeaCourt.scenery(scene,cam,schedule);
+ const wideRack=()=>scaleW>=scaleH*1.15&&closeSlot===null&&!isBench()&&!!canvas.parentElement?.querySelector('.quietGarden,.quietWork,.quietArrival');
+ const rackYaw=()=>wideRack()?Math.PI/2+yaw*.38:yaw;
  const isBench=()=>view==='bench';
  let wateringRig=null;
  function waterStage(pots,tool,detail){
@@ -57,9 +60,10 @@ function View(canvas){
   const ratio=scaleW/scaleH,studio=isBench();
   const detail=!studio&&closeSlot!==null;
   if(town?.userData.roller)town.userData.roller.visible=!detail;
-  const angle=studio?0:yaw,elev=studio?tilt:detail?tableTilt:.866;
+  const across=wideRack(),angle=studio?0:rackYaw(),elev=studio?tilt:detail?tableTilt:across?.995:.866;
   let span=studio?Math.max(4.1,ratio*6.6)/closeZoom:Math.max(9.7,ratio*18.65)/zoom;
-  const at=studio?new T.Vector3(0,exhibit?centerY:['cut','bottom','tip','yard'].includes(editing)?cutCenter:editing==='weed'?1.05:editing==='cluster'?1.25:editing==='loose'?.44:editing?1.64:thing?.userData.floral?1.85:.89,0):focus;
+  if(across)span=Math.max(15.3,ratio*(scaleH<480?12.9:11.85))/zoom;
+  const at=studio?new T.Vector3(0,exhibit?centerY:['cut','bottom','tip','yard'].includes(editing)?cutCenter:editing==='weed'?1.05:editing==='cluster'?1.25:editing==='loose'?.44:editing?1.64:thing?.userData.floral?1.85:.89,0):across?focus.clone().add(new T.Vector3(0,.18,1.08)):focus;
   if(detail){
    const i=closeSlot,{x,z}=spot(i),o=rootMap.get(i),dx=o?.dx||0,dz=o?.dz||0;
    const model=o?.bounds,foot=model?.getSize(new T.Vector3());
@@ -663,9 +667,10 @@ function View(canvas){
   if(effect&&!separating&&!separated)animate(effect,p);
  }
  function animate(effect,p){
+  if(GardenDoor.reduced())return;
   const mark=++activeAnim,start=performance.now(),target=thing;
   const drops=group(contents);
-  const pour=effect==='water'&&!matchMedia('(prefers-reduced-motion: reduce)').matches?wateringCan(drops,p):null;
+  const pour=effect==='water'?wateringCan(drops,p):null;
   function frame(now){
    if(mark!==activeAnim)return;
    const t=Math.min(1,(now-start)/(pour?1070:660)),w=Math.sin(t*Math.PI);
@@ -678,9 +683,9 @@ function View(canvas){
   requestAnimationFrame(frame);
  }
  function pan(dx,dz){
-  const d=9.7/(scaleW*zoom);
-  focus.x=T.MathUtils.clamp(focus.x-d*(Math.cos(yaw)*dx+Math.sin(yaw)*dz),-4,4);
-  focus.z=T.MathUtils.clamp(focus.z-d*(-Math.sin(yaw)*dx+Math.cos(yaw)*dz),-7,7);schedule();
+  const d=(wideRack()?Math.max(15.3,scaleW/scaleH*11.85):9.7)/(scaleW*zoom),bearing=rackYaw();
+  focus.x=T.MathUtils.clamp(focus.x-d*(Math.cos(bearing)*dx+Math.sin(bearing)*dz),-4,4);
+  focus.z=T.MathUtils.clamp(focus.z-d*(-Math.sin(bearing)*dx+Math.cos(bearing)*dz),-7,7);schedule();
  }
  let orbitId=0;
  function orbit(){
@@ -849,7 +854,7 @@ function View(canvas){
   if(lens===0&&Garden.cases[k]?.ants&&p.exam?.phase==='survey'){
    const parent=thing,ants=[inspectionAnt(),inspectionAnt(),inspectionAnt(),inspectionAnt()];
    const radius=(.79+p.pot*.15)*1.45;
-   const still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const still=GardenDoor.reduced();
    for(const ant of ants){ant.scale.setScalar(1.48);parent.add(ant)}
    let previous=0;
    function march(t){
@@ -872,7 +877,7 @@ function View(canvas){
  // Localized deflection of the inspected roots or growing point, with a smaller displacement on firm tissue.
  let currentPress=0;
  function feelTissue(lens,soft,point=0){
-  if(!thing||!thing.userData.examSpots||lens<2||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!thing||!thing.userData.examSpots||lens<2||GardenDoor.reduced())return;
   const host=thing,attr=host.geometry.attributes.position,xyz=attr.array;
   const serial=++currentPress;
   host.userData.basePose??=xyz.slice();xyz.set(host.userData.basePose);
@@ -1010,7 +1015,7 @@ function View(canvas){
  function releaseWeed(id,loosen){
   const sprig=thing?.userData.grasses?.get(id);if(!sprig)return;
   const host=thing,start=performance.now(),height=sprig.position.y;
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced=GardenDoor.reduced();
   sprig.userData.done=!loosen;sprig.userData.rest=.163;
   const seq=sprig.userData.seq=(sprig.userData.seq||0)+1;
   function step(t){
@@ -1058,8 +1063,14 @@ function View(canvas){
   // Same camera projection as the pot targets, before individual nudges.
   const ref=i=>{const {x,z}=spot(i);return project(x,0,z)};
   const a=ref(0),b=ref(1),c=ref(3);
-  return {w:scaleW,column:Math.hypot(b.x-a.x,b.y-a.y),row:Math.hypot(c.x-a.x,c.y-a.y),turn:yaw}
+  const col=Math.hypot(b.x-a.x,b.y-a.y),row=Math.hypot(c.x-a.x,c.y-a.y),wide=wideRack();
+  return {w:scaleW,h:scaleH,column:wide?row:col,row:wide?col:row,wide,turn:yaw}
  }
  const viewAPI={waterStage,lattice,tableLens,still,pairHit,isClose:()=>closeSlot!==null&&!isBench(),cutCloseup,slicePictures,yardView,yardTarget,showEnd,cutMark,cutAim,cutProjection,cutPick,cutTap,cutZoom,openSection,axisProjection,lowerPoint,feelTissue,examine,examPoint,headPoint,weedPoint,liftWeed,releaseWeed,expose,angle,flowerHit,portrait,hit,garden,observe,orbit,resize,drag,magnify,reset,photo,project,targets:()=>projected,zoom:()=>zoom,onRender:fn=>{updateUI=fn}};
- window.addEventListener('resize',resize);return viewAPI;
+ window.addEventListener('resize',resize);
+ if(typeof ResizeObserver!=='undefined'){
+  const fit=new ResizeObserver(()=>{if(canvas.isConnected&&(scaleW!==canvas.clientWidth||scaleH!==canvas.clientHeight))resize();else if(!canvas.isConnected)fit.disconnect()});
+  fit.observe(canvas)
+ }
+ return viewAPI;
 }

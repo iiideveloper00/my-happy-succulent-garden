@@ -2,7 +2,7 @@
  // The model resolves each dose and the garden clock times an immersion.
  let wetDesk=null;
  const waterButton=(a,k,t,v='',cls='')=>`<button type="button" data-a="${a}" data-v="${v}" aria-label="${t}" class="${cls}">${k?Wharf.icon(k):''}<span>${t}</span></button>`;
- const waterPause=ms=>new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?32:ms));
+ const waterPause=ms=>new Promise(resolve=>setTimeout(resolve,GardenDoor.reduced()?32:ms));
  const waterToolNames=['hose','basin','can'];
  function waterPlants(){
   return s.plants.filter(p=>!p.park&&!p.inTray&&p.slot>=0).sort((a,b)=>(a.slot%G.N-b.slot%G.N)||a.slot-b.slot)
@@ -13,7 +13,15 @@
   if(!p)return false;
   openWater('basin');return !!wetDesk
  }
- const waterWords={light:'微濕',deep:'濕透',heavy:'偏濕',pool:'積水'};
+ const waterWords={light:'微濕',deep:'適量',heavy:'偏濕',pool:'積水'};
+ const waterSigns={light:'◔ ',deep:'✓ ',heavy:'≈ ',pool:'! '};
+ const waterShort=(band,n,w)=>w.digits?n+' 格 · '+waterWords[band]:waterSigns[band]+waterWords[band];
+ function wetFeedback(w,band,id){
+  if(w.sensed===id+band)return;
+  const old=w.sensed;w.sensed=id+band;
+  if(old&&band==='deep'){D.vibrate(16);sound.fx('settle')}
+  if(band==='pool')D.vibrate([40,60,40])
+ }
  const flowStep=()=>Math.max(0,performance.now());
  const flowSpan=(hold,id,t=flowStep())=>Math.min(60000,Math.max(0,Math.round((hold.times?.get(id)||0)+(hold.current===id?t-hold.since:0))));
  function changeFlow(hold,id){
@@ -24,24 +32,30 @@
  }
  function stopMeasure(w){
   if(!w)return;
-  clearTimeout(w.measure);w.measure=0;
+  clearTimeout(w.measure);w.measure=0;sound.flow(0);
   const bar=$('wetScale');if(bar)bar.hidden=true;
   w.rig?.flow(false)
  }
  function measure(w,p,ms,amount){
   const bar=$('wetScale');if(!bar||!p)return;
   const t=now(),kind=w.tool;
+  if(p.liftAt&&w.stage==='bath')ms=Math.min(ms,p.liftAt-p.dipAt);
   const units=amount??G.pourPlan(p,kind,ms,w.topDue?G.retained(p,t):0).amount;
   const band=G.waterBand(p,units),max=G.poolLimit(p);
-  const label=units+' 格 · '+waterWords[band];
+  const label=waterShort(band,units,w);w.measurement={id:p.id,ms,units};
   const seconds=ms<60000?(ms/1000).toFixed(1)+' 秒':Math.floor(ms/60000)+':'+String(Math.floor(ms/1000%60)).padStart(2,'0');
   const note=(w.stage==='bath'||w.stage==='can'||!w.focus?seconds+'  ·  ':'')+label;
   if($('wetNote').textContent!==note)$('wetNote').textContent=note;
   bar.hidden=false;bar.dataset.band=band;bar.style.setProperty('--level',units/2+'%');
   bar.style.setProperty('--pool',max/2+'%');bar.setAttribute('aria-valuenow',String(units));bar.setAttribute('aria-valuetext',label);
+  if(w.stage==='bath'||w.drag||w.keyTouch||w.keyHold)wetFeedback(w,band,p.id);
   if(w.stage==='bath'){
+   const auto=p.liftAt!=null,seconds=Math.max(0,Math.ceil(((p.liftAt||p.dipAt+G.dipLimit(p))-t)/1000));
    let hint=band==='light'?'盆底吸水中':band==='deep'?'已濕透 · 可提起':'水分偏多 · 先提起';
-   if(band==='pool')hint='積水 · 提起後排水，久濕可能爛根';
+   if(auto)hint=seconds?'自動提盆倒數 '+seconds+' 秒 · 可提前提起':'正在核對自動提盆';
+   else if(band==='pool')hint='積水 · 提起後排水，久濕可能爛根';
+   else hint=seconds+' 秒後積水 · '+(band==='light'?'吸水中':'請提起');
+   if(auto)$('wetNote').textContent=(w.digits?units+' 格 · ':'')+(units<G.waterTarget?'◔ 吸水中':'✓ 適量');
    if($('wetHint')?.textContent!==hint)waterMessage(hint)
   }
  }
@@ -55,11 +69,17 @@
     const q=G.by(s,id);if(!q)return;
     const ms=w.stage==='bath'?Math.max(0,now()-q.dipAt):flowSpan(hold,id);
     measure(w,q,ms);
+    if(w.stage!=='bath'&&ms>95&&ms<60000)sound.flow((w.tool==='hose'?.61:.34)*Math.min(1,.43+ms/700));
+    else sound.flow(0);
     if(!w.focus){
      const hit=$('spots').querySelector('[data-water-id="'+id+'"]');
-     if(hit)hit.dataset.amount=$('wetScale').getAttribute('aria-valuenow')
+     if(hit){
+      hit.dataset.amount=$('wetScale').getAttribute('aria-valuenow');
+      hit.dataset.band=$('wetScale').dataset.band;hit.dataset.waterword=waterShort(hit.dataset.band,hit.dataset.amount,w)
+     }
     }
    }
+   if(!id)sound.flow(0);
    if(w.stage==='bath'||hold?.times)w.measure=setTimeout(pulse,80)
   };
   pulse()
@@ -80,7 +100,7 @@
   if(!ids.length){alertBox('先在桌上放一盆多肉');return}
   const id=immersed?.id||single?.id||0;
   if(id&&!ids.includes(id)){alertBox('先把這盆移到桌上');return}
-  wetDesk={ids,scope:rack?`${zoneId+1} 區 · 第 ${1+Math.floor(rackPage/2)} 架`:'澆水台',
+  wetDesk={ids,assist:D.prefs.automatic!==false,digits:D.prefs.amount===true,scope:rack?`${zoneId+1} 區 · 第 ${1+Math.floor(rackPage/2)} 架`:'澆水台',
    from:immersed?s.focus===id?id:0:id,rack:rack?[zoneId,rackPage]:null,tool:waterToolNames.includes(start)?start:'hose',page:id?Math.floor(ids.indexOf(id)/9):0,
    visible:[],focus:null,done:new Set(),pending:false,rig:null,stage:'table',drag:null,
    hour:net?0:Math.floor((now()-s.epoch)/360000),
@@ -125,6 +145,10 @@
    return
   }
   const why=G.wateringReason(s,q,now());
+  if(w.stage==='bath'&&q.wet&&q.dose?.method==='basin'&&!q.floodDue){
+   stopMeasure(w);w.rig.soak(false);w.rig.refresh(livePlant(q));w.stage='drained';
+   w.done.add(q.id);$('spots').querySelector('.wetLift')?.remove();waterControls();waterMessage('已自動提盆 · 等介質回乾');return
+  }
   if(w.stage==='bath'||(['wet','drained'].includes(w.stage)&&!q.wet)){
    drawWater();
    if(why)waterRefused(q,q.rot?'根部異常':why);else waterMessage(G.profile(q).name+' · 已回乾');
@@ -172,6 +196,7 @@
    el.dataset.moist=state;
    if(q.dose)el.dataset.amount=q.dose.amount;else delete el.dataset.amount;
    el.dataset.band=q.floodDue?'pool':q.dose?G.waterBand(q,q.dose.amount):'';
+   if(q.dose)el.dataset.waterword=waterShort(el.dataset.band,q.dose.amount,w);else delete el.dataset.waterword;
    el.setAttribute('aria-label',`${pretty(q)} · ${G.canFinishPour(q)?'微濕，可補水':why||'乾盆'}${q.dose?' · '+q.dose.amount+' 格':''}`);
    const icon=state==='done'?'M5 13L10 18L20 6':state==='dry'?'M12 3C9 8 5 11 6 15A6 6 0 0 0 18 15C19 11 15 8 12 3ZM9 15Q9 17 11 18':
     state==='wet'?'M3 9Q5 7 8 9T13 9T18 9T22 9M3 15Q5 13 8 15T13 15T18 15T22 15':'M7 6V18M17 6V18';
@@ -185,7 +210,7 @@
   A.dataset.waterTool=w.tool;A.dataset.waterState=w.stage;
   const headIcon=(a,icon,label)=>waterButton(a,icon,label,'','wetTopKey');
   $('top').innerHTML=`<div class="wetNav">${headIcon('waterBack','back',p&&!w.from?'回水台':w.from?'回單盆':w.rack?'回盆架':'回花園')}
-   <div><strong id="wetName"></strong><small id="wetNote"></small><div id="wetScale" hidden role="meter" aria-label="遊戲水量" aria-valuemin="0" aria-valuemax="200"><i></i></div></div>${p?headIcon('waterSee','pot','工作室'):headIcon('waterGuide','info','澆法')}</div>`;
+   <div><button data-a="waterMeter" aria-label="切換水量格數" aria-pressed="${w.digits}"><strong id="wetName"></strong><small id="wetNote"></small></button><div id="wetScale" hidden role="meter" aria-label="遊戲水量" aria-valuemin="0" aria-valuemax="200"><i></i></div></div>${p?headIcon('waterSee','pot','工作室'):headIcon('waterGuide','info','澆法')}</div>`;
   $('tools').innerHTML='<div class="wetTools">'+waterToolNames.map(v=>`<button type="button" data-a="waterMode" data-v="${v}" aria-pressed="${v===w.tool}">${Wharf.icon(v)}<span>${G.waterTools[v]}</span></button>`).join('')+'</div>';
   const action=(name,icon,txt)=>waterButton(name,icon,txt,'','wetCommit');
   const step=(v,label)=>waterButton('waterPage',v<0?'left':'right',label,v,'wetPager');
@@ -196,12 +221,14 @@
    const done=['drained','wet'].includes(w.stage);
    const pool=!!p.floodDue,canAdd=G.canFinishPour(p),d=p.dose;
    const help=done?(pool?'先排水 · 久濕可能爛根':canAdd?'表土微濕':d?.amount>100?'盆土偏濕 · 先等回乾':'等待盆土回乾'):isDip?
-    w.stage==='lift'?'放進水裡，隨時提起':'盆底吸水中':w.again?'盆底仍濕 · 過量會積水':w.topDue?'按住補水 · 鬆手就停':'按住盆緣或下方水壺';
+    w.stage==='lift'?w.assist?'適量時自動提盆':'手動提盆 · 離線仍會吸水':'盆底吸水中':w.again?'盆底仍濕 · 建議先放回':w.topDue?'按住補水 · 鬆手就停':'按住盆緣或下方水壺';
    const advance=next?action('waterNext','right','下一盆'):action('waterFinish','setdown','放回');
    const main=done?(pool?action('waterDrain','drain','立即排水'):canAdd?waterButton('waterBoost','can','補水',p.id,'wetChange')+advance:advance):isDip?
     w.stage==='lift'?action('waterLower','down','放入淺盤'):action('waterRaise','up','提起瀝水'):
-    action('waterFine','can',w.again?'按住再澆':w.topDue?'按住補水':'按住澆水');
-   middle=`<output id="wetHint" aria-live="polite">${help}</output><div class="waterOperation">${back}${main}</div>`
+    w.again?waterButton('waterFine','can','再澆','','wetRisk')+advance:
+    action('waterFine','can',w.topDue?'按住補水':'按住澆水');
+   const assist=isDip&&w.stage==='lift'?'<button data-a="waterAssist" aria-pressed="'+w.assist+'">'+(w.assist?'✓ 自動提盆':'手動提盆')+'</button>':'';
+   middle=`<output id="wetHint" aria-live="polite">${help}</output><div class="waterOperation">${assist||back}${main}</div>`
   }
   $('message').classList.add('wetReply');$('message').innerHTML=`<div class="wetWords ${p?'closeWater':''}">${middle}</div>`;
   waterCaption();
@@ -267,8 +294,8 @@
    <div>${Wharf.icon('basin')}<strong>泡盆</strong><span>放下吸水，提起瀝乾</span></div>
    <div>${Wharf.icon('can')}<strong>細嘴壺</strong><span>按住盆邊，放開停水</span></div>
    <details class="folioAside"><summary>${Wharf.icon('water')}水量怎麼看</summary>
-    <p>格數是遊戲刻度。金線間的 70 到 100 格代表濕透，盆越大要多一點時間。過量會積水，久濕可能爛根。</p>
-    <p>花灑按每盆停留時間算，移開暫停。泡盆會持續吸水，離開水台會提起，斷線或關閉遊戲仍計時。</p>
+    <p>點上方盆名可切換遊戲格數。◔ 微濕可補水，✓ 適量先停，≈ 偏濕等回乾，! 積水先排水。金線間是 70 到 100 格。</p>
+    <p>花灑按每盆停留時間算，移開暫停。泡盆預設適量時自動提起，也可以提早拿起。若改手動，斷線或關閉後仍會吸水，久濕可能爛根。</p>
     <p>花灑略過濕盆。表土微濕可補水。想再澆一次，從單盆選單拿細嘴壺。遊戲刻度不代表現實用量。</p>
     <a rel="noopener" target="_blank" href="https://kmweb.moa.gov.tw/ws.php?id=18">農業部 · 多肉植物給水</a>
     <a rel="noopener" target="_blank" href="https://ext.vt.edu/content/pubs_ext_vt_edu/en/SPES/spes-804.html">維吉尼亞理工 · 盆底吸水</a>
@@ -287,7 +314,7 @@
    const button=document.createElement('button');button.type='button';
     button.dataset.v=q.id;
     if(q.floodDue){button.dataset.a='waterDrain';button.textContent='積水 · 立即排水 ›'}
-    else if(G.canFinishPour(q)){button.dataset.a='waterBoost';button.textContent=q.dose.amount+' 格 · 補水 ›'}
+    else if(G.canFinishPour(q)){button.dataset.a='waterBoost';button.textContent=waterShort('light',q.dose.amount,wetDesk)+' · 補水 ›'}
     else{button.dataset.a='waterVisit';button.textContent=reason+'　看盆 ›'}
     box.append(button)
   }
@@ -307,7 +334,7 @@
     why=add?samePour(w,q,t)?'':'盆況已改變':G.wateringReason(s,q,t);
     if(why||!q){skipped++;continue}
     const ms=times.get(id)||0;
-    const action=method==='basin'?'irrigate:basin:in':`irrigate:${method}:ms:${ms}`+(add?`:${w.again?'again':'add'}:${w.topDue}`:'');
+    const action=method==='basin'?(w.assist?'irrigate:basin:auto':'irrigate:basin:in'):`irrigate:${method}:ms:${ms}`+(add?`:${w.again?'again':'add'}:${w.topDue}`:'');
     const duration=method==='can'?420:distinct.length>1?285:450;
     const plantName=G.profile(q).name;
     waterMessage(`${plantName} · 確認盆況`);
@@ -319,9 +346,9 @@
      w.rig.soak(true);break
     }
     w.done.add(id);if(currentPot.floodDue&&!firstPool)firstPool=currentPot;
-    w.rig.sprinkle(id,duration);
+    w.rig.sprinkle(id,duration,ms>220);
     waterMessage(plantName+' · '+(distinct.length>1?`${completed} / ${distinct.length}`:'收水'))
-    if(!w.lastSound||performance.now()-w.lastSound>860){sound.fx('water');w.lastSound=performance.now()}
+    if(!w.lastSound||performance.now()-w.lastSound>860){sound.fx('water',ms>220?.30:method==='can'?.53:.72);w.lastSound=performance.now()}
     const hit=$('spots').querySelector(`[data-water-id="${id}"]`);
     if(hit)hit.dataset.moist='running';
     await waterPause(duration*.42);if(w!==wetDesk)return;
@@ -345,7 +372,7 @@
   if(!w.focus){waterMark();$('spots').querySelectorAll('.markedForWater').forEach(x=>x.classList.remove('markedForWater'))}
   if(firstPool)waterRefused(firstPool,'積水');
   else if(completed===1&&G.canFinishPour(recent))waterRefused(recent,'表土微濕');
-  else if(completed)waterMessage(completed===1&&recent.dose?recent.dose.amount+' 格 · '+waterWords[G.waterBand(recent,recent.dose.amount)]:`已澆 ${completed} 盆`+(skipped?` · 略過 ${skipped} 盆`:''));
+  else if(completed)waterMessage(completed===1&&recent.dose?waterShort(G.waterBand(recent,recent.dose.amount),recent.dose.amount,w):`已澆 ${completed} 盆`+(skipped?` · 略過 ${skipped} 盆`:''));
   else if(distinct.length===1)waterRefused(G.by(s,distinct[0]),why||'先看盆土');
   else waterMessage('已略過濕盆和待處理的盆栽')
  }
@@ -406,6 +433,16 @@
   const w=wetDesk;if(!w)return;
   if(a==='waterBack')return leaveWater();
   if(w.pending)return;
+  if(a==='waterAssist'&&w.stage==='lift'){
+   w.assist=!w.assist;waterControls();return
+  }
+  if(a==='waterMeter'){
+   w.digits=!w.digits;D.prefs.amount=w.digits;D.store('garden.interface.v3',JSON.stringify(D.prefs));
+   if(!w.focus)waterMark();
+   waterControls();
+   if(!w.measurement&&!w.focus)waterMessage(w.digits?'顯示遊戲格數':'顯示水分狀態');
+   return
+  }
   if(w.stage==='bath'&&['waterSee','waterGrid','waterFinish','waterMode'].includes(a)){
    if(a==='waterMode'&&w.tool===v)return;
    return liftFromBath(()=>waterAction(a,v))
@@ -618,7 +655,14 @@
   endWaterTouch(event!=='pointerup',e)
  });
  document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden||!wetDesk)return;
+  if(!wetDesk)return;
+  if(!document.hidden){
+   if(wetDesk.stage==='bath'){
+    nextCheck=0;
+    if(!G.by(s,wetDesk.focus)?.liftAt)waterMessage('手動泡盆中 · 請提起瀝水')
+   }
+   return
+  }
   cancelWaterInput();if(wetDesk.pending)wetDesk.stop=true
  });
  document.addEventListener('keydown',e=>{

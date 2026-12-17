@@ -1077,14 +1077,104 @@ const Garden=(()=>{
   const item=lot(kind,index);
   if(!item||space(s)<item.count||slot!==-1&&(item.count!==1||!empty(s,slot))||s.cash<item.price+fee(s,slot))return false;
   rent(s,slot);
-  const {tier,count,size,years,price}=item;
+  const {tier,count,price}=item;
+  addPurchase(s,kind,item,count,[slot],t);
+  return account(s,grades[tier]+flora[kind].name+' ×'+count,-price)
+ }
+ // The order preview and the server use the same empty positions. Neither a
+ // missing pot nor a stale position is ever replaced by a different one.
+ function canArrange(s,p){
+  return !!p&&p.slot===-1&&!p.park&&!p.offer&&!p.exam?.isolate&&p.dipAt==null&&s.invite?.id!==p.id
+ }
+ function batchPlaces(s,layout,to){
+  if(layout==='house')return [];
+  if(!slotOk(to))return;
+  if(layout==='table'){
+   if(to>=N)return;
+   const used=new Set(s.plants.filter(q=>q.slot>=0).map(q=>q.slot%N));
+   return Array.from({length:N},(_,i)=>(i+to)%N).filter(n=>!used.has(n)&&empty(s,n))
+  }
+  if(layout!=='rack')return;
+  const start=to%N+Math.floor(to/(N*Rack))*N*Rack,off=Math.floor(to/N)%Rack;
+  return Array.from({length:Rack},(_,i)=>start+((off+i)%Rack)*N).filter(n=>empty(s,n))
+ }
+ function pricedSlots(s,slots){
+  const keys=new Set();let cost=0;
+  for(const n of slots){
+   const k=shelfKey(s.page,n);
+   if(!keys.has(k)&&fee(s,n)){cost+=fee(s,n);keys.add(k)}
+  }
+  return cost
+ }
+ function counter(s,x,chosen=[]){
+  if(s.practice||x.page!==s.page||!Number.isInteger(x.index)||x.index<0)return;
+  const i=x.index,stocks=(price,room)=>({price,room,cap:Math.min(room,Math.floor(s.cash/price)),positions:[]});
+  if(x.item==='pot'&&prices[i])return stocks(prices[i],Math.max(0,9999-s.stock[i]));
+  if(x.item==='supply'&&costs[i])return stocks(costs[i],Math.floor((9999-s.goods[i])/packs[i]));
+  if(x.item==='kit'&&i===0)return stocks(16,9999-Math.max(...s.goods.slice(0,3)));
+  if(x.item!=='ready'&&x.item!=='plant')return;
+  const moving=x.item==='ready',item=moving?{price:0,count:1}:lot(x.kind,i);
+  if(!item||item.count!==1||moving&&x.layout==='house')return;
+  const available=batchPlaces(s,x.layout,x.to);
+  if(!available)return;
+  const positions=chosen.length?[...new Set([...chosen.filter(n=>available.includes(n)),...available])]:available;
+  const room=moving?Math.min(positions.length,s.plants.filter(p=>canArrange(s,p)).length):Math.min(Rack*3,Math.max(0,space(s)));
+  let cap=0,base=0;const keys=new Set();
+  for(let i=0;i<room;i++){
+   if(i<positions.length){
+    const n=positions[i],k=shelfKey(s.page,n);
+    if(!keys.has(k)&&fee(s,n)){base+=fee(s,n);keys.add(k)}
+   }
+   if(item.price*(i+1)+base>s.cash)break;
+   cap=i+1
+  }
+  return {price:item.price,room,cap,positions}
+ }
+ function batchQuote(s,x){
+  const c=counter(s,x),qty=x.qty;
+  if(!c||!Number.isSafeInteger(qty)||qty<1||qty>c.room)return;
+  const readList=(v,max)=>typeof v==='string'&&v.length<=800&&/^\d+(,\d+)*$/.test(v)&&v.split(',').length<=max?v.split(',').map(Number):[];
+  const ids=x.item==='ready'?readList(x.ids,Rack):[];
+  if(x.item==='ready'&&(ids.length!==qty||new Set(ids).size!==qty||ids.some(id=>!canArrange(s,by(s,id)))))return;
+  const seats=x.seats!==undefined?readList(x.seats,Rack):c.positions.slice(0,qty);
+  if(seats.length!==Math.min(c.positions.length,qty)||new Set(seats).size!==seats.length||seats.some(n=>!c.positions.includes(n)))return;
+  if((x.item==='ready'||x.item==='plant')&&x.layout!=='house'&&!seats.length)return;
+  const rent=pricedSlots(s,seats),subtotal=c.price*qty,total=subtotal+rent;
+  return {...c,ids,seats,rent,subtotal,total,left:s.cash-total}
+ }
+ function orderBatch(s,x,t=Date.now()){
+  const bill=batchQuote(s,x);
+  if(!bill||bill.left<0||x.price!==bill.total)return false;
+  const n=x.qty,i=x.index;
+  if(x.item==='ready'){
+   for(let j=0;j<n;j++)if(!move(s,bill.ids[j],bill.seats[j],t))throw Error('Position changed');
+   return true
+  }
+  if(x.item==='plant'){
+   const item=lot(x.kind,i);
+   for(const slot of bill.seats)if(!rent(s,slot))throw Error('Shelf changed');
+   addPurchase(s,x.kind,item,n,bill.seats,t);
+   return account(s,grades[item.tier]+flora[x.kind].name+' ×'+n,-bill.subtotal)
+  }
+  if(x.item==='pot'){
+   s.stock[i]+=n;return account(s,n===1?'買盆':'買盆 ×'+n,-bill.total,i)
+  }
+  if(x.item==='kit'){
+   for(let k=0;k<3;k++)s.goods[k]+=n;
+   return account(s,'分盆小包 ×'+n,-bill.total)
+  }
+  s.goods[i]+=packs[i]*n;
+  return account(s,supplies[i]+' ×'+packs[i]*n,-bill.total)
+ }
+ function addPurchase(s,kind,item,count,seats,t){
+  const {tier,size,years}=item;
   for(let i=0;i<count;i++){
-   const p=birth(s,flora[kind].kind,slot,0,'商店購入',size);p.sp=kind;
+   const p=birth(s,flora[kind].kind,seats[i]??-1,0,'商店購入',size);p.sp=kind;
    p.registeredAt=t;p.since=t-years*365*8640000;
    if(!s.practice&&s.epoch)p.arrivalAt=t+30*6000;
    if(tier)p.gene={tier,hue:p.look%6,form:(p.look>>>6)%3,stripe:(p.look>>>8)%4,code:p.look,gen:0}
   }
-  record(s);return account(s,grades[tier]+flora[kind].name+' ×'+count,-price)
+  record(s)
  }
  // Each head keeps its own identity even after its neighbors have been lifted.
  const heads=p=>p.headOrder?.length===p.heads?p.headOrder:Array.from({length:p.heads},(_,i)=>i);
@@ -1119,6 +1209,12 @@ const Garden=(()=>{
    return [Number(Number(a[6])!==(p.shell||0)),+change,+change,0]
   }
   return [n,n,n,0]
+ }
+ function missingMix(s,p,action){
+  if(!p||s.practice||!['clinic:replace','renew'].includes(action))return null;
+  const need=needs(p,action),buy=need.map((n,i)=>Math.max(0,Math.ceil((n-s.goods[i])/packs[i])));
+  const cost=buy.reduce((t,n,i)=>t+n*costs[i],0);
+  return {need,buy,cost,left:s.cash-cost,stock:need.map((n,i)=>s.goods[i]+packs[i]*buy[i]-n)}
  }
  function enough(s,req){return s.practice||req.every((n,i)=>s.goods[i]>=n)}
  function act(s,p,a,t=Date.now()){
@@ -1325,10 +1421,10 @@ const Garden=(()=>{
   if(!p.stalk&&(p.phase==='stump'&&baseTrouble(p)||topTrouble(p)))return 'wounds';
   if(p.phase!=='idle')return ({select:'whole',dry:'clock',tray:'tray',root:'clock',rooted:route(p)===1||p.stalk?'sprout':'pot',bud:'pot',stump:'clock',shoot:'clock',choice:'keep',divide:'several',splitdry:'clock',splittray:'tray',splitroot:'clock',splitready:'pot'})[p.phase];
   if(needsPot(p))return 'repot';
-  
+
   if(p.wet)return 'clock';
   if(!suitable(s,p))return light(s,p)==='hot'?'shade':'lamp';
-  
+
   if(giant(p))return 'camera';
   if(profile(p)?.shape==='stones')return p.rest?'clock':'molt';
   if(ready(p)&&!p.cut)return canPrune(s,p)||(p.kind===2?'offset':'water');
@@ -2282,7 +2378,7 @@ const Garden=(()=>{
    }
    if(p.waterDue&&now>=p.waterDue){
     const stamp=p.waterDue;delete p.waterDue;finish(s,p,route(p)===1&&!needsPot(p),stamp);
-    
+
     changed=true;
    }
    if(p.pending?.length){
@@ -2341,6 +2437,9 @@ const Garden=(()=>{
   return {amount,band:waterBand(p,amount),limit:poolLimit(p),target:waterTarget}
  }
  const dipLimit=p=>Math.ceil((poolLimit(p)-.5)*1000/pourRate(p,'basin'));
+ // The assisted lift is optional. It uses the same game dose as manual
+ // lifting, and is timed by the room even with no browser attached.
+ const liftDelay=p=>Math.ceil(85*1000/pourRate(p,'basin'));
  function riskWindow(p){
   const retention=[1,1.34,.67][p.mix||0]*(p.shell?.77:1);
   return Math.round(8*retention)*60000
@@ -2363,7 +2462,7 @@ const Garden=(()=>{
  function canFinishPour(p){
   return !!(sipPot(p)&&p.phase==='idle'&&p.due&&!p.park&&p.slot>=0&&!p.offer&&!p.peck&&!p.tipped&&!p.askew&&!p.ivory&&!needsPot(p)&&!finished(p))
  }
- function clearDose(p){delete p.dose;delete p.dipAt;delete p.floodDue}
+ function clearDose(p){delete p.dose;delete p.dipAt;delete p.liftAt;delete p.floodDue}
  function doMeasure(s,p,method,ms,t,base=0,rewet=false){
   const priorDue=rewet?p.due:0;
   const {amount,band}=pourPlan(p,method,ms,base);
@@ -2393,7 +2492,7 @@ const Garden=(()=>{
  }
  function releaseDip(s,p,t){
   if(p.dipAt==null||t<p.dipAt)return false;
-  const ms=t-p.dipAt;delete p.dipAt;
+  const ms=t-p.dipAt;delete p.dipAt;delete p.liftAt;
   return doMeasure(s,p,'basin',ms,t)
  }
  function clearPool(s,p,t,automatic=false){
@@ -2403,11 +2502,16 @@ const Garden=(()=>{
   p.log.push(label+' · 介質仍濕，等待回乾');return true
  }
  function waterDeadline(p){
-  return p.floodDue||(p.dipAt!=null?p.dipAt+dipLimit(p)+riskWindow(p):0)
+  return p.floodDue||(p.dipAt!=null?p.liftAt||p.dipAt+dipLimit(p)+riskWindow(p):0)
  }
  function settlePool(s,p,t){
   const due=waterDeadline(p);
   if(!due||due>t)return false;
+  if(p.dipAt!=null&&p.liftAt===due){
+   if(!releaseDip(s,p,due))return false;
+   s.lastLift={at:due,id:p.id};
+   p.log.push('自動提盆 · 已瀝水');return true
+  }
   if(p.dipAt!=null)releaseDip(s,p,due);
   if(!p.floodDue||p.wet!==2)return false;
   const chance=floodRisk(p,p.dose.amount);
@@ -2426,10 +2530,10 @@ const Garden=(()=>{
    return releaseDip(s,p,t)
   }
   if(p.dipAt!=null)return false;
-  if(a==='irrigate:basin:in'){
+  if(a==='irrigate:basin:in'||a==='irrigate:basin:auto'){
    if(wateringReason(s,p,t)||s.plants.some(q=>q.dipAt!=null))return false;
    if(!p.records?.length)note(p,'初見');
-   p.dipAt=t;p.wet=1;return true
+   p.dipAt=t;p.wet=1;if(a.endsWith(':auto'))p.liftAt=t+liftDelay(p);return true
   }
   const m=/^irrigate:(hose|can):ms:(0|[1-9][0-9]{0,4})(?::(add|again):([1-9][0-9]{0,15}))?$/.exec(a);
   if(!m||+m[2]>60000)return false;
@@ -2445,6 +2549,7 @@ const Garden=(()=>{
  }
  function validDose(p){
   const n=x=>Number.isSafeInteger(x)&&x>=0;
+  if(p.liftAt!==undefined&&(!n(p.liftAt)||!n(p.dipAt)||p.liftAt!==p.dipAt+liftDelay(p)))return false;
   if(p.dipAt!==undefined)return n(p.dipAt)&&p.phase==='idle'&&p.wet===1&&!p.due&&!p.dose&&!p.floodDue&&!p.offer&&!p.park&&p.slot>=0;
   if(p.dose===undefined)return p.floodDue===undefined;
   const v=p.dose;
@@ -2603,7 +2708,7 @@ const Garden=(()=>{
    if(!prune&&!suitable(s,p)&&a!=='water'&&a!=='clock'){
     if(a!==(light(s,p)==='hot'?'shade':'lamp'))return false;
     if(p.site||p.slot<0||p.kind===0&&a==='shade'||p.kind===1&&a==='shade'){p.site=p.kind===2?1:2;return true}
-    
+
     p.site=a==='shade'?1:2;return true;
    }
    if(profile(p)?.shape==='stones'){
@@ -2877,6 +2982,6 @@ const Garden=(()=>{
    s.land.every(q=>(q.plan===undefined||planValid(q.plan))&&(q.kits===undefined||pos(q.kits)&&q.kits<64)&&(q.indoor===undefined||typeof q.indoor==='boolean')&&Number.isInteger(q.base)&&!!grounds[q.base]&&['','flowers','swing','fountain','tree'].includes(q.decor))&&
    [0,1,2,3].includes(s.roof)&&[s.cc,s.sound,s.guide].every(v=>typeof v==='boolean')&&(!s.focus||ids.has(s.focus))&&space(s)>=0;
  }
- return {waterTools,wateringReason,pourPlan,waterBand,poolLimit,waterTarget,waterDeadline,canFinishPour,canRewater,retained,floodRisk,sipPot,lineCommand,cutStudy,bareGarden,openGarden,starterPool,gardenDesign,firstSeedling,trunk,regrowth,woodLeaves,crownScale,leafRise,crownRadius,cutAxis,axisHeight,levelAt,cutPreview,innerCommand,inCrown,cutLabel,stumpHeight,cutAtRecord,lowerCrown,basalLabel,trimLeaves,tipRise,misses,auctionMs,maxMissed,maxBid,auction,canBid,reserveBid,releaseBid,awardLot,myLots,soloBid,settleSolo,maxTransfers,transfers,remaining,rename,cleanName,sealOK,civilDay,study,missionPage,claim,marketCredit,suggested,accession,hallmark,highlights,visualSalt,leafTraits,guests,safetyKit,friendAction,friendAllowed,canHost,canDrop,floors,paidFor,equipped,getBlock,litterReasons,looseItem,hasLoose,looseSource,fitForLeaf,emptyTray,canLoose,pieceLimit,nodeKey,leafKey,woundOdds,pieceRatio,upperNodes,crownPiece,afterCut,topLive,topTrouble,baseTrouble,topLeaves,dried,cutProgress,saleBlock,slipLabel,lowerLeaves,partner,account,listable,unreadCut,readCut,cases,patient,caseKind,visibleCase,isolateHere,handClean,caseReady,blockedPlant,observeTime,latestCut,badCut,chanceOfRoot,cutDetails,forms,variation,traitName,mutationNames,attached,apart,whiteInterval,seedlingForm,seedlingInfo,weedAge,grassHard,grassReport,shiftPay,shiftState,startShift,shiftSpecimen,tend,bedQuote,hireBed,potKit,heads,clusterable,benchCount,outlook,indoor,exposed,rescuePot,shelterArea,secure,windRisk,weeds,weedSpot,growGrass,removeWeed,clearBed,setDemoSky,weather,rainWindow,raining,refreshExposure,lightPlan,planLight,localPlan,cellOf,baseSpan,corners,kits,lightNames,preset,planFor,estimate,install,planValid,dayMs,route,canTake,cutRisk,sprig,flowers,flower,flowerNames,finished,retire,day,flap,prolific,flowering,canTop,special,careText,season,slowing,care,flora,species,profile,record,construct,construction,stockroom,supplies,costs,packs,supply,needs,enough,fee,rent,purchase,lot,catalog,grade,grades,value,large,ageDays,Rack,Zone,zone,stemHeight,nodeRatio,growLeaves,rankLeaves,labelLeaf,duration,site,light,sites,media,shells,moisture,basal,canPrune,thin,leaves,odds,delay,sync,timed,key,N,Max,names,limits,grounds,by,at,empty,ready,giant,needsPot,suitable,birth,initial,move,adjust,build,recommend,act,snap,valid,space,prices,rents,trade,equip,visit,quote,capacity};
+ return {waterTools,wateringReason,pourPlan,waterBand,poolLimit,waterTarget,waterDeadline,liftDelay,dipLimit,canFinishPour,canRewater,retained,floodRisk,sipPot,lineCommand,cutStudy,bareGarden,openGarden,starterPool,gardenDesign,firstSeedling,trunk,regrowth,woodLeaves,crownScale,leafRise,crownRadius,cutAxis,axisHeight,levelAt,cutPreview,innerCommand,inCrown,cutLabel,stumpHeight,cutAtRecord,lowerCrown,basalLabel,trimLeaves,tipRise,misses,auctionMs,maxMissed,maxBid,auction,canBid,reserveBid,releaseBid,awardLot,myLots,soloBid,settleSolo,maxTransfers,transfers,remaining,rename,cleanName,sealOK,civilDay,study,missionPage,claim,marketCredit,suggested,accession,hallmark,highlights,visualSalt,leafTraits,guests,safetyKit,friendAction,friendAllowed,canHost,canDrop,floors,paidFor,equipped,getBlock,litterReasons,looseItem,hasLoose,looseSource,fitForLeaf,emptyTray,canLoose,pieceLimit,nodeKey,leafKey,woundOdds,pieceRatio,upperNodes,crownPiece,afterCut,topLive,topTrouble,baseTrouble,topLeaves,dried,cutProgress,saleBlock,slipLabel,lowerLeaves,partner,account,listable,unreadCut,readCut,cases,patient,caseKind,visibleCase,isolateHere,handClean,caseReady,blockedPlant,observeTime,latestCut,badCut,chanceOfRoot,cutDetails,forms,variation,traitName,mutationNames,attached,apart,whiteInterval,seedlingForm,seedlingInfo,weedAge,grassHard,grassReport,shiftPay,shiftState,startShift,shiftSpecimen,tend,bedQuote,hireBed,potKit,heads,clusterable,benchCount,outlook,indoor,exposed,rescuePot,shelterArea,secure,windRisk,weeds,weedSpot,growGrass,removeWeed,clearBed,setDemoSky,weather,rainWindow,raining,refreshExposure,lightPlan,planLight,localPlan,cellOf,baseSpan,corners,kits,lightNames,preset,planFor,estimate,install,planValid,dayMs,route,canTake,cutRisk,sprig,flowers,flower,flowerNames,finished,retire,day,flap,prolific,flowering,canTop,special,careText,season,slowing,care,flora,species,profile,record,construct,construction,stockroom,supplies,costs,packs,supply,needs,missingMix,enough,fee,rent,purchase,lot,catalog,canArrange,batchPlaces,counter,batchQuote,orderBatch,grade,grades,value,large,ageDays,Rack,Zone,zone,stemHeight,nodeRatio,growLeaves,rankLeaves,labelLeaf,duration,site,light,sites,media,shells,moisture,basal,canPrune,thin,leaves,odds,delay,sync,timed,key,N,Max,names,limits,grounds,by,at,empty,ready,giant,needsPot,suitable,birth,initial,move,adjust,build,recommend,act,snap,valid,space,prices,rents,trade,equip,visit,quote,capacity};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Garden;

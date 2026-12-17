@@ -1,4 +1,5 @@
 const {list,get,put}=require('@vercel/blob'),G=require('../lib/model.js'),{createHash,randomUUID,randomBytes}=require('node:crypto');
+const keepers=require('../lib/keepers.js'),notebook=require('../lib/notebook.js');
 const check=(ok,msg='請重新整理市集')=>{if(!ok)throw Object.assign(new Error(msg),{safe:true})};
 const free=G.listable;
 const hall='PUBLIC';
@@ -30,7 +31,7 @@ function enroll(db,owner,p,now,how){
  }
  if(!legacy){p.registeredAt=now;p.homedAt=now}
  book[u]={u,sp:G.species(p),first:owner.no,owner:owner.no,pot:p.id,ancestor:p.ancestor||'',
-  at:now,since:p.since??null,initialAge:G.ageDays(p,now),source:legacy?'舊版登錄':how==='new'?(owner.firstSpecies!==undefined?'開園幼苗':'開園贈株'):p.reason,
+  at:now,since:p.since??null,initialAge:G.ageDays(p,now),source:legacy?'舊版登錄':how==='new'&&!p.parent?(owner.firstSpecies!==undefined?'開園幼苗':'開園贈株'):p.reason,
   legacy,missCount:G.misses(p),unknownTransfers:!!p.unknownTransfers,used:G.transfers(p),carried:G.transfers(p),moves:[]};
  return true
 }
@@ -56,6 +57,11 @@ function queryBook(db,me,x,now){
   const rows=Object.values(db.registry).filter(e=>held(e)&&(x.all||sold(e))).map(summary)
    .sort((a,b)=>b.at-a.at||b.u.localeCompare(a.u));
   return {registry:{page,all:!!x.all,rows:rows.slice(page*10,page*10+10),total:rows.length}}
+ }
+ if(x.op==='lineage'){
+  check(G.sealOK(x.seal));
+  const tree=notebook.family(G,db,me,db.registry[x.seal]);
+  check(tree,'只提供自己持有過的親株和子代');return {tree}
  }
  if(x.op==='trail'){
   check(G.sealOK(x.seal));
@@ -156,7 +162,7 @@ function friendChange(me,other,action){
 }
 function transaction(db,key,x){
  let me=db.members[key],changed=false,prize;
- const fresh=!me,now=Date.now(),readOnly=x.op==='registry'||x.op==='trail';
+ const fresh=!me,now=Date.now(),readOnly=['registry','trail','lineage'].includes(x.op);
  if(!me){
   check(x.op==='join'&&Object.keys(db.members).length<(db.room===hall?80:32),'房間已滿或身分已變更');
   me=db.members[key]=G.openGarden(now,Object.values(db.members));me.rev=0;me.history=[];me.no=Object.keys(db.members).length;changed=true;
@@ -172,6 +178,8 @@ function transaction(db,key,x){
  if(!db.epoch){db.epoch=now;changed=true}
  for(const member of all)member.epoch=db.epoch;
  if(x.op!=='join')check(x.rev===me.rev,'花園已有更新，請重新整理');
+ const before=fresh?new Map():notebook.snapshot(G,me);
+ const pendingLift=x.op==='act'&&x.action==='irrigate:basin:out'&&G.by(me,x.id)?.liftAt;
  if(settleLots(db,all,now))changed=true;
  if(G.sync(me,now))changed=true;
  if(me.invite&&!permitted(me,now)){delete me.invite;changed=true}
@@ -196,7 +204,7 @@ function transaction(db,key,x){
    check(!db.auctions[u]);historyMove(db,me,null,p,'wholesale',coins,now,ref);
    db.auctions[u]={u,from:me.no,item:p,coins,at:now,ref,missCount:G.misses(p)};
    me.history=['批發回收 · '+G.profile(p).name+' 🪙 '+coins,...me.history].slice(0,10);
- 
+
   }else if(x.op==='bid'){
    placeBid(db,me,all,x,now)
   }else if(x.op==='friend'){
@@ -205,11 +213,20 @@ function transaction(db,key,x){
    check(G.potKit(me),'餘額或資材空間不足');
   }else if(x.op==='supply'){
    check(G.supply(me,x.index),'餘額不足或資材庫已滿');
+  }else if(x.op==='orderBatch'){
+   check(G.orderBatch(me,x,now),'金額、架位或植株已改變，請重新選擇。這筆沒有扣款。');
   }else if(x.op==='purchase'){
    check(x.to===undefined||x.to<G.N*G.Zone);
     check(G.purchase(me,x.kind,x.index,x.to??-1,now),'餘額或花房容量不足');
+  }else if(x.op==='careKit'){
+   const quote=G.missingMix(me,p,x.action);
+   check(quote&&p&&!p.offer&&quote.cost===x.price&&quote.cost>0&&quote.left>=0,'請重新確認缺少的材料和金幣');
+   for(const [index,count] of quote.buy.entries())if(count)check(count===1&&G.supply(me,index),'資材空間不足');
+   check(G.timed(me,p,x.action,now),'植株狀態已改變，這次沒有扣款');
+   p.log=p.log.slice(-12)
   }else if(x.op==='act'){
-   check(p&&!p.offer&&typeof x.action==='string'&&G.timed(me,p,x.action,now),'無法操作，請先撤架或檢查生長階段');
+   const lifted=pendingLift&&pendingLift===me.lastLift?.at&&p?.id===me.lastLift.id&&p.dipAt==null;
+   check(p&&!p.offer&&typeof x.action==='string'&&(lifted||G.timed(me,p,x.action,now)),'無法操作，請先撤架或檢查生長階段');
    p.log=p.log.slice(-12);
   }else if(x.op==='invite'){
    check(!me.invite&&G.friendAllowed(p,x.kind),'請先確認這盆可以接待，再檢查有沒有尚未結束的邀請');
@@ -270,9 +287,13 @@ function transaction(db,key,x){
  }
  if(me.invite&&!permitted(me,now)){delete me.invite;changed=true}
  for(const p of me.plants)if(enroll(db,me,p,now,'birth'))changed=true;
- if(changed)me.rev++;
+ if(changed){notebook.record(G,me,before,x,now);me.rev++}
  G.record(me);
- const offers=all.flatMap(a=>a.plants.filter(p=>p.offer).map(p=>({...publicPlant(p),no:a.no})));
+ const offers=all.flatMap(a=>a.plants.filter(p=>p.offer).map(p=>{
+  const history=db.registry[G.accession(p)]?.moves||[];
+  const prices=history.filter(e=>['award','sale'].includes(e.k)&&e.price>0).slice(-3).map(({k,price,at})=>({k,price,at}));
+  return {...publicPlant(p),no:a.no,prices}
+ }));
  const invitations=all.filter(a=>a.invite?.visitor===me.no&&permitted(a,now)).map(a=>{
   const {visitor,...invitation}=a.invite;
   return {...invitation,owner:a.no,sp:G.species(G.by(a,invitation.id))}
@@ -319,24 +340,41 @@ function transaction(db,key,x){
   }
  }
  const fields={
-  ...layoutFields,session:['legacy'],join:[],registry:['page','all'],trail:['seal'],retire:['id'],rename:['id','name','seal'],
+  ...layoutFields,session:['legacy'],join:['checkReceipt','returning'],peek:[],checkGarden:[],issueCode:[],revokeCode:[],unbindKey:[],recover:['code'],
+  keyBegin:['kind'],bindKey:['stamp','nonce','proof'],useKey:['stamp','nonce','proof'],careKit:['id','action','price'],registry:['page','all'],lineage:['seal'],trail:['seal'],retire:['id'],rename:['id','name','seal'],
   study:['id','kind'],claim:['category','index','day'],wholesale:['id','price','seal'],bid:['seal','price','close','previous'],
+  orderBatch:['item','page','kind','index','qty','layout','to','ids','seats','price'],
   friend:['no','action'],kit:[],supply:['index'],purchase:['kind','index','to'],act:['id','action'],
   invite:['id','kind','visitor'],withdraw:['token'],visit:['owner','id','kind','token'],pass:['owner','id','kind','token'],
   list:['id','price','kind','tier'],cancel:['id','token'],take:['id','token']
  };
  function command(x){
-  check(x&&typeof x==='object'&&!Array.isArray(x)&&JSON.stringify(x).length<900&&typeof x.op==='string'&&Object.hasOwn(fields,x.op),'請重新整理遊戲後再試');
+  const proof=['bindKey','useKey'].includes(x?.op);
+  check(x&&typeof x==='object'&&!Array.isArray(x)&&JSON.stringify(x).length<(proof?24000:x?.op==='orderBatch'?1800:900)&&typeof x.op==='string'&&Object.hasOwn(fields,x.op),'請重新整理遊戲後再試');
   const allowed=fields[x.op];
-  check(Object.keys(x).every(k=>k==='op'||x.op!=='session'&&(k==='room'||k==='rev')||allowed.includes(k)),'請求包含遊戲不接受的欄位，請重新整理');
+  for(const id of [x.receipt,x.checkReceipt])if(id!==undefined)check(typeof id==='string'&&/^[a-f0-9]{32}$/.test(id));
+  if(x.receipt!==undefined)check(!['join','peek','checkGarden','session','keyBegin','bindKey','issueCode','revokeCode','unbindKey','useKey','recover','registry','trail','lineage'].includes(x.op));
+  check(Object.keys(x).every(k=>k==='op'||x.op!=='session'&&(k==='room'||k==='rev'||k==='receipt')||allowed.includes(k)),'請求包含遊戲不接受的欄位，請重新整理');
   for(const k of allowed){
    const value=x[k];
    if(value===undefined)continue;
-   check(typeof value==='string'&&value.length<820||Number.isSafeInteger(value)&&value>=0||typeof value==='boolean'&&k==='all','請求格式不正確')
+   check(typeof value==='string'&&value.length<(proof&&k==='proof'?23000:820)||Number.isSafeInteger(value)&&value>=0||typeof value==='boolean'&&k==='all','請求格式不正確')
   }
-  if(x.op!=='join'&&x.op!=='session')check(typeof x.room==='string'&&Number.isSafeInteger(x.rev)&&x.rev>=0,'請由連線花園重新整理');
+  if(!['session','join'].includes(x.op)){
+   check(typeof x.room==='string'&&x.room.length>0,'請指定園區');
+   if(!['recover','useKey','peek','checkGarden'].includes(x.op)&&!(x.op==='keyBegin'&&x.kind==='return'))check(Number.isSafeInteger(x.rev)&&x.rev>=0,'請由連線花園重新整理')
+  }
   for(const k of ['price','index','day','tier','visitor','owner','close','previous','page','no','id','to']){
    if(x[k]!==undefined)check(Number.isSafeInteger(x[k])&&x[k]>=0,'請求數字有誤')
+  }
+  if(x.op==='orderBatch'){
+   check(['ready','plant','pot','supply','kit'].includes(x.item)&&Number.isSafeInteger(x.qty)&&x.qty>0);
+   check(x.item==='plant'?Number.isSafeInteger(x.kind)&&x.kind>=0:x.kind===undefined);
+   check(x.item==='ready'?typeof x.ids==='string':x.ids===undefined);
+   if(x.item==='ready'||x.item==='plant'){
+    check(['rack','house','table'].includes(x.layout)&&Number.isSafeInteger(x.to)&&x.to<G.N*G.Zone);
+    check(x.layout==='house'?x.seats===undefined&&x.to===0:typeof x.seats==='string')
+   }else check(x.layout===undefined&&x.to===undefined&&x.seats===undefined)
   }
   if(x.op==='purchase'||x.op==='list'&&x.kind!==undefined)check(Number.isSafeInteger(x.kind)&&x.kind>=0);
   if(x.op==='supply'||x.op==='purchase')check(Number.isSafeInteger(x.index));
@@ -374,7 +412,7 @@ module.exports=async(req,res)=>{
   check(!req.headers['sec-fetch-site']||req.headers['sec-fetch-site']==='same-origin');
   if(x.op==='session')return openSession(req,res,x);
   const session=readSession(req);
-  check(session,'需要這個網站的 Cookie 才能辨識連線花園。請允許後重整，單機存檔會保留。');
+  check(session,'需要這個網站的 Cookie 才能辨識連線花園。請允許 Cookie 後重整再試。');
   const room=x.room||randomBytes(5).toString('hex').toUpperCase();
   check(typeof room==='string'&&(room===hall||/^[A-F0-9]{10}$/.test(room)),'房號格式不正確');
   const key=digest('browser-v2:'+room+':'+session.id),path='garden-v2/'+room+'/';
@@ -388,9 +426,15 @@ module.exports=async(req,res)=>{
    check(!x.room||room===hall||version>0,'找不到房間');
    const old=version?await get(path+version+'.json',{access:'private',useCache:false}):null;
    check(old||!x.room||room===hall&&!version,'找不到房間');
-   
+
    const db=old?await new Response(old.stream).json():{room,members:{}};
    let migrated=false;
+   if(x.op==='checkGarden')return res.status(200).json({joined:!!db.members[key]});
+   if(x.op==='peek'){
+    check(room!==hall&&old,'找不到房間');
+    return res.status(200).json({room,count:Object.keys(db.members).length,joined:!!db.members[key]})
+   }
+   if(db.retiredSessions?.[key]&&!['recover','useKey','keyBegin'].includes(x.op))check(false,'花園已轉往其他裝置，請用該裝置或通行密鑰接回。');
    if(session.legacy&&x.op==='join'&&!db.members[key]){
     const oldKey=digest(room+session.legacy);
     if(db.members[oldKey]){
@@ -398,10 +442,38 @@ module.exports=async(req,res)=>{
      (db.claimed??={})[oldKey]=true
     }else check(!db.claimed?.[oldKey],'舊身分已接回，請使用原先接回花園的瀏覽器')
    }
+   if(x.op==='join'&&x.returning)check(db.members[key],'這裡曾有進度，請回首頁使用「接回花園」，不會覆蓋原園。');
    const revisions=new Map(Object.values(db.members).map(member=>[member,member.rev]));
-   const {changed,data}=transaction(db,key,x);
+   let changed,data;
+   const now=Date.now();
+   if(x.op==='keyBegin'){
+    ({changed,data}=await keepers.begin(db,key,x,req.headers.origin,now))
+   }else{
+    const moving=x.op==='recover'||x.op==='useKey',settings=['issueCode','revokeCode','bindKey','unbindKey'].includes(x.op);
+    if(moving)await keepers.recover(db,key,x,req.headers.origin,now);
+    const extra=settings?await keepers.manage(db,key,x,req.headers.origin,now):{};
+    if(settings)db.members[key].rev++;
+    const me=db.members[key],seen=db.receipts?.[me?.no]||[];
+    const receipt=x.receipt&&seen.find(e=>e.id===x.receipt);
+    if(receipt)check(receipt.digest===digest(JSON.stringify(x)),'請核對操作編號，未再次扣款');
+    ({changed,data}=transaction(db,key,settings||moving||receipt?{op:'join',room}:x));
+    if(x.receipt&&!receipt){
+     const rows=(db.receipts??={})[data.me.no]??=[];
+     rows.push({id:x.receipt,digest:digest(JSON.stringify(x)),at:now});
+     if(rows.length>20)rows.shift();changed=true
+    }
+    if(x.checkReceipt)data.confirmed=seen.some(e=>e.id===x.checkReceipt);
+    if(x.receipt)data.confirmed=true;
+    if(settings||moving||changed||migrated)data.me.savedAt=now;
+    changed ||= settings||moving;
+    Object.assign(data,extra,{protection:keepers.status(db,data.me.no,now)});
+    if(moving)data.recovered=true
+   }
    if(changed||migrated){
-    for(const member of Object.values(db.members))if(member===data.me||member.rev!==revisions.get(member))validatePlayer(member);
+    for(const member of Object.values(db.members))if(member===data.me||member.rev!==revisions.get(member)){
+     if(member.rev!==revisions.get(member))member.savedAt=now;
+     validatePlayer(member)
+    }
     try{await put(path+(version+1)+'.json',JSON.stringify(db),{access:'private',addRandomSuffix:false,contentType:'application/json',allowOverwrite:false})}
     catch(e){if(i<3)continue;throw e}
    }

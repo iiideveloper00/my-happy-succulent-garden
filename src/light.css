@@ -1,0 +1,25 @@
+#game.liteRoom,#game.liteRoom *{box-sizing:border-box}
+#game.liteRoom{margin:0 auto}
+.liteArea button{cursor:pointer;touch-action:manipulation}
+#game.liteRoom{width:min(100%,760px);height:100dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:linear-gradient(#20493344,#152919b8),url("artwork/veranda.webp") center/cover;font:400 16px/1.55 var(--reading);color:var(--pine);padding:max(10px,var(--brow)) 12px calc(12px + var(--toe))}
+.liteArea{margin:auto;background:#faf6ebf7;padding:15px;border-radius:18px;max-width:490px}
+.liteArea header,.liteMeta,.litePot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.liteArea header{margin:-15px -15px 15px;background:var(--pine);border-radius:18px 18px 0 0;padding:6px 10px}
+.liteArea h1{font:600 20px var(--display);color:#fff7e3;margin:0}
+.liteArea :is(a,button){display:flex;align-items:center;justify-content:center;background:none;box-shadow:none;min-height:46px;min-width:44px;font:600 15px/1.35 var(--reading);color:var(--pine);border:1px solid #beaf95;border-radius:12px;padding:7px 12px;text-decoration:none}
+.liteArea header :is(a,button){color:#fff7e3;border:0;padding:5px}
+.liteArea button.liteMain{background:var(--pine);color:#fff8eb;border:0}
+.liteArea small{display:block;font-size:14px;margin:4px 0}
+.liteArea label,.liteArea input{display:block;border-radius:8px;background:none;border:none;font:inherit;box-shadow:none;padding:10px}
+.liteArea input{border:1px solid #b4a383;width:100%;background:white;user-select:text}
+.liteArea .litePot{justify-content:start;border-bottom:1px solid #d8c8aa;padding:13px 0}
+.liteArea .litePot div{flex:auto;min-width:0;overflow-wrap:anywhere}
+.litePot strong,.liteLesson strong{font:600 19px/1.45 var(--display)}
+.liteImage{display:block;width:min(38%,145px);aspect-ratio:1;background:url("artwork/species.webp") center/contain no-repeat}
+.liteLesson{text-align:center}
+.liteLesson h2{font:600 20px/1.4 var(--display);margin:9px}
+.liteLesson .liteImage{margin:auto;width:min(80%,34dvh)}
+.liteLesson progress{accent-color:var(--pine)}
+.liteSlots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.liteArea .liteLesson button,.liteArea #liteBody>button{margin:10px 0;width:100%}
+#liteState{display:block;font-size:14px;margin:12px 0 0;text-align:center}

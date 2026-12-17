@@ -51,7 +51,18 @@ test('only the online garden and tutorial are distributed, with no local launche
  const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  for(const name of ['phone.cjs','手機啟動.cmd','我的開心多肉園-手機版.zip','芽芽島-手機版.zip','qa/package.py'])
   assert(!fs.existsSync(path.join(root,name)),name);
- for(const term of ['單機','回單機','匯入進度','匯出進度','data-a="leave"','data-a="export"'])assert(!html.includes(term),term);
- assert(html.includes("if(location.protocol!=='https:'){GardenGate.gate(A,false);return}"));
+ const runtime=fs.readFileSync(path.join(root,'garden.js'),'utf8');
+ const lite=fs.readFileSync(path.join(root,'care.js'),'utf8');
+ assert(lite.includes('openLightGarden')&&!lite.includes('WebGLRenderer'));
+ for(const term of ['單機','回單機','匯入進度','匯出進度','data-a="leave"','data-a="export"'])assert(!html.includes(term)&&!runtime.includes(term),term);
+ assert(runtime.includes("if(location.protocol!=='https:'){GardenGate.gate(A,false);return}"));
+ assert(html.includes("secure=location.protocol==='https:'")&&html.includes('if(!secure){location.assign(base'));
+ assert(!html.includes('new T.WebGLRenderer')&&!html.includes('Garden.openGarden('));
+ const hash=data=>require('node:crypto').createHash('sha256').update(data).digest('base64');
+ assert(html.includes("bundle.integrity='sha256-"+hash(runtime)+"'"));
+ assert.equal([...html.matchAll(/<script>([\s\S]+?)<\/script>/g)].length,1);
+ const boot=html.match(/<script>([\s\S]+?)<\/script>/)[1];
+ assert(html.includes("bundle.integrity='sha256-"+hash(lite)+"'"));
+ assert(html.includes("script-src 'sha256-"+hash(boot)+"' 'sha256-"+hash(runtime)+"' 'sha256-"+hash(lite)+"'"));
  assert(html.includes('進入正式連線園'));assert(html.includes('好友房'));assert(html.includes('新手村'))
 });

@@ -83,6 +83,7 @@ const GardenGate=(()=>{
   A.innerHTML=(village?clouds:'')+`<canvas id="view" role="img" aria-label="窗邊的多肉，可左右拖曳"></canvas>`+
    (village?`${head}<section class="bedNav"><div class="bedCaption">${last?`<a data-a="resume" href="${last[4]}">繼續「${last[1]}」${I('right')}</a>`:'<a href="?village">入門故事 · 100×</a>'}<small>另存的觀察示範</small></div><nav aria-label="新手村主題">${beds.map(([label],i)=>`<button data-a="bed" data-v="${i}" aria-pressed="false">${label}</button>`).join('')}</nav><div id="lessonList"></div></section>`:
     `${mark()}<section class="porchLabel" aria-label="品種展示，開園時另送一株隨機幼苗"><button aria-label="上一款" data-a="prevPlant">${Wharf.icon("left")}</button><span aria-live="polite"></span><button aria-label="下一款" data-a="nextPlant">${Wharf.icon("right")}</button></section><nav class="gatePaths" aria-label="選擇入口">${main}<div class="gateDuo">${online?friend:''}${guide}</div></nav>`);
+  if(!village)A.insertAdjacentHTML('beforeend','<a class="showcaseExit" href="?welcome">‹ 回首頁</a>');
   if(village){
    const list=A.querySelector('#lessonList'),buttons=A.querySelectorAll('[data-a=bed]');
    function change(i){
@@ -118,7 +119,7 @@ const GardenGate=(()=>{
   }catch(error){
    A.querySelector('.porchLabel')?.remove();
    console.warn('WebGL title unavailable',error?.message);
-   A.querySelector('canvas').outerHTML='<div class="porchBackup">'+I('plant')+'</div>'
+   A.querySelector('canvas').outerHTML='<div class="porchBackup"><img src="artwork/rosette.webp" alt="溫室裡的石蓮"></div>';GardenDoor.failure()
   }
  }
  async function choose(A){

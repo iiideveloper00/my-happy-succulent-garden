@@ -3,7 +3,7 @@ function Waterworks(root,pots,tool,detail,requestFrame,project){
  const isBath=detail&&tool==='basin',precision=detail&&tool==='can';
  const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
- const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const calm=GardenDoor.reduced(),lightEffects=GardenDoor.quality()==='low';
  const brass='#bd8d55',bright='#eed397',dark='#173e35',jade='#477269',thread='#805729';
  const panels=group(root),plantBox=group(root),hardware=group(root);
  const spec=[],count=pots.length,cols=count===1?1:count<=4?2:3,rows=Math.ceil(count/cols);
@@ -214,7 +214,7 @@ function Waterworks(root,pots,tool,detail,requestFrame,project){
  }
  function jets(a,b,t,head,many){
   const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
-  const jets=many?14:1,parts=many?10:35;
+  const jets=many?(lightEffects?6:14):1,parts=many?(lightEffects?7:10):(lightEffects?18:35);
   for(let j=0;j<jets;j++){
    const az=j*2.4,r=many?.218*Math.sqrt((j+.26)/jets):0,wx=r*Math.cos(az),wz=r*Math.sin(az);
    for(let i=0;i<parts;i++){
@@ -227,7 +227,7 @@ function Waterworks(root,pots,tool,detail,requestFrame,project){
    }
   }
   if(head<.88)return;
-  for(let i=0;i<14;i++){
+  for(let i=0;i<(lightEffects?5:14);i++){
    const f=(i*.317+(t%268)/268)%1,rad=(many?.17:.026)+.157*f,o=i*2.399,k=.017*(1-.68*f);
    liquid.put(b.x+rad*Math.sin(o),b.y+.028+.109*4*f*(1-f),b.z+rad*Math.cos(o),k,k*1.44,.46*Math.sin(o),1-2*f,.46*Math.cos(o),i%3===0)
   }
@@ -263,7 +263,7 @@ function Waterworks(root,pots,tool,detail,requestFrame,project){
    hand.scale.setScalar(k*.884)
   }
   if(!calm&&(pouring||moving||!precision&&Number.isInteger(aiming)&&aiming>0)){
-   const streamHead=moving?f<.21?f/.21:f>.74?1+(f-.74)/.26:1:1;
+   const streamHead=moving?flight.tail?1+f:f<.21?f/.21:f>.74?1+(f-.74)/.26:1:1;
    jets(hand.position,target,t,streamHead,!precision);requestFrame()
   }
   if(flight&&!moving){flight=null;if(precision){phase='done';angle=fineAngle}requestFrame()}
@@ -295,9 +295,9 @@ function Waterworks(root,pots,tool,detail,requestFrame,project){
    angle=fineAngle=Math.max(-1.263,Math.min(1.263,a));requestFrame()
   }
  }
- function sprinkle(id,duration){
+ function sprinkle(id,duration,tail=false){
   const rec=spec.find(r=>r.q.id===id);if(!rec)return;
-  aiming=false;flight={rec,duration:calm?1:duration,start:performance.now()};requestFrame()
+  aiming=false;flight={rec,tail,duration:calm?1:duration,start:performance.now()};requestFrame()
  }
  function soak(down){
   start=performance.now();phase=down?'down':'up';

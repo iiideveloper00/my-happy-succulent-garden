@@ -41,7 +41,8 @@
   }
   if(mode==='home'||mode==='bench')header();
   if(mode==='home')populateSpots();
-  if(tab==='passport')passport(id);
+  if(tab==='welcome'){home();showGuide()}
+  else if(tab==='passport')passport(id);
   else if(tab==='studio'){dismiss();if(mode==='bench')work()}
   else sheet(id,tab==='story'?'story':'inspect');
   if(!modal.open)alertBox(name?'現在叫 '+name:'恢復品種名')

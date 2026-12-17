@@ -30,8 +30,8 @@ async function startVillage(A){
   <p>跟著小手操作。現實 1 秒等於這裡的 100 秒。教學用短時間示範順利成活的案例。遇到要你選擇的地方，會停在那裡等你。</p><p>這裡材料由花房提供。自己的花園走 10 倍時間，成活、變異和側芽數都會變化，進度分開保存。</p>${linkbar}
   <button class="merch" data-a="reset">重玩入門故事</button>`)
  }
- try{view=new View(c)}catch{
-  A.innerHTML='<p class="fatal">請用開啟 WebGL 的 Chrome 或 Safari 進入。<br><a href="?welcome">回入口</a></p>';return
+ try{view=new View(c);GardenDoor.onCanvas(c)}catch{
+  GardenDoor.failure();return
  }
  if(!V.valid(s)){
   menu('這一段暫時讀不進來',linkbar+'<button data-a="reset" class="merch">重玩入門故事</button>');

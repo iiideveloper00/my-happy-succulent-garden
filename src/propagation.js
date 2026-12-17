@@ -1,7 +1,8 @@
  // One tab per actual tray. The first six finished batches are retained on their parent.
  const trayTitles={head:'側芽',offset:'帶根分株',leaf:'葉插',base:'母樁下葉',bract:'花梗苞片'};
  function slipRows(p){
-  const active=[p,G.partner(p),...(p.pending||[])].filter(q=>q?.slip).map(q=>({r:q.slip,phase:q.phase}));
+  const partner=G.partner(p);
+  const active=[p,...(partner?[partner]:[]),...(p.pending||[])].map((q,tray)=>({r:q.slip,phase:q.phase,due:q.due,tray})).filter(z=>z.r);
   return active.concat((p.growNotes||[]).map(r=>({r,phase:'done'})))
  }
  function slipLink(p){
@@ -50,13 +51,19 @@
   const p=G.by(s,id);if(!p)return;
   const rows=slipRows(p),item=rows[index];if(!item)return;
   const {r,phase}=item,reason=slipReason(r),combined=r.broken.length+r.lost.length;
+  const step=progressPath(item);
+  const outcome=[r.broken.length?'葉基破損 '+r.broken.length:'',r.lost.length?(r.kind==='offset'?'未適應 ':'未發根 ')+r.lost.length:''].filter(Boolean).join(' · ');
   const nav=rows.length>1?`<div class="sprigNav">${careButton('growBook','‹',id+','+(index-1),'',`aria-label="上一盤" ${index?'':'disabled'}`)}<strong>${index+1} / ${rows.length} · ${phase==='done'?'已結束':'照護中'}</strong>${careButton('growBook','›',id+','+(index+1),'',`aria-label="下一盤" ${index+1<rows.length?'':'disabled'}`)}</div>`:'';
   const odds={leaf:'完整葉基在遊戲中也可能沒發根。飽滿葉 70%，偏薄葉 53%。',base:'完整下葉的遊戲發根機率為飽滿葉 70%、偏薄葉 53%。',bract:'這次是子持白蓮的苞片。其他花和葉片不套用這條規則。',head:'手選側芽在遊戲中各有 80% 的發根機會。',offset:'自己的花園的帶根側芽有 90% 適應機會。'}[r.kind];
   open('育苗紀錄 · #'+id,`<section class="sprigBook">${nav}<div class="sprigHead"><span>${trayTitles[r.kind]}</span><b>${slipText(r)}</b></div>
-   <div class="sprigCounts"><span>🍃 ${r.ids.length}</span><span>✕ ${combined}</span><span>🪴 ${r.planted.length}</span></div>
-   ${reason?`<p class="sprigReason">${reason}</p>`:''}
+   ${step}
+   <div class="sprigCounts"><span>取得 ${r.ids.length}</span><span>未成 ${combined}</span><span>已分 ${r.planted.length}</span></div>
+   ${reason?`<details class="sprigWhy"><summary>${outcome||'這次的結果'}　·　原因</summary><p class="sprigReason">${reason}</p></details>`:''}
    ${r.ids.map(id=>seedRow(p,r,id,phase)).join('')}
-   <p class="fine">${odds} 圖示只標示階段，機率是遊戲設定。顯示進行中與最近六批。點盆號可看子株。</p>${btn('close','↩ 回到花園畫面')}</section>`)
+   <details><summary>這盤的遊戲機率</summary><p class="fine">${odds} 圖示只標示階段。保留進行中與最近六批。</p></details>
+   ${phase==='done'?(net?treeLink(p):'')+btn('enter','看看母株',p.id):btn('chooseBatch',item.tray?'切到這一盤':'回工作台',p.id+','+item.tray)}
+   </section>`);
+  refreshProgress()
  }
  function growBadge(p){
   if(!p.slip||G.partner(p)||p.pending?.length)return;
@@ -67,4 +74,45 @@
   if(i<0)return false;
   const r=p.growNotes[0];if(r.ids.length!==r.broken.length+r.lost.length)return false;
   growBook(p.id,i);return true
+ }
+ // Separate paths: a rooted offset adapts; a side rosette roots;
+ // a leaf first grows roots and only then can produce a visible shoot.
+ function progressPath({r,phase,due}){
+  const offset=r.kind==='offset',head=r.kind==='head',ended=phase==='done';
+  const labels=offset?['帶根分離','適應新盆','獨立植株']:
+   head?['分出側芽','等傷口穩定','放上苗盤','觀察發根','可以分盆','獨立植株']:
+   [r.kind==='bract'?'取苞片':'取得葉片','等傷口穩定','放上苗盤','觀察發根','已發根，等待出芽','已出芽，可以分盆','獨立植株'];
+  const failure=ended&&!r.planted.length;
+  const index=ended?failure?r.broken.length===r.ids.length?0:offset?1:3:labels.length-1:
+   offset?1:({dry:1,splitdry:1,tray:2,splittray:2,root:3,splitroot:3,rooted:4,splitready:4,bud:5})[phase]??0;
+  const title=failure?'這次沒有分出新苗':labels[index];
+  const next=ended?r.planted.length?'看看新家':'回母株照護':(due?'接著觀察 · ':'下一步 · ')+labels[index+1];
+  const stages=labels.map((t,j)=>`<li class="${j<index?'past':j===index?'here':''}" ${j===index?'aria-current="step"':''}><i></i><span>${t}</span></li>`).join('');
+  return `<div class="growthPath ${failure?'halted':''}"><b>${title}</b>
+    ${due?'<small data-sprig-due="'+due+'"></small>':''}
+    <small>${next}</small><details><summary>第 ${index+1}／${labels.length} 段</summary><ol>${stages}</ol></details></div>`
+ }
+ function refreshProgress(){
+  const el=modal.open&&modal.querySelector('[data-sprig-due]');if(!el)return;
+  const due=Number(el.dataset.sprigDue);
+  el.textContent=now()<due?'還有 '+remaining(due)+' · 實際時間':'時間到了，回工作台看看'
+ }
+ function announceGrowth(previous,p){
+  if(!net||!p||p.phase===previous||!['rooted','bud','splitready','shoot'].includes(p.phase))return;
+  const label=({rooted:'看見新根了',bud:'新芽冒出來了',splitready:'側芽有根了',shoot:'母樁長出側芽'})[p.phase];
+  if(p.phase==='bud'&&p.slip?.kind==='offset')return;
+  sound.fx('unfurl');D.vibrate(12);alertBox(label);
+  if(D.reduced()||D.quality()==='low')return;
+  const dots=document.createElement('div');dots.className='firstRoots';dots.setAttribute('aria-hidden','true');
+  dots.innerHTML=Array.from({length:9},(_,j)=>'<i style="--arc:'+j*40+'deg;--wait:'+((j*47)%200)+'ms"></i>').join('');
+  A.appendChild(dots);setTimeout(()=>dots.remove(),1280)
+ }
+ function potWelcome(summary,mother,children){
+  const entries=children.map(q=>`<article><button data-a="enter" data-v="${q.id}">
+    <i data-portrait="${q.id}"></i>
+    <b>${pretty(q)}</b><small>${strain(q)} · ${q.reason}</small></button>
+    <button data-a="nameCard" data-v="${q.id},story">取名字</button></article>`).join('');
+  open(summary,`<section class="potWelcome">${entries}</section><div class="journalWays">${treeLink(mother)}
+    ${btn('enter',mother.phase==='stump'?'看看母樁':'回母株',mother.id)}</div>${slipLink(mother)}`);
+  portraitList();D.vibrate([10,60,12])
  }

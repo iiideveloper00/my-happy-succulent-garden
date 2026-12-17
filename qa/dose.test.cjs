@@ -119,8 +119,14 @@ test('畸形給水指令與不一致的存檔不能覆蓋盆況',()=>{
  p.dose.amount=NaN;assert(!G.valid(s));p.dose.amount=400;assert(!G.valid(s));
  copy.plants[0].dipAt=s.epoch;assert(!G.valid(copy))
 });
-test('澆後還能拔葉，取葉和表土會分開計時，回乾不會給輕澆獎勵',()=>{
+for(const [roll,outcome] of [[0,'dry'],[15,'idle']])test('澆後拔葉，'+(outcome==='dry'?'完整葉基另計傷口時間':'破損葉基不進育苗盤')+'，回乾不給輕澆獎勵',ctx=>{
  const s=garden(),p=s.plants[0],t=s.epoch,before=p.cycles;
- assert(give(s,p,400));const due=p.due;assert(G.timed(s,p,'pluck:'+G.leaves(p)[0],t+1));assert.equal(p.waterDue,due);
+ assert(give(s,p,400));const due=p.due;
+ // Restrict the controlled branch to this test. The original drip timer
+ // stays on the mother if a damaged base yields no new propagation task.
+ ctx.mock.method(crypto,'getRandomValues',arr=>arr.fill(roll));
+ assert(G.timed(s,p,'pluck:'+G.leaves(p)[0],t+1));assert.equal(p.phase,outcome);
+ if(outcome==='dry')assert.equal(p.waterDue,due);
+ else {assert.equal(p.due,due);assert.equal(p.waterDue,undefined);assert(!p.trayIds?.length)}
  assert(G.valid(s));G.sync(s,due);assert.equal(p.cycles,before);assert.equal(p.wet,0);assert(!p.dose);assert(G.valid(s))
 });

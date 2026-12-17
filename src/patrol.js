@@ -65,10 +65,15 @@
  }
  function patrolJump(id){
   const q=G.by(s,id);if(!q)return shelf(filter);
+  holdShelf(id);
+  if(net&&q.park)return arrangeGarden({op:'visitGarden',index:q.park[0]},()=>patrolJump(id));
   const item=filter==='grass'&&grassCount(q)?{act:'weed'}:filter==='health'&&G.caseKind(q)?{act:'clinic'}:filter==='cutlog'&&q.cutNotes?.length?{act:'cutReason'}:job(q);
   patrolReturn=true;
   if(item?.act==='batch')return showBatch(id,item.batch);
+  if(item?.rank===10){patrolReturn=false;return sheet(id,'setup')}
+  const openCan=!item&&net&&(!G.wateringReason(s,q,now())||G.canFinishPour(q)||q.dipAt!=null);
   enter(id);
+  if(openCan)return openWater(q.dipAt!=null?'basin':'can');
   if(item?.act==='cutReason')cutPanel();
   if(item?.act==='trait')traitView(id);
   if(item?.act==='clinic')clinic(id);
@@ -142,7 +147,7 @@
  }
  function shelf(sort='all',page=0){
   if(!net&&!practice&&G.sync(s,now()))save();
-  filter=sort;
+  filter=sort;patrolOrigin=null;drawerTall=false;patrolReturn=false;
   const all=s.plants,per=24;
   const rows=all.filter(q=>matchesQuery(q)).map(q=>({q,task:job(q)}));
   const items=rows.filter(({q,task})=>sort==='all'||sort==='todo'&&task||sort==='held'&&q.keepSafe||sort==='nursery'&&q.phase!=='idle'||sort==='flowers'&&q.bloom&&q.bloom!=='trimmed'||sort==='grass'&&grassCount(q)||sort==='health'&&(G.caseKind(q)||q.arrivalAt||q.heartScar||q.peck)||sort==='cutlog'&&q.cutNotes?.length||sort==='weather'&&(q.rescued||q.tipped||G.cellOf(s,q)?.indoor||G.raining(s,q,now())));
@@ -156,21 +161,146 @@
   const chips=[['health','🔎 巡診'],['cutlog','✂️ 切口'],['flowers','🌼 花期'],['grass','🌱 雜草'],['weather','🌧 風雨']];
   const buttons=choices=>choices.map(([id,t])=>careButton('shelf',choices===chips?`<b>${t.split(' ')[0]}</b><span>${t.split(' ')[1]}</span>`:t,id,sort===id?'picked':'')).join('');
   const pager=items.length>per?`<div class="rackMenu">${rackBtn('shelfPage',page-1,'‹',page?'':'disabled')}<small>${page+1} / ${Math.ceil(items.length/per)} · ${items.length} 盆</small>${rackBtn('shelfPage',page+1,'›',(page+1)*per>=items.length?'disabled':'')}</div>`:'';
-  const cards=items.slice(page*per,(page+1)*per).map(({q,task})=>{
-   const batch=trays(q),seen=batch.length>1?batch.length+' 盤 · ':'';
-   const status=sort==='cutlog'?(G.unreadCut(q)?'✂️ 看切後異狀':cutCaptions[G.latestCut(q).step]):sort==='health'&&q.arrivalAt&&!G.caseKind(q)?(q.arrivalAt>now()?'新盆 '+remaining(q.arrivalAt):'等本輪照護完成'):sort==='health'&&q.heartScar&&!G.caseKind(q)?'葉心恢復中':sort==='grass'?(G.grassReport(q)[2]?'🌾 ':'🌱 ')+'拔草 ×'+grassCount(q):task?.label??(q.due?remaining(q.due):state(q));
-   return `<article class="potCard"><button class="spec" data-a="sheet" data-v="${q.id}"><span class="preview" data-portrait="${q.id}">${q.keepSafe?Wharf.icon('keep'):''}</span><strong>${pretty(q)}</strong><small>${fieldName(q)}${rackLabel(q)?' · '+rackLabel(q):''}</small></button><button class="taskBtn ${task?'actionable':''}" data-a="patrolJump" data-v="${q.id}">${seen}${String(status).replace(/^[^\p{Script=Han}\p{N}a-zA-Z]+\s*/u,'')}${Wharf.icon('right')}</button></article>`
-  }).join('');
+  const cards=items.slice(page*per,(page+1)*per).map(({q,task})=>folioCard(q,task,sort)).join('');
   open('巡園 · '+items.length+' 盆',`<div class="patrol"><div class="leafTabs">${buttons(tabs)}</div>
    <div class="searchGarden"><input id="potSearch" type="search" maxlength="36" placeholder="盆號、暱稱、學名、園區" aria-label="找盆栽">${careButton('potQuery',Wharf.icon('survey'),'','','aria-label="搜尋"')}${query?careButton('potQuery','×','reset','', 'aria-label="清除"'):''}</div>
    ${net?'':`<div class="leafTabs chipTabs">${buttons(chips)}</div>`}
    ${pager}<div class="specimens">${cards}</div>${cards?'':`<p>${query?'這個分類找不到符合的盆栽。':sort==='todo'?'這一輪沒有待辦。':'這裡目前沒有植株。'}</p>`}${pager}</div>`);
   modal.querySelector('.inside').classList.add('notebook');
-  $('potSearch').value=query;portraitList()
+  $('potSearch').value=query;portraitList();guardPanel()
  }
  function searchPots(reset=false){
   query=reset?'':$('potSearch').value.trim().slice(0,36);shelf(filter,0)
  }
  document.addEventListener('keydown',e=>{
   if(e.target.id==='potSearch'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();searchPots()}
+ });
+
+ // Keep the shelf, including the search and the exact visible row, when
+ // checking several individuals. This lives in the tab, not in the room.
+ let patrolOrigin=null,drawerGesture=null,drawerTall=false;
+ const frameKey='gardenPlantPanel';
+ function holdShelf(id){
+  const root=modal.querySelector('.patrol');if(!modal.open||!root)return;
+  patrolOrigin={ids:[...root.querySelectorAll('.potCard .spec')].map(el=>+el.dataset.v),id,
+   top:modal.querySelector('.inside').scrollTop,filter,query,page:patrolPage};
+ }
+ function restoreShelf(){
+  const old=patrolOrigin;if(!old)return shelf(filter,patrolPage);
+  query=old.query;filter=old.filter;
+  shelf(filter,old.page);
+  const inside=modal.querySelector('.inside');
+  inside.scrollTop=old.top;
+  const target=inside.querySelector('.potCard .spec[data-v="'+old.id+'"]');
+  if(target){
+   target.focus({preventScroll:true});
+   const rc=target.getBoundingClientRect(),ri=inside.getBoundingClientRect();
+   if(rc.top>=ri.bottom-10||rc.bottom<=ri.top+10)target.scrollIntoView({block:'nearest'})
+  }
+ }
+ function cardAdvice(q,task,sort){
+  let label=state(q),go='看看它',mark='zoom',mood='rest';
+  if(sort==='grass'&&grassCount(q))return ['雜草 '+grassCount(q)+' 株','去除草','sprout','act'];
+  if(sort==='health'&&G.caseKind(q))return [q.exam?clinicLabel(q):'有異狀','去檢查','zoom','risk'];
+  if(sort==='cutlog')return [cutCaptions[G.latestCut(q).step],'看切口','cut','act'];
+  if(q.offer)return ['已上架','看攤位','journal','rest'];
+  if(task){
+   mood=task.rank<=2?'risk':'act';
+   if(task.act==='clinic')go='去檢查';
+   else if(task.act==='cutReason'){go='看切口';mark='cut';label='切口有變化'}
+   else if(task.act==='batch'){
+    const r=trays(q)[task.batch];mark='sprout';label=({bud:'已有新芽',rooted:'已發根',splitready:'側芽有根',tray:'傷口已穩定',splittray:'傷口已穩定',choice:'側芽展開'})[r.phase]||'育苗待照護';
+    go=['bud','splitready'].includes(r.phase)?'去分盆':r.label
+   }else if(q.wet===2&&!q.tipped){mark='can';go='去排水'}
+   else if(task.rank===10){mark='journal';go=G.light(s,q)==='hot'?'去遮陰':'調整光線'}
+   else if(task.act==='flowers'){go='看花期';mark='sprout'}
+   else if(task.act==='trait')go='看芽點';
+   else{go=task.label.replace(/^[^\p{Script=Han}]+/u,'').replace(/ ×\d+$/,'');mark=task.act==='weed'?'sprout':'plant'}
+  }else if(q.dipAt!=null)return ['泡盆中','去提盆','can','risk'];
+  else if(q.phase!=='idle'){label=trays(q)[0]?.label||'育苗中';go='看苗盤';mark='sprout'}
+  else if(net&&G.canFinishPour(q))return ['表土微濕','繼續補水','can','drink'];
+  else if(net&&!G.wateringReason(s,q,now()))return ['盆土已乾','去澆水','can','drink'];
+  else if(q.slot<0&&!q.park)label='在花房';
+  return [label,go,mark,mood]
+ }
+ function folioCard(q,task,sort){
+  const [label,go,mark,mood]=cardAdvice(q,task,sort),sp=G.profile(q).name;
+  const badge=G.traitName(q)||(q.heads>1?q.heads+' 頭':G.giant(q)?'展示':q.juvenile?'幼苗':'');
+  const name=nickname(q)||sp,loc=nickname(q)?sp+' #'+q.id:fieldName(q)+' · #'+q.id;
+  const grade=G.grade(q);
+  return `<article class="potCard" data-health="${mood}">
+   <button class="spec" data-a="sheet" data-v="${q.id}" aria-label="${name}，${loc}，${G.grades[grade]} ${badge}，${label}。查看詳情">
+    <span class="preview" data-portrait="${q.id}">
+     ${q.keepSafe?Wharf.icon('keep'):''}
+     ${grade||badge?'<i class="potSeal">'+[grade?G.grades[grade]:'',badge].filter(Boolean).join(' · ')+'</i>':''}
+    </span><strong>${name}</strong><small>${loc}</small></button>
+   <button class="taskBtn" data-a="patrolJump" data-v="${q.id}" aria-label="${name}，${label}，${go}">
+   <span>${label}</span><b>${Wharf.icon(mark)}${go} ${Wharf.icon('right')}</b></button></article>`
+ }
+ function plantControls(q,tab){
+  const inList=patrolOrigin?.ids.includes(q.id),ids=inList?patrolOrigin.ids:s.plants.map(p=>p.id);
+  const index=ids.indexOf(q.id);
+  if(inList)patrolOrigin.id=q.id;
+  const n=(to,label,arrow)=>`<button type="button" data-a="adjacentPlant" aria-label="${label}" data-v="${to},${tab}" ${to?'':'disabled'}>${Wharf.icon(arrow)}</button>`;
+  return `<div class="drawerControl">${n(ids[index-1],'上一盆','left')}
+    <button data-a="plantExpand" aria-expanded="${drawerTall}"><i></i><span>${fieldName(q)} · 第 ${index+1}／${ids.length} 盆</span></button>
+    ${n(ids[index+1],'下一盆','right')}</div>`
+ }
+ function bedReturn(){
+  if(patrolOrigin&&modal.classList.contains('plantDrawer'))return restoreShelf();
+  dismiss()
+ }
+ function drawerClose(){
+  drawerGesture=null;modal.classList.remove('plantDrawer','plantTall')
+ }
+ function toggleDrawer(full){
+  drawerTall=full;modal.classList.toggle('plantTall',full);
+  modal.querySelector('[data-a=plantExpand]')?.setAttribute('aria-expanded',String(full))
+ }
+ modal.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||!modal.classList.contains('plantDrawer')||busy)return;
+  ignoreUntil=0;
+  if(!e.target.closest('.drawerControl,.specHero'))return;
+  drawerGesture={x:e.clientX,y:e.clientY,id:e.pointerId,grip:!!e.target.closest('[data-a=plantExpand]'),button:e.target.closest('.drawerControl button')}
+ });
+ modal.addEventListener('pointercancel',()=>drawerGesture=null);
+ modal.addEventListener('pointerup',e=>{
+  const g=drawerGesture;drawerGesture=null;
+  if(!g||e.pointerId!==g.id||busy||!modal.classList.contains('plantDrawer'))return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(e.pointerType==='touch'&&g.button&&!g.button.disabled&&Math.hypot(dx,dy)<14&&document.elementFromPoint(e.clientX,e.clientY)?.closest('button')===g.button){
+   handledTap=g.button;desk(g.button.dataset.a,g.button.dataset.v);return
+  }
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.25){
+   ignoreUntil=performance.now()+220;
+   const to=modal.querySelectorAll('[data-a=adjacentPlant]')[dx>0?0:1];
+   if(to&&!to.disabled)desk('adjacentPlant',to.dataset.v)
+  }else if(g.grip&&Math.abs(dy)>28){
+   ignoreUntil=performance.now()+220;
+   if(dy<0)toggleDrawer(true);else if(drawerTall)toggleDrawer(false);else bedReturn()
+  }
+ });
+ modal.addEventListener('click',e=>{
+  if(e.target!==modal||busy||!modal.classList.contains('plantDrawer'))return;
+  const r=modal.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)bedReturn()
+ });
+ modal.addEventListener('cancel',e=>{
+  if(!net)return;
+  if(busy||modal.classList.contains('plantDrawer')){e.preventDefault();if(!busy)bedReturn()}
+ });
+ function guardPanel(){
+  if(!net||history.state?.[frameKey])return;
+  try{history.pushState({[frameKey]:true},'',location.href)}catch{}
+ }
+ window.addEventListener('popstate',()=>{
+  if(!net||!modal.open||history.state?.[frameKey])return;
+  if(busy){guardPanel();return}
+  bedReturn()
+ });
+ modal.addEventListener('close',()=>{
+  if(modal.open)return;
+  drawerClose();
+  if(!patrolReturn)patrolOrigin=null;
+  if(history.state?.[frameKey])history.back()
  });

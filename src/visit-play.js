@@ -56,7 +56,7 @@
   }
   const pagesUI=pages>1?careButton('yardNext','› '+(yardPage+1)+'/'+pages,'','yardMore','aria-label="還有其他落葉"'):'';
   $('tools').innerHTML=`<section class="woundTools yardBox"><strong>${info}</strong><small>${clue}</small><div>${tools.join('')}</div>${pagesUI}</section>`;
-  view.yardView(pending?{...p,lastVisit:{cause:subject,wet:subject==='wind'}}:p,leaves,animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  view.yardView(pending?{...p,lastVisit:{cause:subject,wet:subject==='wind'}}:p,leaves,animate&&!GardenDoor.reduced());
   save()
  }
  function yardLocate(){

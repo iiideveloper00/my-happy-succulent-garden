@@ -68,7 +68,7 @@
   open(pub?'自由市場 · 玩家 '+s.no:'好友房 · '+net.room,marketTabs(2)+
    `<div class="townHead"><strong>🪙 ${s.cash}　玩家 ${s.no}</strong><small>${net.count} 人 · ${pub?'正式園':'好友房'} · 伺服器存檔</small></div>
     <div class="townGrid marketActions">${btn('pick',Wharf.icon('tradeTag')+'賣出／交換')}${btn('records',Wharf.icon('journal')+'植株流向')}${btn('pals',Wharf.icon('pals')+'好友清單 '+allPals().length+(s.askFrom?.length?' · ＋'+s.askFrom.length:''))}${btn('guestBoard',Wharf.icon('plant')+'拜訪好友'+(net.invitations?.length?' · '+net.invitations.length:''))}${btn('friends',Wharf.icon('reset')+'更新')}${btn('close',Wharf.icon('back')+'回花園')}</div>
-    ${publicRows()}
+    ${pub?'':btn('roomShare',Wharf.icon('share')+'分享邀請連結')}${publicRows()}
     ${s.history.length?`<details><summary>最新消息 · ${s.history.length}</summary>${s.history.map(x=>`<p>${x}</p>`).join('')}</details>`:''}`);
   if($('plantQuery'))$('plantQuery').value=booth.text
  }
@@ -352,4 +352,32 @@
   else if(a==='board'){home();board()}
   else return false;
   return true
+ }
+
+ // Repeat the actual plant, owner and post-trade balance at the irreversible step.
+ function tradeReadout(q){
+  const marks=[q.stretch?'有徒長紀錄':'',q.scar||q.burnt?.length?'葉面有舊傷':'',q.missing?.length?'留有葉缺':'',q.bloom?'花期紀錄':''].filter(Boolean);
+  const history=q.prices?.map(r=>`<li>${timeAt(r.at).slice(0,10)} · ${r.k==='sale'?'買賣':'得標'} <b>${r.price} 金幣</b></li>`).join('');
+  return `<div class="tradeReadout"><span>${marks.join(' · ')||'上架時無待處理的巡診'}</span>
+   ${history?'<details><summary>歷次成交</summary><ul>'+history+'</ul></details>':'<small>未記錄成交價</small>'}</div>`
+ }
+ function offerView(q,v,possible){
+  const o=q.offer;
+  const idle=o.price>s.cash?'還差 '+(o.price-s.cash)+' 金幣':!G.space(s)?'先空出一個位置':'';
+  const choose=o.price?idle?'<p class="marketQuiet">'+idle+'</p>':btn('confirm','買入 · '+o.price+' 金幣',v+',0'):
+   '挑一盆交換'+(possible.map(p=>btn('confirm',desc(p)+' #'+p.id,v+','+p.id)).join('')||' · 暫無符合的植株');
+  open('園主 '+q.no+' 的植株',marketItem(q)+tradeReadout(q)+
+   `<div class="receiptStrip"><span>建議 ${sayAmount(G.suggested(q,now()))}</span><b>${cost(o)}</b></div>`+
+    '<div class="townGrid">'+btn('trail','成交流向',G.accession(q)+',board')+btn('preview',Wharf.icon('zoom')+' 360° 賞株',v)+'</div>'+choose+btn('board','返回'))
+ }
+ function dealReview(item,i,id){
+  if(!item||!item.offer||item.no===s.no)return board();
+  const {price,token}=item.offer,other=id?G.by(s,id):null;
+  if(price?price>s.cash||!G.space(s)||id:!other||!G.listable(other)||other.id===s.invite?.id||G.species(other)!==item.offer.kind||(other.gene?.tier||0)<item.offer.tier)return board();
+  const amount=price?`<div class="transactionCost"><span>目前 <b>${s.cash}</b></span><span>付給園主 ${item.no} <b>− ${price}</b></span><span>成交後剩餘 <b>${s.cash-price} 金幣</b></span></div>`:
+   `<h3>用這一盆交換</h3>${marketItem(other)}<p>交出後只剩 ${G.remaining(other)-1} 次交易。金幣不變。</p>`;
+  open(price?'確認買入':'確認交換',`<div class="transaction">
+   ${marketItem(item)}<small>來自園主 ${item.no} · 到手後還可交易 ${G.remaining(item)-1} 次</small>
+   ${amount}
+   <div class="transactionFoot">${btn('inspect','再看看',i)}<button class="merch signTrade" data-a="take" data-v="${i},${id}" data-token="${token}">${price?'付 '+price+' 金幣':'確認交換'}</button></div></div>`)
  }

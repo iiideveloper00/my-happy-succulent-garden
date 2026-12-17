@@ -1,6 +1,6 @@
-(async()=>{
+async function startGardenApp(){
  const $=id=>document.getElementById(id),G=Garden,A=$('game'),modal=$('modal');
- const params=new URLSearchParams(location.search),weatherDemo=params.has('weather'),rescue=!weatherDemo&&params.has('rescue'),bloomDemo=!weatherDemo&&!rescue&&params.has('bloom'),clusterDemo=!weatherDemo&&!rescue&&!bloomDemo&&params.has('cluster'),mutationDemo=!clusterDemo&&!weatherDemo&&!rescue&&!bloomDemo&&params.has('mutation'),cutsDemo=!mutationDemo&&!clusterDemo&&!weatherDemo&&!rescue&&!bloomDemo&&params.has('cuts'),clinicDemo=!cutsDemo&&!mutationDemo&&!clusterDemo&&!weatherDemo&&!rescue&&!bloomDemo&&params.has('clinic'),visitDemo=!clinicDemo&&!cutsDemo&&!mutationDemo&&!clusterDemo&&!weatherDemo&&!rescue&&!bloomDemo&&params.has('visitors'),practice=visitDemo||clinicDemo||cutsDemo||mutationDemo||clusterDemo||weatherDemo||rescue||bloomDemo||params.has('practice'),saveKey=G.key+(visitDemo?'.visitors':clinicDemo?'.clinic':cutsDemo?(params.has('studio')?'.cuts.aftercare':'.cuts'):mutationDemo?'.mutation':clusterDemo?'.cluster':weatherDemo?'.weather':bloomDemo?".bloom":rescue?'.rescue':practice?(params.has('dry')?'.dry':'.practice'):'');
+ const params=GardenDoor.params,weatherDemo=params.has('weather'),rescue=!weatherDemo&&params.has('rescue'),bloomDemo=!weatherDemo&&!rescue&&params.has('bloom'),clusterDemo=!weatherDemo&&!rescue&&!bloomDemo&&params.has('cluster'),mutationDemo=!clusterDemo&&!weatherDemo&&!rescue&&!bloomDemo&&params.has('mutation'),cutsDemo=!mutationDemo&&!clusterDemo&&!weatherDemo&&!rescue&&!bloomDemo&&params.has('cuts'),clinicDemo=!cutsDemo&&!mutationDemo&&!clusterDemo&&!weatherDemo&&!rescue&&!bloomDemo&&params.has('clinic'),visitDemo=!clinicDemo&&!cutsDemo&&!mutationDemo&&!clusterDemo&&!weatherDemo&&!rescue&&!bloomDemo&&params.has('visitors'),practice=visitDemo||clinicDemo||cutsDemo||mutationDemo||clusterDemo||weatherDemo||rescue||bloomDemo||params.has('practice'),saveKey=G.key+(visitDemo?'.visitors':clinicDemo?'.clinic':cutsDemo?(params.has('studio')?'.cuts.aftercare':'.cuts'):mutationDemo?'.mutation':clusterDemo?'.cluster':weatherDemo?'.weather':bloomDemo?".bloom":rescue?'.rescue':practice?(params.has('dry')?'.dry':'.practice'):'');
  // The title screen only remembers the artwork. The server grants the first plant after a deliberate tap.
  // A non-secure copy is a signpost only. Never read or initialize a device garden.
  if(location.protocol!=='https:'){GardenGate.gate(A,false);return}
@@ -8,7 +8,7 @@
   if(!params.has('topics'))return startVillage(A);
   GardenGate.gate(A,true);return
  }
- const entry=practice?null:await GardenGate.choose(A);
+ const entry=practice?null:GardenDoor.entry==='showcase'?await GardenGate.choose(A):GardenDoor.entry;
  let routeAfterJoin=entry==='garden'?['water','audio','tw','atlas'].find(k=>params.has(k)):'';
  const lesson=practice&&params.has('lesson')?GardenGate.match(params):null;
  let anchor=0,nextCheck=0;
@@ -95,12 +95,13 @@
   clearTimeout(flashTimer);$('alert').hidden=false;$('alert').textContent=msg;Wharf.stamp($('alert'));
   flashTimer=setTimeout(()=>$('alert').hidden=true,2400);
  }
- try{view=new View($('view'))}catch{
-  $('tools').innerHTML='<div class="fatal">這部瀏覽器未啟用 WebGL。請用支援 WebGL 的 Chrome 或 Safari 直接打開花園。</div>';return;
+ try{view=new View($('view'));GardenDoor.onCanvas($('view'))}catch{
+  GardenDoor.failure();return
  }
  const b=(a,icon,label,cls='',val='',show=false)=>`<button type="button" data-a="${a}" data-v="${val}" aria-label="${label}" class="${cls}">${(!practice||a==='close'||a==='exitClinic'||a==='reviewBack'||cls==='caseReplay')&&['close','back','left','right','audioHint','add','yes','sound','mute','cut','leaf','turn','reset','up','down','book','print'].includes(icon)?Wharf.icon(icon==='book'?'journal':icon):cls.startsWith('tool')&&!practice?Wharf.toolSign(a,icon,val):I(icon)}${show?`<span class="txt">${label}</span>`:''}</button>`;
  const tool=(a,icon,label,val='',main=false)=>b(a,icon,label,'tool'+(main?' main':''),val,true);
  function open(title,html){
+  drawerClose();endReel();
   clearTimeout(gestureTimer);stopVoice();$('fx').innerHTML='';
   modal.innerHTML=`<div class="head"><strong class="txt">${title}</strong>${b('close','close','關閉')}</div><div class="inside">${html}</div>`;
   Wharf.stamp(modal);
@@ -211,6 +212,7 @@
   return '<nav class="gardenTabs" aria-label="切換花園">'+tabs.join('')+'</nav>'
  }
  function header(){
+  if(mode!=='home')$('gardenGuide')?.remove();
   const p=current();
   A.classList.toggle('building',mode!=='home'&&!p);
   A.classList.toggle('workshop',!!p);
@@ -300,7 +302,7 @@
  // Keep the plant and each tool individually tappable. A small label sits
  // in the gap between rows, with a short stem pointing back at its own pot.
  function plantPin(pos,desired,tag,plants,placed,frame){
-  const half=tag?26:22,margin=half+1;
+  const half=tag?Math.min(42,Math.max(26,frame.column*.425)):22,margin=half+1;
   const stride=Math.max(28,Math.min(42,frame.column*.43)),rise=Math.min(43,Math.max(24,frame.row*.52));
   const left=frame.turn>=0?-1:1;
   const crowded=plants.length>4||plants.some(q=>q!==pos&&Math.abs(q.y-desired)<36&&Math.abs(q.x-pos.x)<half+18);
@@ -311,7 +313,7 @@
    [left*31,-28],[left*34,-19],[-left*31,-28],[-left*34,-19],[0,-41],[0,-33],
    [left*38,-9],[-left*38,-9],[left*28,-35],[-left*28,-35],[left*21,-23],[-left*21,-23]];
   for(const [dx,dy] of options){
-   const x=Math.min(frame.w-margin,Math.max(margin,pos.x+dx)),y=Math.max(98,pos.y+dy);
+   const x=Math.min(frame.w-margin,Math.max(margin,pos.x+dx)),y=Math.max(frame.wide?Math.min(95,frame.h*.213):98,pos.y+dy);
    let cost=Math.abs(pos.x+baseX-x)+Math.abs(pos.y+baseY-y);
    for(const q of plants){
     const ex=Math.abs(q.x-x),ey=Math.abs(q.y-y);
@@ -364,6 +366,8 @@
    const pin=!!frame&&!el.classList.contains('paired');
    el.classList.toggle('pinned',pin);
    if(pin){
+    if(frame.wide)y=pos.y-Math.min(frame.row*.56,frame.h*.114);
+    if(el.classList.contains('cutTag'))el.style.setProperty('--pinHalf',Math.min(42,Math.max(26,frame.column*.425))+'px');
     const picked=plantPin(pos,y,el.classList.contains('cutTag'),plants,placed,frame);
     x=picked.x;y=picked.y;
     el.style.setProperty('--tip',Math.max(-15,Math.min(15,(pos.x-x)*.49))+'px');
@@ -398,13 +402,13 @@
   }else{
    const label=mode==='build'?(practice?'點要設置的位置':labels[paletteItems.indexOf(edit)]+' · 每區 🪙 '+G.construction[edit]):mode==='place'?'點空位安置新盆':source?'箭頭微調，點另一格搬家或互換':'選一盆，再點新位置';
    const change=mode==='build'?'palette':mode==='place'?'nursery':'move';
-   $('tools').innerHTML=`<div class="bar">${tool('home','close','離開')}${tool(change,mode==='build'?edit:mode==='place'?'plant':'move',mode==='move'?'重選':'換一種','',true)}${tool('home','yes','完成')}</div>`;
+   $('tools').innerHTML=`<div class="bar">${tool('home','close','離開')}${tool(change,mode==='build'?edit:mode==='place'?'plant':'move',mode==='move'?'重選':'換一種','',true)}${net&&mode==='move'&&waitingPots().length?tool('batchMove','plant','一起上架',-1):''}${tool('home','yes','完成')}</div>`;
    bubble(label);
   }
   weatherHome();pawBadge();
   if(render||changed)view.garden(s);else locate();
   if(mode==='home'&&s.guide){hint();s.guide=false}
-  save();
+  showGuide();save();
  }
  function home(){
   if(wetDesk)releaseWater();
@@ -624,9 +628,8 @@
  function nursery(){
   if(practice)return open('新手村 · 花房',btn('atlas','📖 收藏圖鑑')+list(s.plants)+gateLinks());
   const waiting=s.plants.filter(p=>!p.park&&p.slot===-1);
-  open('花房',`<button class="openBook" data-a="atlas">📖 收藏圖鑑 · ${G.flora.length} 款</button><h3 class="txt">普通母株 🪙 25／盆</h3><div class="grid">${G.names.map((n,i)=>b('adopt',nameIcons[i],n,'choice',i,true)).join('')}</div>`+
-    (waiting.length?`<h3 class="txt">待安置的小苗</h3>${list(waiting,'waiting')}`:'')+
-    `<h3 class="txt">已在花園</h3>${!net&&s.plants.length>60?rackBtn('zones',0,'🪴 從盆架找盆栽'):list(s.plants.filter(p=>p.slot>=0),'placed')}<p class="txt">花園 18 區，花房與花園合計最多 ${G.capacity(s)} 盆。點一株進工作室，再從選單選「移盆」。</p>`);
+  open('花房',moveCall()+(waiting.length?`<h3 class="txt">待安置 · ${waiting.length} 盆</h3>${list(waiting,'waiting')}`:'')+
+    `<div class="trayLinks">${setRow('shop','plants',Wharf.icon('shop')+' 選購多肉')}${setRow('atlas',0,Wharf.icon('journal')+' 圖鑑')}</div><h3 class="txt">已在花園</h3>${list(s.plants.filter(p=>p.slot>=0),'placed')}<small>全園與花房共用 ${G.capacity(s)} 盆的空間。</small>`);
  }
  function startMove(id){
   s.focus=0;source=id;mode='move';dismiss();makeHome();
@@ -635,7 +638,7 @@
  const rackBtn=(a,v,t,flag='')=>`<button data-a="${a}" data-v="${v}" ${flag}>${t}</button>`;
  function rackMap(){
   rackPick=-1;
-  open('選架區 · '+isles[s.page],`<div class="zoneGrid">${s.land.map((c,i)=>{
+  open('選架區 · '+isles[s.page],moveCall()+`<div class="zoneGrid">${s.land.map((c,i)=>{
    const group=G.zone(s,i);
    return rackBtn('zone',i,`${i+1} 區<small>${c.decor?'擺設':group[0]?.display?'展示台':group.length+' / 600'}</small>`,c.decor?'disabled':'')
   }).join('')}</div><p>每區 12 架，每架 50 個位置。${net?'各架共用容量，每擴建一園多 50 盆。':''}</p>`)
@@ -647,7 +650,7 @@
    const n=page*25+j,id=i+n*G.N,q=map.get(id),signal=q&&rackNeed(q);
    return rackBtn('seat',id,q?`<span data-portrait="${q.id}"></span><i>${signal?signal.icon:attention(q)?'⚠':q.wet?'💧':shortcut(q)==='cut'?'✂':shortcut(q)==='leaf'?'🍃':''}</i><small>#${q.id}</small>`:`＋<small>${1+n%50}</small>`,`${!q&&solo?'disabled':''} ${signal?'class="rackHelp"':''} aria-label="${q?tag(q)+(signal?' '+signal.label:''):'空位 '+(1+n%50)}"`)
   }).join('');
-  open(`${i+1} 區 · ${pots.length} 盆`, `${rackCallout(pots)}<div class="rackMenu">${rackBtn('zones',0,'全園')}<select id="rackNum" aria-label="盆架">${Array.from({length:12},(_,k)=>`<option value="${k}" ${k===Math.floor(page/2)?'selected':''}>${k+1} 架 · ${pots.filter(q=>Math.floor(q.slot/G.N/50)===k).length}/50</option>`).join('')}</select>${rackBtn('rackPage',page^1,page%2?'前半':'後半')}</div>
+  open(`${i+1} 區 · ${pots.length} 盆`, `${mode==='home'&&!solo?moveCall(i+page*25*G.N):''}${rackCallout(pots)}<div class="rackMenu">${rackBtn('zones',0,'全園')}<select id="rackNum" aria-label="盆架">${Array.from({length:12},(_,k)=>`<option value="${k}" ${k===Math.floor(page/2)?'selected':''}>${k+1} 架 · ${pots.filter(q=>Math.floor(q.slot/G.N/50)===k).length}/50</option>`).join('')}</select>${rackBtn('rackPage',page^1,page%2?'前半':'後半')}</div>
   <small class="rackTotal">${practice?'新手村提供架位':(G.fee(s,i+Math.floor(page/2)*50*G.N)?'首次開架 🪙 20':'✓ 已開架')+'　餘額 🪙 '+s.cash}</small><div class="rackGrid">${grid}</div><div class="rackMenu">${rackBtn('rackPage',(page+23)%24,'‹')}<strong>${mode==='place'?'點空位放母株':mode==='move'?(source?'選位置或交換':'選一盆搬家'):page%2?'26–50 · 點盆照護':'1–25 · 點盆照護'}</strong>${rackBtn('rackPage',(page+1)%24,'›')}</div>
   <div class="climateNav">${careButton('environment',Wharf.icon('sky')+'架區光雨',i)}${careButton('sky',Wharf.icon('wind')+'防風巡園')}</div>${!practice&&mode==='home'&&pots.some(q=>Math.floor(q.slot/G.N/50)===Math.floor(page/2))?'<button class="rackShower" data-a="waterDesk" data-v="rack">'+Wharf.icon('hose')+'澆這一架</button>':''}${mode==='home'&&pots.length===1?displayOption(pots[0]):''}`);
   const queue=[...modal.querySelectorAll('[data-portrait]')].sort((a,b)=>Number(b.parentElement.classList.contains('rackHelp'))-Number(a.parentElement.classList.contains('rackHelp')));
@@ -674,7 +677,8 @@
   rackPick=n;
   const wait=s.plants.filter(q=>q.slot<0&&!q.park);
   if(practice)return open('放入盆架',wait.map(q=>rackBtn('rackMove',q.id,tag(q))).join('')+(wait.length?'':'<p>花房目前沒有待安置的盆栽。</p>')+rackBtn('rackPage',rackPage,'返回盆架'));
-  open('放入盆架',`<p>普通母株 🪙 25／盆 · ${G.fee(s,n)?'首次開架另付 20':'本架已付費'}</p><div class="grid">${G.names.map((name,i)=>b('rackPlant',nameIcons[i],name,'choice',i,true)).join('')}</div>${wait.map(q=>rackBtn('rackMove',q.id,tag(q))).join('')}<div class="rackMenu">${rackBtn('rackPage',rackPage,'返回盆架')}</div>`)
+  if(waitingPots().length)return startBasket('ready',0,{to:n,back:'rack'});
+  open('放入盆架',`<p>普通母株　${Wharf.cash(25)} / 盆</p><div class="grid">${G.names.map((name,i)=>b('rackPlant',nameIcons[i],name,'choice',i,true)).join('')}</div>${btn('shop','挑其他品種','plants')}${btn('rackPage','返回盆架',rackPage)}`)
  }
  function slot(i){
   if(showingSeed())return settleSeed(i);
@@ -784,6 +788,7 @@
   view.expose(livePlant(q))
  }
  function family(p){
+  if(net)return familyBook(p.id);
   const relatives=[p.parent,...p.offspring].map(id=>G.by(s,id)).filter(Boolean);
   open(tag(p),`${slipLink(p)}<div class="lineage">${I(p.heads>1?'keep':'plant')}<p class="txt">${p.reason}${p.branchFrom!=null?' · 原第 '+(p.branchFrom+1)+' 頭':''} · ${p.heads} 頭 · ${p.cycles} 次照護<br>${p.log.join(' → ')}</p></div>${relatives.length?list(relatives):''}
   ${clinicDemo?btn('clinicCases','🔎 六盆巡診'):''}
@@ -824,6 +829,7 @@
     if(s.plants.length>n){
      const total=priorSlip?priorSlip.planted.length+(net?s.plants.length-n:0):0;
      const summary=a==='potOne'?'已安置一盆 · 剩 '+G.benchCount(p)+' 苗':priorSlip?'分盆 '+total+' / '+priorSlip.ids.length:p.harvest&&a==='pot'?'安置 '+(s.plants.length-n)+' 盆':'育種成果';
+     if(net)return potWelcome(summary,p,s.plants.slice(n));
      open(summary,(priorSlip?slipLink(p):'')+s.plants.slice(n).map(q=>`<button class="merch" data-a="enter" data-v="${q.id}">${I(nameIcons[q.kind])} #${q.id} <span class="txt">${strain(q)}</span> ${stars(q)}</button>`).join('')+b('close','back',p.phase==='stump'?'回去看母樁':'回母株','wide','',true));return
     }
    }
@@ -834,7 +840,7 @@
   }
  }
  let filter='all',draft=null,trial;
- 
+
  function rackLabel(q){
   const n=q.park?.[1]??q.slot;
   return n<0||net?'':(n%G.N+1)+'區 '+(Math.floor(n/G.N/50)+1)+'架 '+(Math.floor(n/G.N)%50+1)+'號'
@@ -939,6 +945,7 @@
  });
  function sheet(id,tab='inspect',retain=false){
   const q=G.by(s,id);if(!q)return;
+  holdShelf(id);
   if(tab==='trial'&&!retain)trial={minutes:0,case:0};
   if(!retain)draft={mix:q.mix||0,shell:q.shell||0,site:q.site||0};
   const preview={...q,...draft},ready=!q.wet&&q.phase==='idle'&&!q.rot&&!q.exam;
@@ -948,9 +955,9 @@
   if(tab==='trial'){
    body=G.profile(q).shape==='stones'?'<p>換葉情境不進行澆水對照。請從工作室觀察葉縫。</p>':trialPanel(q);
   }else if(tab==='inspect'){
-   body=`<div class="specHero"><img src="${view.portrait(q)}"><div><strong>${state(q)}</strong><small>${zhGenus(G.profile(q))}</small><em>${G.profile(q).latin}</em><small>${G.sites[G.site(s,q)]} · ${q.heads} 頭</small></div></div>${namePlate(q)}${registryChip(q)}${historyChip(q)}
+   body=`<div class="specHero"><img src="${view.portrait(q)}" alt="${G.profile(q).name}"><div><strong>${state(q)}</strong><small>${G.grades[G.grade(q)]} · ${G.traitName(q)||(q.juvenile?'幼苗':G.giant(q)?'展示株':'成長中')}</small><small>${zhGenus(G.profile(q))}</small><em>${G.profile(q).latin}</em><small>${G.sites[G.site(s,q)]} · ${q.heads} 頭</small></div></div>${namePlate(q)}${registryChip(q)}${historyChip(q)}
     <button class="rootPeek" data-a="probe" data-bottom="${G.moisture(q,now())>.09?'偏重，還有水':'已輕，觀察葉片'}"><span>掂盆看根　↗</span>${profileSoil(q)}</button>
-    <p class="finding">${report(q)}</p>${!q.offer&&q.phase==='idle'&&G.caseKind(q)?btn('clinic','🔎 檢查近景',q.id):!q.offer&&q.lastExam?btn('careHistory','🔎 上次巡診前後',q.id):''}<div class="data">${btn('shelf','巡園',filter)}${btn('enter','看實株',id)}</div>`;
+    <p class="finding">${report(q)}</p>${!q.offer&&q.phase==='idle'&&G.caseKind(q)?btn('clinic','🔎 檢查近景',q.id):!q.offer&&q.lastExam?btn('careHistory','🔎 上次巡診前後',q.id):''}<div class="data">${btn('shelfRestore','巡園',filter)}${btn('enter','看實株',id)}</div>`;
   }else if(tab==='setup'&&G.finished(q)){
    body='<p>'+report(q)+'</p>'+btn('enter','回工作室',q.id)
   }else if(tab==='setup'){
@@ -963,7 +970,7 @@
    <h4>光線 · 隨位置會跟著搬家</h4>${opt('site',G.sites,true)}
    <p class="fine">${ready?'造型盆與盆身分開選，設定從下次澆水生效。':'目前可調下輪光線，盆身和介質等乾盆且育苗完成再換。'}</p>
    ${q.offer?'請先撤架':btn('applyCare','確認栽培設定',id)}`;
-  }else{
+  }else if(net){body=journal(q)}else{
    const r=q.records||[],first=r[0],older=first?{...q,...first,flush:first.flush||0,juvenile:first.juvenile,burnt:first.burnt||null,guard:false,peck:false,rot:0,wet:0}:null;
    body=`<div class="pair">${older?`<figure><img src="${view.portrait(older)}"><figcaption>初見</figcaption></figure>`:''}<figure><img src="${view.portrait(q)}"><figcaption>現在 · ${q.cycles} 輪</figcaption></figure></div>
    ${registryChip(q)}${historyChip(q,'story')}${nameField(q,'story')}
@@ -974,7 +981,8 @@
    ${r.slice(1).reverse().map(z=>`<div class="entry"><img src="${view.portrait({...q,...z,guard:false,peck:false,rot:0,wet:0})}"><span>第 ${Number(z.cycles)} 輪 · ${z.label}<br>${G.shells[z.shell||0]} · ${G.media[z.mix||0]}</span></div>`).join('')}
    <details><summary>操作紀錄</summary><p>${q.log.join(' → ')}</p></details>`
   }
-  open(pretty(q),header+body);
+  open(pretty(q),(net?plantControls(q,tab):'')+header+body);
+  if(net){modal.classList.add('plantDrawer');toggleDrawer(drawerTall);guardPanel()}
   modal.querySelector('.inside').classList.add('notebook')
  }
  async function configure(id,action){
@@ -998,7 +1006,10 @@
   else if(a==='growBook')growBook(id,+field||0);
   else if(a==='mySpecies')open(G.flora[id].name+' · 我的收藏',btn('plantInfo','📖 回到圖鑑',id)+list(s.plants.filter(q=>G.species(q)===id),'species'));
   else if(a==='chooseBatch')showBatch(id,+field);
-  else if(a==='patrolBack'){patrolReturn=false;home();shelf(filter,patrolPage)}
+  else if(a==='patrolBack'){patrolReturn=false;home();restoreShelf()}
+  else if(a==='adjacentPlant'){if(id)sheet(id,field||'inspect')}
+  else if(a==='plantExpand')toggleDrawer(!drawerTall)
+  else if(a==='shelfRestore')restoreShelf()
   else if(a==='shelfPage')shelf(filter,id);
   else if(a==='shelf')shelf(v||'all');
   else if(a==='sheet'||a==='panel')sheet(id,field||'inspect');
@@ -1018,9 +1029,10 @@
  function handle(a,v){
   if(mode==='pouring'&&wetDesk&&a==='waterBack'&&wetDesk.pending){wetDesk.stop=true;waterMessage('正在收水…');return}
   if(busy)return;
+  if(!practice&&(guideAction(a,v)||keeperAction(a,v)||storyAction(a,v)))return;
   if(a==='rejoin'&&!practice){
-   if(!net&&entry==='room')return lobby();
-   dismiss();return refreshRoom(net?.room||'PUBLIC',false)
+   if(!net&&entry==='room'&&!pendingRoom)return lobby();
+   dismiss();return refreshRoom(pendingRoom||net?.room||'PUBLIC',false)
   }
   if(entry&&!net&&!['close','join','connectGarden','lobby','friends'].includes(a))return;
   if(a==='waterDesk'&&net&&!picking&&['bench','home'].includes(mode))return openWater(v);
@@ -1034,8 +1046,9 @@
    if(a==='orbit')return view.orbit();
    return
   }
+  if(a==='close'&&net&&modal.classList.contains('plantDrawer'))return bedReturn();
   if(a==='close'&&entry&&!net){location.replace('?welcome');return}
-  if(quietAction(a,v))return;
+  if(trayAction(a,v)||quietAction(a,v))return;
   if(a==='toggleTags'&&mode==='home'&&!practice&&!showingSeed()){
    tagsFolded=!tagsFolded;
    try{localStorage.setItem(tagPreference,tagsFolded?'1':'0')}catch{}
@@ -1109,7 +1122,7 @@
   if(practice&&a==='friends')return clockInfo();
   if(a==='friends')return net?refreshRoom():lobby();
   if(a==='connectGarden'&&!net&&!practice)return refreshRoom('PUBLIC',false);
-  if(a==='join'){$('code').setCustomValidity('');const room=$('code').value.trim().toUpperCase();if(v==='old'&&!/^[A-F0-9]{10}$/.test(room)){$('code').setCustomValidity('請輸入十碼房號');$('code').reportValidity();return}return refreshRoom(v==='new'?'':room)}
+  if(a==='join'){$('code').setCustomValidity('');const room=$('code').value.trim().toUpperCase();if(v==='old'&&!/^[A-F0-9]{10}$/.test(room)){$('code').setCustomValidity('請輸入十碼房號');$('code').reportValidity();return}return v==='new'?refreshRoom(''):previewRoom(room)}
   if(a==='leave'&&net)return location.assign('?welcome');
   if(a==='bloomRestart'&&bloomDemo){localStorage.removeItem(saveKey);location.reload();return}
   if(a==='bloomLibrary')return bloomLibrary();
@@ -1352,7 +1365,7 @@
    const name=G.grades[tier]+(years?` · ${years} 年老叢`:'')+` ×${count}`;
    return row('order',i,`<span class="shopPlant" data-sample="${i}"></span>`,`${name}<small>第 ${size} 階 · 含盆土</small>`,`🪙 ${price}`,s.cash<price||G.space(s)<count)
   }).join('');
-  return `<button class="openBook" data-a="atlas">${Wharf.icon('journal')} 收藏圖鑑 · ${G.flora.length} 款　›</button>${plantKind>=3?btn("plantInfo",G.flora[plantKind].name+" · 照護卡",plantKind):""}<div class="options">${G.names.map((name,i)=>`<button data-a="species" data-v="${i}" class="${i===plantKind?'picked':''}">${name}</button>`).join('')}</div>${card}<p>買入後放在花房。${practice?'':'新入園先觀察，現實三分鐘後初查，有異狀先完成巡診。'}圖片為遊戲示意，每盆外觀隨機。稀有度是遊戲等級。老叢按遊戲年計算。</p>`
+  return `<button class="openBook" data-a="atlas">${Wharf.icon('journal')} 收藏圖鑑 · ${G.flora.length} 款　›</button>${plantKind>=3?btn("plantInfo",G.flora[plantKind].name+" · 照護卡",plantKind):""}<div class="options">${G.names.map((name,i)=>`<button data-a="species" data-v="${i}" class="${i===plantKind?'picked':''}">${name}</button>`).join('')}</div>${card}<p>點品項選數量，再選桌面、盆架或花房。</p><details><summary>到貨與初查</summary><p>每盆外觀隨機。入園三分鐘後初查，有異狀先巡診。稀有度與株齡是遊戲設定。</p></details>`
  }
  function samples(){
   for(const el of modal.querySelectorAll('[data-sample]')){
@@ -1379,6 +1392,7 @@
   if(G.move(s,id,n)){sound.fx('settle');home()}
  }
  function placeMother(kind,n){
+  if(net)return startBasket('plant',0,{kind,to:n,back:'rack'});
   const cost=25+G.fee(s,n);
   open('購入普通母株',`<p>${G.names[kind]} 含盆土 🪙 25 ${cost>25?'＋ 首次開架 🪙 20':''}</p><p>餘額 ${s.cash} → ${s.cash-cost}</p>${s.cash>=cost?btn('buyPlaced',`確認支付 🪙 ${cost}`,kind+','+n):'餘額不足，請改選已開架的位置。'}`)
  }
@@ -1447,17 +1461,13 @@
  }
  const roomKey='yaya.room',ticket='yaya.visitor';
  let connected=false,migrationReady=false;
- const sendGarden=body=>fetch('/api/market',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
-  headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
  async function establishGarden(){
   if(connected)return;
-  let old;try{old=localStorage.getItem(ticket)}catch{}
-  const legacy=/^[a-f0-9]{64}$/.test(old)?old:undefined;
-  const start=()=>sendGarden({op:'session',legacy});
-  const response=await (navigator.locks?navigator.locks.request('yaya-garden-browser',start):start()),j=await response.json();
-  if(!response.ok||!j.ready)throw Error('session');
-  migrationReady=j.migrating&&legacy;
-  connected=true
+  const old=D.read(ticket),legacy=/^[a-f0-9]{64}$/.test(old)?old:undefined;
+  const start=()=>D.post({op:'session',legacy});
+  const j=await (navigator.locks?navigator.locks.request('yaya-garden-browser',start):start());
+  if(!j.ready)throw Error('session');
+  migrationReady=j.migrating&&legacy;connected=true
  }
  const btn=(a,t,v='')=>`<button class="merch" data-a="${a}" data-v="${v}">${t}</button>`;
  function lobby(){marketStart()}
@@ -1470,9 +1480,8 @@
   A.appendChild(progress);
   try{
    await establishGarden();
-   const r=await sendGarden({room:net?.room,rev:net?.me.rev,...x});
-   const data=await r.json();
-   if(!r.ok){connected=false;open('請再試一次',`<p>${data.error||'連線失敗'}</p>`+btn('rejoin','↻ 重新連線'));return false}
+   const body=prepareRequest(x);
+   const data=await D.post(body);
    if(!data.me?.roomOnly||data.me.practice||!G.valid(data.me))throw Error('invalid snapshot');
    try{
     if(migrationReady&&localStorage.getItem(ticket)===migrationReady)localStorage.removeItem(ticket);
@@ -1480,8 +1489,12 @@
     if(data.room!=='PUBLIC')localStorage.setItem(roomKey,data.room)
    }catch{}
 
-   A.classList.remove('joining');net=data;anchor=performance.now();s=data.me;return true
-  }catch{open('連線中斷','<p>重新連線後會確認最新進度。</p>'+btn('rejoin',Wharf.icon('reset')+(!net&&entry==='room'?'回好友房':'重新連線')));return false}
+   const delta=net&&x.op==='claim'?data.me.cash-s.cash:0;
+   synced(data,body);A.classList.remove('joining');net=data;anchor=performance.now();s=data.me;
+   if(delta>0)setTimeout(()=>coinFlight(delta),120);
+   if(gaveNotice){const message=gaveNotice;gaveNotice='';setTimeout(()=>alertBox(message),160)}
+   return true
+  }catch(e){connectionIssue(e,x);return false}
   finally{progress.remove();busy=false;A.classList.remove('syncing')}
  }
  function followGardenLink(){
@@ -1545,7 +1558,7 @@
   if(mode==='preview'&&a==='close'){home();board();return true}
   const q=net.offers[Number(v)];
   if(['home','slot','hint','sound','voice','cc','close','info','album','zoom','reset','act','enter','card','send','shop','order','supply','species','feed','atlas','findPlant','bookPage','plantInfo','palette','build','move','moveHere','zones','zoneBadge','rackCheck','rackBack','zone','rackPage','seat','rackPlant','rackMove','choose','adopt','nursery','family'].includes(a))return false;
-  
+
   if(a==='dna'&&current()?.phase==='idle')card(current());
   else if(a==='pick')offerChoices();
   else if(a==='post'){
@@ -1554,23 +1567,28 @@
   }else if(a==='price'||a==='swap'){
    const [id,price=0]=v.split(',').map(Number);
    const o={id,price,kind:+($('want')?.value||0),tier:+($('rank')?.value||0)};
-   open('確認上架',`<div class="deal">${desc(G.by(s,id))}</div><p>上架公開植株名與流向。成交才計一次，成交後不可撤回。</p>`+btn('publish',cost(o)+' ✓',[id,price,o.kind,o.tier].join(','))+btn('board','取消'))
+   const plant=G.by(s,id);if(!plant||!eligible(plant))return offerChoices();
+   open('確認上架',marketItem(plant)+`<div class="receiptStrip"><span>${price?'成交可收':'希望交換'}</span><b>${cost(o)}</b></div>
+    <p class="marketQuiet">成交後，本株還可交易 ${G.remaining(plant)-1} 次。名稱與流向會公開。</p>`+btn('publish','確認上架',[id,price,o.kind,o.tier].join(','))+btn('board','取消'))
   }else if(a==='publish'){
    const [id,price,kind,tier]=v.split(',').map(Number);deal({op:'list',id,price,kind,tier})
   }else if(a==='cancelOffer')deal({op:'cancel',id:q.id,token:q.offer.token});
   else if(a==='inspect'){
    const o=q.offer;
    const possible=s.plants.filter(p=>eligible(p)&&s.invite?.id!==p.id&&G.species(p)===o.kind&&(p.gene?.tier||0)>=o.tier);
-   open('玩家 '+q.no+' 的植株',`${marketItem(q)}<p>${cost(o)}　·　建議 ${sayAmount(G.suggested(q,now()))}</p>${historyChip(q,'board')}`+btn('preview','🔍 看實株',v)+(o.price?btn('confirm','買入 🪙 '+o.price,v+',0'):'挑一盆交換'+(possible.map(p=>btn('confirm',desc(p)+' #'+p.id,v+','+p.id)).join('')||' · 暫無符合的植株'))+btn('board','返回'))
+   offerView(q,v,possible)
   }else if(a==='preview'){
    dismiss();mode='preview';$('spots').innerHTML=$('side').innerHTML=$('fx').innerHTML=$('message').innerHTML='';
    $('tools').innerHTML='<div class="bar">'+btn('orbit','360°')+btn('inspect','↩ 回攤位',v)+'</div>';
    view.observe({...q,phase:'idle',pot:q.pot??(q.size>=6?2:q.size>=3?1:0),angle:0,cut:q.cut,paint:q.paint,missing:q.missing,level:q.level,stripped:q.stripped,guard:q.guard,wet:0});
   }else if(a==='confirm'){
    const [i,id]=v.split(',').map(Number),item=net.offers[i];
-   open('確認成交',`<div class="deal">${desc(item)}</div><p>收到後剩 ${G.remaining(item)-1} 次交易機會。</p>交出${id?`<div class="deal">${desc(G.by(s,id))} #${id}</div>`:cost(item.offer)}`+btn('take','✓ 確認成交',v)+btn('board','取消'))
+   dealReview(item,i,id);
   }else if(a==='take'){
-   const [i,id]=v.split(',').map(Number);deal({op:'take',id,token:net.offers[i].offer.token})
+   const [i,id]=v.split(',').map(Number),item=net.offers[i],button=modal.querySelector('[data-a=take]');
+   if(!item||!button||button.dataset.v!==v||item.offer.token!==button.dataset.token||button.disabled)return board();
+   button.disabled=true;
+   deal({op:'take',id,token:item.offer.token})
   }else{home();board()}
   return true;
  }
@@ -1601,8 +1619,8 @@
   open('🕰️ 花園時鐘',`<p>第 ${1+Math.floor((480+Math.max(0,now()-(net?.epoch??s.epoch))/6000)/1440)} 天 · 10×</p><p>現實 1 分鐘＝花園 10 分鐘。離開後這一段仍會走完，下一次照護等你決定。倒數顯示現實分秒。</p><p>左右滑轉盆，上下滑看葉心，雙指縮放。按 360° 自動轉一圈。</p><p>等待長度與日夜是遊戲設定。</p>${net?'好友房也使用 10 倍時鐘。':gateLinks()}`);
  }
  async function tick(){
-  if(document.hidden||practice||entry&&!net)return;
-  rollPost();tickLots();
+  if(document.hidden||practice||entry&&!net||$('doorSheet')?.open)return;
+  rollPost();tickLots();refreshProgress();
   if(mode==='loose'||mode==='wounds')return tickExtra();
   if(mode==='clinic')return tickClinic();
   if(mode==='variants')return tickTrait();
@@ -1617,7 +1635,7 @@
   const stamp=!net?Math.floor((t-s.epoch)/360000):0,changedHour=stamp!==(watering?watering.hour:lastHour);
   if(watering)watering.hour=stamp;else lastHour=stamp;
   if(!changedHour&&!s.plants.some(q=>!q.offer&&(G.waterDeadline(q)?G.waterDeadline(q)<=t:q.loose?.some(l=>l.until&&l.until<=t)||(G.afterCut(q)?.until&&G.afterCut(q).until<=t)||(q.exam?.until&&q.exam.until<=t)||(q.arrivalAt&&q.arrivalAt<=t&&q.phase==='idle'&&!q.rot&&!q.exam&&!q.peck&&!q.ivory&&!G.finished(q))||(q.whiteDue&&q.whiteDue<=t)||(q.fadeAt&&q.fadeAt<=t)||(q.flowerAt&&q.flowerAt<=t)||(q.due&&q.due<=t)||(q.waterDue&&q.waterDue<=t)||(G.partner(q)?.due&&G.partner(q).due<=t)||q.pending?.some(r=>r.due&&r.due<=t))))return;
-  const id=s.focus,prior=current()?.log.length;
+  const id=s.focus,prior=current()?.log.length,oldPhase=current()?.phase;
   let changed=true;
   if(net){
    if(performance.now()<nextCheck)return;
@@ -1639,6 +1657,7 @@
   }
   if(current()){
    work('grow');
+   announceGrowth(oldPhase,current());
    if(G.unreadCut(current())&&current().log.length>prior)cutPanel();
    else if(current().log.length>prior&&current().log.at(-1)==='這次未成活'&&!failedBatch(current()))alertBox('這次沒成活，回母株繼續養');
   }else home()
@@ -1718,6 +1737,7 @@
  }
  A.addEventListener('pointerdown',e=>{
   handledTap=null;
+  if(e.target.closest('#gardenGuide')){ignoreUntil=0;return}
   if(mode==='pouring'||modal.open||e.target.closest('header,section,#side,#message,.headTarget')||e.button!==0)return;
   const q=coords(e);contacts.set(e.pointerId,q);
   if(contacts.size>1){
@@ -1838,7 +1858,9 @@
  if(entry){
   A.classList.add('joining');
   modal.addEventListener('cancel',e=>{if(!net){e.preventDefault();location.replace('?welcome')}});
-  if(entry==='garden')await refreshRoom('PUBLIC',false);else lobby();
+  if(entry==='garden')await refreshRoom('PUBLIC',false);
+  else if(GardenDoor.destination&&GardenDoor.roomOK(GardenDoor.destination))await refreshRoom(GardenDoor.destination,false);
+  else if(GardenDoor.invite)await previewRoom(GardenDoor.invite);else lobby();
   return
  }
 
@@ -1864,7 +1886,7 @@
  }
  else if(weatherDemo&&params.has('station'))sky();
  else if(params.has('audio'))soundPanel();
- 
+
  else if(bloomDemo&&params.has('sp'))flowerVisit(+params.get('sp'));
  else if(bloomDemo&&params.has('flowers'))bloomLibrary();
  else if(params.has('tw')){bookFilter='tw';atlas()}
@@ -1882,4 +1904,4 @@
  }
 
  if(practice)GardenGate.remember(params,saveKey);
-})();
+}

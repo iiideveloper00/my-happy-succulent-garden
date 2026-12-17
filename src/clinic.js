@@ -177,19 +177,19 @@
  function prepareCare(){
   const p=current(),req=careNeeds(p);if(!req)return;
   const enough=G.enough(s,req),root=p.exam.kind==='root';
-  const missing=req.reduce((cost,n,i)=>cost+(n>s.goods[i]?G.costs[i]:0),0);
+  const quote=G.missingMix(s,p,'clinic:replace'),missing=quote?.cost||0;
   const rows=req.map((n,i)=>{
    if(!n)return '';
    const have=s.goods[i],label=G.supplies[i],price=G.costs[i],pack=G.packs[i];
    const stocked=practice||have>=n;
    return `<div class="carePack">${Wharf.icon(['pot','soil','stone'][i])}
-    <span>${label}<small>${practice?'新手村提供':'庫存 '+have} · 用 ${n}</small></span>
+    <span>${label}<small>${practice?'新手村提供':'庫存 '+have} · 用 ${n}${quote?' · 餘 '+quote.stock[i]:''}</small></span>
     ${stocked?'<b>✓ 備妥</b>':`<button type="button" data-a="carePack" data-v="${i}" aria-label="買 ${pack} 份${label}，${price} 金幣" ${s.cash<price?'disabled':''}>買 ${pack} ${Wharf.cash(price)}</button>`}</div>`
   }).join('');
   open(root?'保留硬根，換土':'隔離舊土，換盆',`<section class="carePacks">
    <header><strong>${pretty(p)}</strong>${practice?'':Wharf.cash(s.cash)}</header>
-   ${rows}<div role="status">${enough?(root&&p.size>1?'換土後退一階，隔離觀察':'換盆後隔離觀察'):missing>s.cash?'補齊還差 '+(missing-s.cash)+' 金幣，可稍後再來':'買入後先入庫，確認才換土'}</div></section>
-   ${enough?btn('careAct',Wharf.icon('pot')+'確認換盆材','replace'):''}${btn('close','先不換')}`)
+   ${rows}${!enough&&quote?'<div class="careTotal">合計 '+Wharf.cash(missing)+'<span>'+(quote.left>=0?'換土後餘 '+quote.left:'差 '+(-quote.left))+' 金幣</span></div>':''}<div role="status">${enough?(root&&p.size>1?'換土後退一階，隔離觀察':'換盆後隔離觀察'):missing>s.cash?'補齊還差 '+(missing-s.cash)+' 金幣，可稍後再來':'可分開買入庫，或一次買齊並換土'}</div></section>
+   ${enough?btn('careAct',Wharf.icon('pot')+'確認換盆材','replace'):quote?.left>=0?btn('careKitAsk','買齊並換土 · '+missing+' 金幣'):''}${btn('close','先不換')}`)
  }
  async function buyCarePack(i){
   if(!net||practice||probing||busy||mode!=='clinic'||!modal.open||!modal.querySelector('.carePacks'))return;
@@ -205,8 +205,24 @@
    if(modal.open&&modal.querySelector('.carePacks'))prepareCare()
   }finally{probing=false}
  }
+ function confirmCareKit(){
+  const p=current();if(!net||!careNeeds(p))return;
+  const q=G.missingMix(s,p,'clinic:replace');if(!q?.cost||q.left<0)return;
+  const rows=q.need.map((n,i)=>n?`<div><b>${G.supplies[i]}</b>　${q.buy[i]?'買 '+G.packs[i]+' 份':'用庫存'} · 用 ${n} · 餘 ${q.stock[i]}</div>`:'').join('');
+  open('確認買齊並換土',`<div class="mixCheck"><strong>${pretty(p)}</strong>${rows}<p>${Wharf.cash(s.cash)} － ${q.cost} ＝ ${Wharf.cash(q.left)}</p><small>${p.exam.kind==='root'&&p.size>1?'換土後退一階，':''}隔離觀察後再複查。</small></div>`+btn('careKitBuy','確認付款並換土',q.cost)+btn('prepareCare','返回'))
+ }
+ async function spendCareKit(price){
+  const p=current();if(!net||!careNeeds(p)||!modal.open||!modal.querySelector('.mixCheck')||probing)return;
+  probing=true;const id=p.id;
+  try{
+   if(!await request({op:'careKit',id,price,action:'clinic:replace'}))return;
+   s.focus=id;clinic(id,3,true);sound.fx('settle');alertBox('已換土 · 剩 '+s.cash+' 金幣')
+  }finally{probing=false}
+ }
  function careActions(a,v){
-  if(a==='pressTissue')pressTissue(+v);
+  if(a==='careKitAsk'&&mode==='clinic')confirmCareKit();
+  else if(a==='careKitBuy'&&mode==='clinic')spendCareKit(+v);
+  else if(a==='pressTissue')pressTissue(+v);
   else if(a==='careHistory')careHistory(+v||s.focus);
   else if(a==='reviewStep'&&mode==='reviewCare')careHistory(s.focus,v==='1',true);
   else if(a==='reviewBack'&&mode==='reviewCare')clinic(s.focus,G.cases[comparedCare.kind].part);

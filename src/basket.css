@@ -1,0 +1,77 @@
+
+/* The same cream paper and glazed green as the plant notebook. */
+#modal:has(.basketBox){background:#faf6eb;max-height:94dvh}
+#modal:has(.basketBox) .inside{padding:12px 15px 0}
+#modal .basketBox{display:grid;gap:10px;color:#214e42;font-family:system-ui,"Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.4}
+#modal .basketBox>*{min-width:0}
+#modal .basketBox :is(button,input,select),#modal .trayLinks button,#modal button.trayCall{box-sizing:border-box;border-radius:13px;min-height:44px;background:#fffdf6;color:#214e42;box-shadow:none;min-width:0;padding:7px;border:1px solid #d4cdbb;font:600 15px/1.3 system-ui,"Microsoft JhengHei",sans-serif;margin:0}
+#modal .basketBox button:disabled{opacity:.53}
+#modal .basketBox button:active{transform:scale(.98)}
+#modal .basketBox small,#modal button.trayCall small{font-size:13px;color:#635e50;font-weight:500}
+#modal .basketBox .trayProduct,#modal .basketBox button.trayChoice{display:flex;align-items:center;gap:10px;text-align:left;border:0;padding:0;background:none;width:100%}
+.trayProduct>div:first-child{width:68px;height:68px;display:grid;place-items:center;border-radius:17px;background:#e7eddc;flex-shrink:0}
+.trayProduct>div:first-child>:is(svg,.shopPlant){height:65px;width:65px;background:transparent center/contain no-repeat}
+.trayProduct>div:first-child>svg{width:42px;height:42px}
+.trayProduct>span,.trayProduct>b,.trayChoice>span{flex:1;min-width:0}
+.trayProduct>b{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:14px;flex:0 0 auto}
+#modal .trayProduct>span>b{display:block;font:600 19px/1.4 "Wharf","Noto Serif TC",serif}
+.trayStep,.trayTabs,.trayWhere,.trayLinks,.trayFoot{display:flex;gap:6px}
+#modal .trayStep>*{text-align:center;flex:1}
+#modal .trayStep button:not(.maxBtn){font-size:21px;line-height:1;padding-inline:4px;flex:0 0 46px}
+#modal .trayStep input{width:1px;font-size:19px;background:#fffcf5}
+#modal .trayStep .maxBtn{font-size:14px;background:#e5eddb;padding-inline:4px;border-color:#c4d1bb}
+#modal .trayTabs{background:#e6ecd9;padding:3px;border-radius:15px;gap:2px}
+#modal .trayTabs button{flex:1;background:transparent;border:none;padding-inline:1px;font-size:14px}
+#modal .trayTabs [aria-pressed="true"],#modal .basketBox button.trayPay,#modal button.trayCall{color:#fffbea;background:#214e42;border:1px solid #214e42}
+#modal .trayWhere select{flex:1;appearance:auto;padding-inline:6px}
+#modal .trayWhere select+select{flex:1.4}
+#modal .trayDetail,#modal .trayMoney{font-size:14px;color:#635e50}
+#modal .trayDetail{margin:0 0 6px;text-align:center}
+#modal .trayMoney,#modal .trayMapNote,#modal button.trayPositions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#modal button.trayPositions{width:100%;padding:7px 10px;font-size:14px;background:#f6f2e6}
+#modal button.trayPositions b{white-space:nowrap;color:#375843}
+.trayMoney+.trayMoney{margin-top:3px}
+#modal .trayMoney strong,.trayMoney b{color:#214e42;font-size:16px}
+#modal .trayWarning{color:#9a3b27;display:block;text-align:center;margin-top:5px}
+#modal .trayFoot{position:sticky;bottom:0;padding:5px 0 calc(12px + env(safe-area-inset-bottom));background:#faf6eb;z-index:2}
+#modal .basketBox button.trayPay{min-height:50px;flex:1;font-size:16px}
+#modal .trayBack{background:transparent;padding-inline:10px}
+#modal button.trayCall{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;margin-bottom:10px}
+#modal button.trayCall svg,.trayLinks button svg{width:24px;height:24px;vertical-align:middle}
+#modal button.trayCall small{color:#ede4c6;margin-left:6px}
+#modal button.trayCall strong{font-size:22px;margin-left:auto}
+.trayLinks{margin:10px 0}
+.trayLinks button{flex:1}
+#modal .traySaved{display:grid;justify-items:center;gap:8px;padding:14px 0}
+.miniTray{display:flex;align-items:center;justify-content:flex-start}
+.miniTray :is(svg,img){width:52px;height:56px;object-fit:contain;filter:drop-shadow(1px 2px 2px #45311722)}
+.miniTray img+img{margin-left:-20px}
+#modal .trayMap,#modal .trayChoices{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#modal .trayMap.rackPlan{grid-template-columns:repeat(5,minmax(0,1fr))}
+#modal .trayMap .traySpot{display:grid;place-items:center;position:relative;min-height:46px;height:clamp(46px,7vh,63px);padding:1px;color:#66856b}
+#modal .trayMap .traySpot.planned{background:#dce9d2;border-color:#6f9878;color:#214e42}
+#modal .traySpot small{position:absolute;top:1px;left:4px;font-size:11px}
+#modal .traySpot img{width:38px;height:38px;object-fit:contain}
+#modal .traySpot b{line-height:1.2;margin-top:10px}
+#modal .trayTile{display:grid;position:relative;line-height:1.2;justify-items:center}
+#modal .trayTile i{display:none}
+#modal .trayTile strong{font-size:14px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.trayTile [data-slotlook]{height:62px}
+.trayTile img{max-width:100%;height:100%;object-fit:contain}
+#modal .trayTile[aria-pressed=true]{background:#e5ecd5;border-color:#6f9878}
+#modal .trayTile[aria-pressed=true] i{display:block;position:absolute;right:4px;top:4px;background:#214e42;color:#fff;border-radius:50%;width:21px;font:600 14px/21px system-ui}
+@media(max-width:350px),(max-height:640px){
+ #modal:has(.basketBox) .inside{padding:8px 10px 0}
+ #modal .basketBox{gap:7px}
+ .trayProduct>div:first-child,.trayProduct>div:first-child>.shopPlant{width:55px;height:55px}
+ #modal .basketBox .trayProduct,#modal .basketBox button.trayChoice{gap:6px}
+ #modal .basketBox button.trayPay{font-size:14px}
+}
+@media(max-height:405px){
+ #modal .trayFoot{position:relative}
+}
+
+
+
+#modal .trayStep .maxBtn b{margin-left:.35em;display:inline-block}
+#modal .basketBox button.trayStocked{background:transparent;border:0;padding:5px;font-size:14px;color:#426852}

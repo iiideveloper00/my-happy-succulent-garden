@@ -4,14 +4,36 @@
 
 ## 重建網頁
 
-在專案根目錄使用 Node.js 24。建置所需的 Three.js、字型、插畫和音訊都已放進儲存庫，重建網頁與執行規則測試不必安裝其他套件。
+本版在 Windows、Node.js 24 重建。請在專案根目錄執行以下命令。伺服器端相依版本列於 `package-lock.json`。素材已封裝好，重建不需另外錄製音樂或語音。
 
 ```sh
+npm ci --ignore-scripts --no-fund --no-audit
+npm audit --omit=dev
 node build.cjs
+node --check garden.js
+node --check care.js
 node --test --test-concurrency=1 "qa/*.test.cjs"
+git diff --exit-code -- index.html garden.js care.js
 ```
 
-`build.cjs` 會把 `src/`、`artwork/`、`vendor/` 及 `music/out/sounds.json` 組合成 `index.html`，並重新計算頁內指令碼的內容安全政策雜湊。請保留原始換行，直接編輯編譯後的網頁會讓雜湊失效。以 `git diff --exit-code -- index.html` 比對乾淨副本的重建結果。
+[建置程式](build.cjs)產生三個檔案。入口 `index.html` 會檢測圖形支援，挑選包含 Three.js 的 `garden.js` 或基本照護用的 `care.js`。兩個版本都使用同一份遊戲模型。聲音開啟後才載入音訊包。更動腳本、樣式或素材請重新建置，保留原始換行。入口會驗證內容安全政策與子資源完整性雜湊。
+
+[套件鎖定](package.json)使用 npm 的 [overrides](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/#overrides) 將 `@vercel/cli-config` 引入的 Zod 固定在 4.6.7。受影響的版本可查 [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)。
+
+## 手機瀏覽器測試
+
+測試需能從 Node 載入 Playwright，並有可執行的 Chrome。可在另一個目錄安裝 Playwright，將該處的 `node_modules` 加入 `NODE_PATH`，以 `CHROME_PATH` 指向瀏覽器。測試程式優先使用明確設定的瀏覽器，亦可用 Playwright 自帶的 Chromium。
+
+```sh
+node qa/run-ux.cjs
+node qa/run-ux.cjs basket shelf-flow
+node qa/online-garden.cjs --edge
+node qa/endurance.cjs
+```
+
+第一行依序跑全部情境，第二行只跑購物與搬盆。Edge 指令使用 Windows 安裝位置。最後一行持續 30 分鐘，反覆進出工作室、澆水、巡園、商店與架位預覽，取樣垃圾回收後的 JavaScript 記憶體與 WebGL 物件數。加 `--short` 可做 50 秒快速檢查。
+
+[瀏覽器攔截器](qa/online-harness.cjs)只允許指定的靜態檔案與隔離 API。預設使用測試網域，`--site` 使用既有測試站靜態檔，核對入口雜湊，所有市場 POST 仍留在本機記憶體。通行密鑰測試固定用測試網域及虛擬驗證器。測試輸出放在 `qa/`，供參考的固定畫面另存於 `evidence/`。
 
 ## 連線遊戲
 
@@ -22,7 +44,15 @@ node --test --test-concurrency=1 "qa/*.test.cjs"
 - [測試帳本](qa/market-memory.cjs)在記憶體執行同一份市場程式。測試植株、金幣和時鐘都獨立，不會動到公開測試站的進度。早期模型只用於舊紀錄相容性測試。
 - [美術](artwork/README.md)與[聲音](music/README.md)說明素材及授權。需要重做配樂或語音才會用到外部製作工具，原始曲譜保留於 `music/`。
 
+- [保管與換機](lib/keepers.js)為各房間分開儲存救援摘要與通行密鑰。伺服器驗證來源、身分、挑戰與有效時間。救援碼只能核銷一次。可對照 [OWASP 復原流程設計](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) 及 [SimpleWebAuthn 伺服器驗證介面](https://simplewebauthn.dev/docs/packages/server)。
+- [批次選購](src/basket.js)和模型共用報價。伺服器核對園區、版本、可安置條件、位置、架費和總額。收到同一筆回條時，會回傳現況。客戶端重連只查結果，保留最近 20 筆操作回條。實際成交仍取決於伺服器接納的那次寫入。
+- 每個植株使用既有永久編號。家族資料按同房可追溯的記錄產生，未知的祖先及日期保留空缺。
+
 ## 手機遊戲畫面
+
+[本次介面與驗收紀錄](UX-20261218.md)
+
+### 改版前的測試畫面
 
 這些畫面來自瀏覽器模擬觸控，使用測試植株與隔離帳本。沒有實機或商店發行驗證。
 

@@ -5,8 +5,25 @@
 <meta name="apple-mobile-web-app-title" content="我的開心多肉園">
 <meta property="og:title" content="我的開心多肉園">
 <meta property="og:description" content="挑一盆喜歡的多肉，親手繁殖、養護和收藏。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23265f49'/%3E%3Cpath d='M32 39Q4 39 8 13Q27 12 32 39Q37 12 56 13Q60 39 32 39' fill='%2398d279'/%3E%3Cpath d='M32 4Q50 18 32 38Q14 18 32 4' fill='%23dce894'/%3E%3Cpath d='M12 33H52L45 56H19Z' fill='%23e78254'/%3E%3Cpath d='M10 32H54V39H10Z' fill='%23ffd694'/%3E%3C/svg%3E"><style>/* CSS */</style></head>
-<body><main id="game"><canvas id="view" aria-label="多肉花園"></canvas><div id="spots"></div><div id="fx"></div>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23265f49'/%3E%3Cpath d='M32 39Q4 39 8 13Q27 12 32 39Q37 12 56 13Q60 39 32 39' fill='%2398d279'/%3E%3Cpath d='M32 4Q50 18 32 38Q14 18 32 4' fill='%23dce894'/%3E%3Cpath d='M12 33H52L45 56H19Z' fill='%23e78254'/%3E%3Cpath d='M10 32H54V39H10Z' fill='%23ffd694'/%3E%3C/svg%3E"><link rel="preload" as="image" href="artwork/veranda.webp"><style>/* FOYER */</style></head>
+<body><div id="entryHall" class="sunroom">
+ <div class="hallArt"></div><div class="hallLight"></div>
+ <header class="hallTop"><button data-door="recover"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="M11.5 11.5L21 2m-4 4 3 3m-6 0 2 2"/></svg>接回花園</button><button data-door="options" aria-label="畫質、聲音及動態設定"><svg viewBox="0 0 24 24"><path d="M2 5h6m4 0h10M2 12h12m4 0h4M2 19h3m4 0h13"/><circle cx="10" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="19" r="2"/></svg></button></header>
+ <div class="hallWordmark"><h1><span>我的</span>開心多肉園</h1><i aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M1 18Q30 24 44 4Q29 3 29 17M30 17Q14 3 12 9Q20 21 30 17Q44 22 59 18M30 17Q38 8 51 10Q47 17 30 17Z"/></svg></i></div>
+ <button class="hallPlant" aria-label="近看 3D 多肉品種" data-door="showcase"><img alt="晨光下的石蓮與小側芽" fetchpriority="high" src="artwork/rosette.webp"><i aria-hidden="true"></i></button>
+ <nav class="hallPaths" aria-label="選擇園區">
+  <p id="hallQuote">從一株小苗，慢慢養成一座花園。</p>
+  <a class="gatePath enter" data-a="secure" data-door="garden" aria-label="進入正式連線園" href="?start&amp;market"><svg viewBox="0 0 24 24"><path d="M12 21v-9C12 4 17 3 22 3Q22 12 12 12M12 16Q2 16 2 7Q12 7 12 16M5 21h14"/></svg><span>開始我的花園</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a>
+  <div class="hallChoices">
+   <button data-a="lobby" data-door="room" aria-label="好友房"><svg viewBox="0 0 28 28"><path d="M3 23q0-9 8-9t8 9M19 14q7 0 7 8M18 4q8 3 2 8"/><circle cx="11" cy="8" r="4"/></svg><span>好友房<small>與親友一起玩</small></span></button>
+   <a class="gatePath" data-a="village" aria-label="新手村" href="?village"><svg viewBox="0 0 28 28"><path d="M2 6q6-3 12 1 6-4 12-1v16q-5-2-12 1-7-3-12-1ZM14 7v16M6 10l4 1m-4 4 4 1"/></svg><span>新手村<small>快速體驗繁殖</small></span></a>
+  </div>
+  <button class="hallAbout" data-door="modes">各自存檔　·　玩法與時間 <span>ⓘ</span></button>
+ </nav>
+ <div id="doorWait" role="status" hidden><i></i><b>準備花園</b></div>
+</div>
+<main hidden id="game"><canvas id="view" aria-label="多肉花園"></canvas><div id="spots"></div><div id="fx"></div>
 <header id="top"></header><div id="side"></div><div id="message"></div><section id="tools"></section>
 <dialog id="modal"></dialog><div id="alert" role="status" hidden></div></main>
-<script>/* THREE */</script><script>/* MAIN */</script></body></html>
+<dialog id="doorSheet"></dialog>
+<script>/* BOOT */</script></body></html>

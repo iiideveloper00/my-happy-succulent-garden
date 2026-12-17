@@ -1,0 +1,24 @@
+.sunArt{width:34px;height:34px;flex:0 0 auto;display:inline-block}
+#game:has(.quietStudio) #tools .bar .count.sunClock{cursor:pointer;gap:4px;min-height:62px;border-radius:12px;color:var(--cream);background:linear-gradient(#f9ebbb12,#f9ebbb09);justify-items:center;touch-action:manipulation}
+#game #tools .sunClock small,#game #side .sunSide{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;color:#f8e2a7;font:600 13px/1.2 var(--ui,sans-serif)}
+#game #tools .sunClock .sunArt{width:18px;height:18px}
+#game #side .sunSide{width:45px;height:54px;flex-direction:column;gap:0;background:#153e35e6;border:1px solid #e5ce89ba;border-radius:15px}
+#game #side .sunSide small{font-size:13px}
+#game #side .sunSide .sunArt{width:24px;height:24px}
+#game #modal .sunStock{align-items:center}
+#game #modal .sunStock .sunArt{width:40px;height:40px}
+#game #modal .sunStock small{display:block;font-size:13px}
+#game #modal .sunPanel{display:grid;gap:12px;line-height:1.55;font-size:15px;color:#214e42}
+#game #modal .sunPanel header{display:flex;gap:12px;align-items:center;background:#e8eddb;border-radius:16px;padding:14px;font-size:17px;font-weight:700}
+#game #modal .sunPanel header .sunArt{width:46px;height:46px}
+#game #modal .sunPanel header div{overflow-wrap:anywhere;min-width:0}
+#game #modal .sunPanel small{font:500 14px/1.6 var(--ui,sans-serif);color:#68533d;display:block}
+#game #modal .sunPanel .sunCount{display:grid;grid-template-columns:1fr 1.6fr 1fr 1.5fr;gap:6px;align-items:center;text-align:center}
+#game #modal .sunPanel button{margin:0;min-height:46px;min-width:0;padding:6px;border:1px solid #c9c2a5;border-radius:13px;background:#fffaf1;font-weight:600;font-size:15px;color:#214e42;box-shadow:none}
+#game #modal .sunPanel .sunOffer{padding:0 0 12px;border-bottom:1px solid #dfd6bf}
+#game #modal .sunPanel .useSun{width:100%;display:flex;align-items:center;justify-content:center;gap:5px;min-height:52px;background:#214e42;color:#fff9ec;border:0;font-size:16px}
+#game #modal .sunPanel button:disabled{background:#ece8dd;color:#706959;opacity:1}
+#game #modal .sunTotal,#game #modal .sunOffer>div{display:flex;gap:4px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#game #modal .sunOffer>div{font-size:16px;margin:0 0 8px}
+#game #modal .sunOffer time{color:#745336;font-size:14px}
+@media(max-height:480px){#game:has(.quietStudio) #tools .bar .count.sunClock{min-height:48px;gap:1px}}

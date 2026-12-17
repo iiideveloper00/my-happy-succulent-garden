@@ -541,7 +541,7 @@ async function startGardenApp(){
   if(G.finished(p))which=[];
   if(G.blockedPlant(p)&&p.phase==='idle'&&p.wet!==2){which=[];text=clinicLabel(p)}
   if(practice&&q==='clock'&&p.soaked&&G.raining(s,p,now()))which=which.filter(a=>a!=='clock'&&a!=='water');
-  let buttons=waiting?'<div class="count"><span>⏳</span><strong id="remain"></strong><progress id="growth" max="1"></progress></div>':which.map(a=>a==='water'&&!practice?tool('waterDesk','can','澆水','can',a===q):a==='wounds'?careButton('woundView',G.topTrouble(p)?'🍃 搶救':'🪴 切口',G.topTrouble(p)?'top':'base','tool main woundMain'):tool('act',careIcon[a]||a,a==='pot'&&G.benchCount(p)>1?'全部分盆':actions[a],a,which.length===1||which.length===2&&a===q&&!['whole','broken'].includes(a))).join('');
+  let buttons=waiting?sunClock(p):which.map(a=>a==='water'&&!practice?tool('waterDesk','can','澆水','can',a===q):a==='wounds'?careButton('woundView',G.topTrouble(p)?'🍃 搶救':'🪴 切口',G.topTrouble(p)?'top':'base','tool main woundMain'):tool('act',careIcon[a]||a,a==='pot'&&G.benchCount(p)>1?'全部分盆':actions[a],a,which.length===1||which.length===2&&a===q&&!['whole','broken'].includes(a))).join('');
   if(waiting&&G.canTake(s,p)&&prune!=='leaf')buttons+=tool('act','leaf','拔葉','leaf');
   if(waiting&&G.canTop(s,p)&&prune!=='cut')buttons+=tool('act','cut','砍頭','cut');
   if(waiting&&prune)buttons+=tool('act',prune,prune==='leaf'?'拔葉':'砍頭',prune);
@@ -591,6 +591,7 @@ async function startGardenApp(){
   if(!practice&&G.canFinishPour(p)){
    $('side').innerHTML+='<button class="bathShortcut" data-a="waterDesk" data-v="can" aria-label="細嘴壺補水">'+Wharf.icon('can')+'<span>補水</span></button>'
   }
+  if(net)$('side').innerHTML+=sunButton(p);
   sizeBenchTools();
   view.observe(livePlant(p),effect);save();if(practice&&demo&&!waiting&&!G.unreadCut(p))hint();if(!G.unreadCut(p))voice();
   if(effect==='grow'&&q==='camera'){
@@ -1030,7 +1031,7 @@ async function startGardenApp(){
  function handle(a,v){
   if(mode==='pouring'&&wetDesk&&a==='waterBack'&&wetDesk.pending){wetDesk.stop=true;waterMessage('正在收水…');return}
   if(busy)return;
-  if(!practice&&(guideAction(a,v)||keeperAction(a,v)||storyAction(a,v)))return;
+  if(!practice&&(sunAction(a,v)||guideAction(a,v)||keeperAction(a,v)||storyAction(a,v)))return;
   if(a==='rejoin'&&!practice){
    if(!net&&entry==='room'&&!pendingRoom)return lobby();
    dismiss();return refreshRoom(pendingRoom||net?.room||'PUBLIC',false)
@@ -1407,7 +1408,7 @@ async function startGardenApp(){
   if(tab==='plants'){
    h+=plantList(row)
   }else if(tab==='supplies'){
-   h+=inventory()+'<p class="stockNote">分盆或換盆時，每盆消耗盆、土、顆粒各 1 份。肥料從「看盆 → 栽培」使用。效果、價格為遊戲設定。</p>';
+   h+=inventory()+(net?stockDrop():'')+'<p class="stockNote">分盆或換盆時，每盆消耗盆、土、顆粒各 1 份。肥料從「看盆 → 栽培」使用。效果、價格為遊戲設定。</p>';
    h+=row('kit',0,Wharf.icon('basket'),'分盆小包<small>盆、土、顆粒各 1</small>','🪙 16',s.cash<16);
    G.supplies.forEach((name,i)=>h+=row('supply',i,Wharf.icon(['pot','soil','stone','feed'][i]),name+' ×'+G.packs[i],'🪙 '+G.costs[i],s.cash<G.costs[i]));
    h+='<p>造型盆庫存　'+s.stock.slice(1).map((n,i)=>pots[i+1]+' ×'+n).join('、')+'</p>'
@@ -1621,7 +1622,7 @@ async function startGardenApp(){
  }
  async function tick(){
   if(document.hidden||practice||entry&&!net||$('doorSheet')?.open)return;
-  rollPost();tickLots();refreshProgress();
+  rollPost();tickLots();refreshProgress();tickSun();
   if(mode==='loose'||mode==='wounds')return tickExtra();
   if(mode==='clinic')return tickClinic();
   if(mode==='variants')return tickTrait();

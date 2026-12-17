@@ -2479,6 +2479,55 @@ const Garden=(()=>{
    }
   return changed
  }
+ // A sun drop settles exactly one selected positive wait, using the normal
+ // transition and the current server instant. Never simulate a future room
+ // join. Deadlines for flooding, quarantine, decay and sales are not for sale.
+ const sunPrice=5,sunCapacity=99;
+ const sunStock=s=>s.sunDrops||0;
+ const sunMax=s=>Math.max(0,Math.min(sunCapacity-sunStock(s),Math.floor(s.cash/sunPrice)));
+ function sunChoices(s,p,t){
+  const out=[];
+  if(!s.roomOnly||s.practice||!p||p.park||p.offer||p.dipAt!=null||p.wet===2||p.floodDue||p.exam||p.rot||p.peck||p.ivory||p.soaked||finished(p)||s.invite?.id===p.id)return out;
+  function add(key,at,name){
+   if(name&&Number.isSafeInteger(at)&&at>t)out.push({key,at,name})
+  }
+  const stage={dry:'傷口穩定',root:'觀察發根',rooted:'觀察出芽',splitdry:'側芽晾口',splitroot:'側芽發根',stump:'母樁養芽',shoot:'側芽長大',bud:'分株適應'};
+  if(delay(p))add('main.'+p.phase,p.due,p.phase==='idle'?p.rest?'換葉':p.wet===1&&!needsPot(p)?sipPot(p)?'表土回乾':'這輪生長':null:stage[p.phase]);
+  if(p.phase!=='idle')add('water',p.waterDue,'盆土回乾');
+  if(p.bloom==='rising')add('flower',p.flowerAt,'等花開');
+  const wound=afterCut(p);
+  if(wound?.bottom==='watch')add('base',wound.until,'複查母樁');
+  for(const r of p.loose||[]){
+   if(r.onFloor||r.quality!=='whole')continue;
+   const name={dry:'晾口',rooting:'發根',roots:'出芽'}[r.step];
+   if(name)add('leaf.'+r.id+'.'+r.step,r.until,'葉片 '+r.id+' · '+name)
+  }
+  return out
+ }
+ function stockSun(s,n,price){
+  if(!s.roomOnly||s.practice||!Number.isSafeInteger(n)||n<1||n>sunMax(s)||price!==n*sunPrice)return false;
+  s.sunDrops=sunStock(s)+n;return account(s,'日光加速器 ×'+n,-price)
+ }
+ function useSun(s,x,t){
+  const p=by(s,x.id),o=sunChoices(s,p,t).find(z=>z.key===x.key&&z.at===x.due);
+  if(!o||x.price!==(sunStock(s)?0:sunPrice)||s.cash<x.price)return false;
+  // Each key has a finite transition. The server has just settled anything
+  // already due, so an old confirmation cannot advance a different stage.
+  p.log.push('使用日光加速器 · '+o.name);
+  if(o.key.startsWith('main.')){
+   p.due=t;advance(s,p,t);resume(p)
+  }else if(o.key==='water'){
+   delete p.waterDue;finish(s,p,route(p)===1&&!needsPot(p),t)
+  }else if(o.key==='flower'){
+   openFlowers(s,p,t)
+  }else if(o.key==='base'){
+   afterCut(p).until=t;checkMother(p,t)
+  }else{
+   const r=looseItem(p,Number(o.key.split('.')[1]));r.until=t;tickLeaf(s,p,r,t)
+  }
+  if(x.price)account(s,'日光加速器 · '+o.name,-x.price,p.id);else s.sunDrops--;
+  return true
+ }
  // A watering round only visits dry pots on this table. A deliberate second
  // watering remains a separate action in the single-plant workshop.
  const waterTools=Object.freeze({hose:'花灑',basin:'泡盆',can:'細嘴壺'});
@@ -2973,6 +3022,7 @@ const Garden=(()=>{
  function valid(s){
   if(!s||s.v!==1||!Array.isArray(s.land)||s.land.length!==N||!Array.isArray(s.plants)||!Array.isArray(s.album))return false;
   upgrade(s);
+  if(s.sunDrops!==undefined&&(!Number.isSafeInteger(s.sunDrops)||s.sunDrops<0||s.sunDrops>sunCapacity))return false;
   if(s.gardenSeed!==undefined&&!dword(s.gardenSeed)||s.firstSpecies!==undefined&&!starterPool.includes(s.firstSpecies))return false;
   if(s.firstPot!==undefined&&(s.firstPot!==1||s.firstSpecies===undefined||!s.plants.some(p=>p?.id===1&&p.inTray===true&&p.slot===-1&&!p.park&&!p.offer&&species(p)===s.firstSpecies)))return false;
   if(s.plants.filter(p=>p?.dipAt!=null).length>1)return false;
@@ -3053,6 +3103,6 @@ const Garden=(()=>{
    s.land.every(q=>(q.plan===undefined||planValid(q.plan))&&(q.kits===undefined||pos(q.kits)&&q.kits<64)&&(q.indoor===undefined||typeof q.indoor==='boolean')&&Number.isInteger(q.base)&&!!grounds[q.base]&&['','flowers','swing','fountain','tree'].includes(q.decor))&&
    [0,1,2,3].includes(s.roof)&&[s.cc,s.sound,s.guide].every(v=>typeof v==='boolean')&&(!s.focus||ids.has(s.focus))&&space(s)>=0;
  }
- return {waterTools,wateringReason,pourPlan,waterBand,poolLimit,waterTarget,waterDeadline,liftDelay,dipLimit,canFinishPour,canRewater,retained,floodRisk,sipPot,lineCommand,cutStudy,bareGarden,openGarden,starterPool,gardenDesign,firstSeedling,trunk,regrowth,woodLeaves,crownScale,leafRise,crownRadius,cutAxis,axisHeight,levelAt,cutPreview,innerCommand,inCrown,cutLabel,stumpHeight,cutAtRecord,lowerCrown,basalLabel,trimLeaves,tipRise,misses,auctionMs,maxMissed,maxBid,auction,canBid,reserveBid,releaseBid,awardLot,myLots,soloBid,settleSolo,maxTransfers,transfers,remaining,rename,cleanName,sealOK,civilDay,study,missionPage,claim,marketCredit,suggested,accession,hallmark,highlights,visualSalt,leafTraits,guests,safetyKit,friendAction,friendAllowed,canHost,canDrop,floors,paidFor,equipped,getBlock,litterReasons,looseItem,hasLoose,looseSource,fitForLeaf,emptyTray,canLoose,pieceLimit,nodeKey,leafKey,woundOdds,pieceRatio,upperNodes,crownPiece,afterCut,topLive,topTrouble,baseTrouble,topLeaves,dried,cutProgress,saleBlock,slipLabel,lowerLeaves,partner,account,listable,unreadCut,readCut,cases,patient,caseKind,visibleCase,isolateHere,handClean,caseReady,blockedPlant,observeTime,latestCut,badCut,chanceOfRoot,cutDetails,forms,variation,traitName,mutationNames,attached,apart,whiteInterval,seedlingForm,seedlingInfo,weedAge,grassHard,grassReport,shiftPay,shiftState,startShift,shiftSpecimen,tend,bedQuote,hireBed,potKit,heads,clusterable,benchCount,outlook,indoor,exposed,rescuePot,shelterArea,secure,windRisk,weeds,weedSpot,growGrass,removeWeed,clearBed,setDemoSky,weather,rainWindow,raining,refreshExposure,lightPlan,planLight,localPlan,cellOf,baseSpan,corners,kits,lightNames,preset,planFor,estimate,install,planValid,dayMs,route,canTake,cutRisk,sprig,flowers,flower,flowerNames,finished,retire,day,flap,prolific,flowering,canTop,special,careText,season,slowing,care,flora,species,profile,record,construct,construction,stockroom,supplies,costs,packs,supply,needs,missingMix,enough,fee,rent,purchase,lot,catalog,checkedBases,lostBases,canArrange,batchPlaces,counter,batchQuote,orderBatch,grade,grades,value,large,ageDays,Rack,Zone,zone,stemHeight,nodeRatio,growLeaves,rankLeaves,labelLeaf,duration,site,light,sites,media,shells,moisture,basal,canPrune,thin,leaves,odds,delay,sync,timed,key,N,Max,names,limits,grounds,by,at,empty,ready,giant,needsPot,suitable,birth,initial,move,adjust,build,recommend,act,snap,valid,space,prices,rents,trade,equip,visit,quote,capacity};
+ return {sunPrice,sunCapacity,sunStock,sunMax,sunChoices,stockSun,useSun,waterTools,wateringReason,pourPlan,waterBand,poolLimit,waterTarget,waterDeadline,liftDelay,dipLimit,canFinishPour,canRewater,retained,floodRisk,sipPot,lineCommand,cutStudy,bareGarden,openGarden,starterPool,gardenDesign,firstSeedling,trunk,regrowth,woodLeaves,crownScale,leafRise,crownRadius,cutAxis,axisHeight,levelAt,cutPreview,innerCommand,inCrown,cutLabel,stumpHeight,cutAtRecord,lowerCrown,basalLabel,trimLeaves,tipRise,misses,auctionMs,maxMissed,maxBid,auction,canBid,reserveBid,releaseBid,awardLot,myLots,soloBid,settleSolo,maxTransfers,transfers,remaining,rename,cleanName,sealOK,civilDay,study,missionPage,claim,marketCredit,suggested,accession,hallmark,highlights,visualSalt,leafTraits,guests,safetyKit,friendAction,friendAllowed,canHost,canDrop,floors,paidFor,equipped,getBlock,litterReasons,looseItem,hasLoose,looseSource,fitForLeaf,emptyTray,canLoose,pieceLimit,nodeKey,leafKey,woundOdds,pieceRatio,upperNodes,crownPiece,afterCut,topLive,topTrouble,baseTrouble,topLeaves,dried,cutProgress,saleBlock,slipLabel,lowerLeaves,partner,account,listable,unreadCut,readCut,cases,patient,caseKind,visibleCase,isolateHere,handClean,caseReady,blockedPlant,observeTime,latestCut,badCut,chanceOfRoot,cutDetails,forms,variation,traitName,mutationNames,attached,apart,whiteInterval,seedlingForm,seedlingInfo,weedAge,grassHard,grassReport,shiftPay,shiftState,startShift,shiftSpecimen,tend,bedQuote,hireBed,potKit,heads,clusterable,benchCount,outlook,indoor,exposed,rescuePot,shelterArea,secure,windRisk,weeds,weedSpot,growGrass,removeWeed,clearBed,setDemoSky,weather,rainWindow,raining,refreshExposure,lightPlan,planLight,localPlan,cellOf,baseSpan,corners,kits,lightNames,preset,planFor,estimate,install,planValid,dayMs,route,canTake,cutRisk,sprig,flowers,flower,flowerNames,finished,retire,day,flap,prolific,flowering,canTop,special,careText,season,slowing,care,flora,species,profile,record,construct,construction,stockroom,supplies,costs,packs,supply,needs,missingMix,enough,fee,rent,purchase,lot,catalog,checkedBases,lostBases,canArrange,batchPlaces,counter,batchQuote,orderBatch,grade,grades,value,large,ageDays,Rack,Zone,zone,stemHeight,nodeRatio,growLeaves,rankLeaves,labelLeaf,duration,site,light,sites,media,shells,moisture,basal,canPrune,thin,leaves,odds,delay,sync,timed,key,N,Max,names,limits,grounds,by,at,empty,ready,giant,needsPot,suitable,birth,initial,move,adjust,build,recommend,act,snap,valid,space,prices,rents,trade,equip,visit,quote,capacity};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Garden;

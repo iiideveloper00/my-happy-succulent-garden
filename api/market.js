@@ -213,6 +213,10 @@ function transaction(db,key,x){
    check(G.potKit(me),'餘額或資材空間不足');
   }else if(x.op==='supply'){
    check(G.supply(me,x.index),'餘額不足或資材庫已滿');
+  }else if(x.op==='buySun'){
+   check(G.stockSun(me,x.qty,x.price),'金幣或庫存有變，這次沒有購買')
+  }else if(x.op==='useSun'){
+   check(G.useSun(me,x,now),'這段等待已結束或盆況有變，沒有扣除加速器或金幣')
   }else if(x.op==='orderBatch'){
    check(G.orderBatch(me,x,now),'金額、架位或植株已改變，請重新選擇。這筆沒有扣款。');
   }else if(x.op==='purchase'){
@@ -343,6 +347,7 @@ function transaction(db,key,x){
   ...layoutFields,session:['legacy'],join:['checkReceipt','returning'],peek:[],checkGarden:[],issueCode:[],revokeCode:[],unbindKey:[],recover:['code'],
   keyBegin:['kind'],bindKey:['stamp','nonce','proof'],useKey:['stamp','nonce','proof'],careKit:['id','action','price'],registry:['page','all'],lineage:['seal'],trail:['seal'],retire:['id'],rename:['id','name','seal'],
   study:['id','kind'],claim:['category','index','day'],wholesale:['id','price','seal'],bid:['seal','price','close','previous'],
+  buySun:['qty','price'],useSun:['id','key','due','price'],
   orderBatch:['item','page','kind','index','qty','layout','to','ids','seats','price'],
   friend:['no','action'],kit:[],supply:['index'],purchase:['kind','index','to'],act:['id','action'],
   invite:['id','kind','visitor'],withdraw:['token'],visit:['owner','id','kind','token'],pass:['owner','id','kind','token'],

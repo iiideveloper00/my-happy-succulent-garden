@@ -511,6 +511,7 @@
    `<div class="endsNav leafNav">${len>1?prev:''}<span>${len>1?`${idx+1} / ${len}　`:''}${G.leafKey(r.leaf)}</span>${len>1?next:''}</div>`;
   $('side').innerHTML=careButton('pieceSpin','360°','','trays');
   $('side').innerHTML+=b('repeatCue','sound','聽提示','partVoice',['dryLeaf','spent'].includes(r.step)?'papery':r.onFloor?'fallen':r.step==='roots'?'root':r.step==='bud'?'pot':'observe');
+  if(net)$('side').innerHTML+=sunButton(p,r.id);
   if(['dryLeaf','spent'].includes(r.step))$('side').innerHTML+=careButton('inspectDry',Wharf.icon('survey')+'<small>乾癟</small>','','pieceLens');
   const opt=(op,icon,text,main=false)=>careButton('looseAct',Wharf.icon(icon)+text,op,main?'primary':'');
   let controls='',hint=r.onFloor?(r.wet?'地面潮濕':'地面乾爽'):'';

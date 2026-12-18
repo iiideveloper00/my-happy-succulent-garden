@@ -216,3 +216,9 @@ Thumbs.db
 !/evidence/album-checks.json
 
 !/qa/cover.cjs
+!/qa/cover-gallery.cjs
+!/evidence/cover-site-gallery.png
+!/evidence/cover-chrome-site-390-paddles.png
+!/evidence/cover-chrome-site-390-study.png
+!/evidence/cover-chrome-site-390-back.png
+!/evidence/cover-checks.json

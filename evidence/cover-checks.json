@@ -1,0 +1,512 @@
+{
+  "sourceCommit": "0ebcc107bd8ffcec95c54d24d373257ae8378ba1",
+  "date": "2026-12-18",
+  "site": "https://yaya-succulent-island-test-1214.vercel.app/?welcome",
+  "scope": "Hosted static pages and files. Browser requests to /api/market were intercepted by an isolated in-memory test API. No physical device, real player or real transaction.",
+  "units": 161,
+  "uxLocal": [
+    {
+      "test": "first-minute",
+      "passed": true
+    },
+    {
+      "test": "basket",
+      "passed": true
+    },
+    {
+      "test": "shelf-flow",
+      "passed": true
+    },
+    {
+      "test": "online-garden",
+      "passed": true
+    },
+    {
+      "test": "failure-paths",
+      "passed": true
+    },
+    {
+      "test": "recovery-browser",
+      "passed": true
+    },
+    {
+      "test": "care-loop",
+      "passed": true
+    },
+    {
+      "test": "walk-plants",
+      "passed": true
+    },
+    {
+      "test": "friends-sale",
+      "passed": true
+    },
+    {
+      "test": "leaf-line",
+      "passed": true
+    },
+    {
+      "test": "lesson-cluster",
+      "passed": true
+    },
+    {
+      "test": "lesson-clinic",
+      "passed": true
+    },
+    {
+      "test": "resolution-matrix",
+      "passed": true
+    },
+    {
+      "test": "sound-feedback",
+      "passed": true
+    },
+    {
+      "test": "water-circuit",
+      "passed": true
+    },
+    {
+      "test": "leaf-buds",
+      "passed": true
+    },
+    {
+      "test": "sun-drops",
+      "passed": true
+    },
+    {
+      "test": "idle-guide",
+      "passed": true
+    },
+    {
+      "test": "craft",
+      "passed": true
+    },
+    {
+      "test": "lettered",
+      "passed": true
+    },
+    {
+      "test": "print-safety",
+      "passed": true
+    },
+    {
+      "test": "first-photo",
+      "passed": true
+    },
+    {
+      "test": "photo-journey",
+      "passed": true
+    },
+    {
+      "test": "photo-layout",
+      "passed": true
+    },
+    {
+      "test": "cover",
+      "passed": true
+    }
+  ],
+  "deploymentInputsMatched": 23,
+  "publicGets": [
+    {
+      "url": "?welcome",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "garden.js",
+      "status": 200,
+      "bytes": 1972443,
+      "matched": true
+    },
+    {
+      "url": "care.js",
+      "status": 200,
+      "bytes": 270815,
+      "matched": true
+    },
+    {
+      "url": "artwork/veranda.webp",
+      "status": 200,
+      "bytes": 241428,
+      "matched": true
+    },
+    {
+      "url": "artwork/timber.webp",
+      "status": 200,
+      "bytes": 196154,
+      "matched": true
+    },
+    {
+      "url": "artwork/bower.webp",
+      "status": 200,
+      "bytes": 187556,
+      "matched": true
+    },
+    {
+      "url": "artwork/rosette.webp",
+      "status": 200,
+      "bytes": 372366,
+      "matched": true
+    },
+    {
+      "url": "artwork/species.webp",
+      "status": 200,
+      "bytes": 421744,
+      "matched": true
+    },
+    {
+      "url": "artwork/NotoSerifTC-600-ui.woff2",
+      "status": 200,
+      "bytes": 56708,
+      "matched": true
+    },
+    {
+      "url": "music/out/sounds.json",
+      "status": 200,
+      "bytes": 2779066,
+      "matched": true
+    },
+    {
+      "url": "artwork/NotoSerifTC-600-v37.woff2",
+      "status": 200,
+      "bytes": 4026204,
+      "matched": true
+    },
+    {
+      "url": "artwork/cover-moonstone.webp",
+      "status": 200,
+      "bytes": 212670,
+      "matched": true
+    },
+    {
+      "url": "artwork/cover-paws.webp",
+      "status": 200,
+      "bytes": 275382,
+      "matched": true
+    },
+    {
+      "url": "artwork/cover-windows.webp",
+      "status": 200,
+      "bytes": 279196,
+      "matched": true
+    },
+    {
+      "url": "artwork/cover-paddles.webp",
+      "status": 200,
+      "bytes": 217152,
+      "matched": true
+    },
+    {
+      "url": "artwork/cover-pearls.webp",
+      "status": 200,
+      "bytes": 270620,
+      "matched": true
+    },
+    {
+      "url": "artwork/cover-nightrose.webp",
+      "status": 200,
+      "bytes": 216144,
+      "matched": true
+    },
+    {
+      "url": "?start&photo",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?start&ideas",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?start&prints",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?start&market",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?resumeView=showcase",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?village",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?friends",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?welcome&cover=paddles",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?welcome&cover=paws",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?welcome&cover=moonstone",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?welcome&cover=nightrose",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?welcome&cover=windows",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    },
+    {
+      "url": "?welcome&cover=pearls",
+      "status": 200,
+      "bytes": 36683,
+      "matched": true
+    }
+  ],
+  "browsers": [
+    {
+      "browser": "chrome",
+      "local": "158.0.8127.108",
+      "publicStatic": "158.0.8127.108",
+      "passed": true,
+      "checks": [
+        {
+          "width": 320,
+          "height": 568,
+          "returning": false,
+          "errors": [],
+          "swipe": "touch",
+          "covers": [
+            "moonstone",
+            "paws",
+            "windows",
+            "paddles",
+            "pearls",
+            "nightrose"
+          ],
+          "sameGarden": true,
+          "sessionJoins": [
+            "session",
+            "join",
+            "session",
+            "join"
+          ]
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "returning": true,
+          "errors": [],
+          "swipe": "touch",
+          "covers": [
+            "moonstone",
+            "paws",
+            "windows",
+            "paddles",
+            "pearls",
+            "nightrose"
+          ],
+          "readOnly3D": true,
+          "sameGarden": true,
+          "sessionJoins": [
+            "session",
+            "join",
+            "session",
+            "join"
+          ]
+        },
+        {
+          "width": 412,
+          "height": 740,
+          "errors": [],
+          "compact": true,
+          "failedCover": true,
+          "rapidTaps": true,
+          "legacyLink": true,
+          "villageTopics": true,
+          "noWebGL": true
+        }
+      ]
+    },
+    {
+      "browser": "edge",
+      "local": "159.0.4402.55",
+      "publicStatic": "159.0.4402.55",
+      "passed": true,
+      "checks": [
+        {
+          "width": 320,
+          "height": 568,
+          "returning": false,
+          "errors": [],
+          "swipe": "touch",
+          "covers": [
+            "moonstone",
+            "paws",
+            "windows",
+            "paddles",
+            "pearls",
+            "nightrose"
+          ],
+          "sameGarden": true,
+          "sessionJoins": [
+            "session",
+            "join",
+            "session",
+            "join"
+          ]
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "returning": true,
+          "errors": [],
+          "swipe": "touch",
+          "covers": [
+            "moonstone",
+            "paws",
+            "windows",
+            "paddles",
+            "pearls",
+            "nightrose"
+          ],
+          "readOnly3D": true,
+          "sameGarden": true,
+          "sessionJoins": [
+            "session",
+            "join",
+            "session",
+            "join"
+          ]
+        },
+        {
+          "width": 412,
+          "height": 740,
+          "errors": [],
+          "compact": true,
+          "failedCover": true,
+          "rapidTaps": true,
+          "legacyLink": true,
+          "villageTopics": true,
+          "noWebGL": true
+        }
+      ]
+    },
+    {
+      "browser": "webkit",
+      "local": "26.5",
+      "publicStatic": "26.5",
+      "passed": true,
+      "checks": [
+        {
+          "width": 320,
+          "height": 568,
+          "returning": false,
+          "errors": [],
+          "swipe": "mouse",
+          "covers": [
+            "moonstone",
+            "paws",
+            "windows",
+            "paddles",
+            "pearls",
+            "nightrose"
+          ],
+          "sameGarden": true,
+          "sessionJoins": [
+            "session",
+            "join",
+            "session",
+            "join"
+          ]
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "returning": true,
+          "errors": [],
+          "swipe": "mouse",
+          "covers": [
+            "moonstone",
+            "paws",
+            "windows",
+            "paddles",
+            "pearls",
+            "nightrose"
+          ],
+          "readOnly3D": true,
+          "sameGarden": true,
+          "sessionJoins": [
+            "session",
+            "join",
+            "session",
+            "join"
+          ]
+        },
+        {
+          "width": 412,
+          "height": 740,
+          "errors": [],
+          "compact": true,
+          "failedCover": true,
+          "rapidTaps": true,
+          "legacyLink": true,
+          "villageTopics": true,
+          "noWebGL": true
+        }
+      ]
+    }
+  ],
+  "pictures": [
+    {
+      "file": "cover-site-gallery.png",
+      "width": 992,
+      "height": 1160,
+      "sha256": "afc91e45ff72eb560d522b799726759abd6c8a80c28084988ea8e317d39c0392"
+    },
+    {
+      "file": "cover-chrome-site-390-paddles.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "784a97fe4968c93a01b784d9a1c0fa650c7d0cbbe156658041f3bf720a87c639"
+    },
+    {
+      "file": "cover-chrome-site-390-study.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "2fcdf2a5908b5a98a4afdf085df928ff1e70f272969406a27ef2c8e34261a4b3"
+    },
+    {
+      "file": "cover-chrome-site-390-back.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "06c057d402e899b8113f4383db1e587c0df9b70a0f6c736b65ed5e77b4d8f6e0"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 
 首頁**點盆栽就進園**。想多看幾盆，左右滑動或按箭頭就能換圖。六款封面都可以直接分享，下次從一般入口打開會換一盆。點「玩法與時間 → 3D 賞株」能轉動模型，關閉後留在原來的封面。看哪一盆都不會改變開園贈苗。
 
-[桃美人](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=moonstone)　[熊童子](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=paws)　[玉露](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=windows)　[唐印](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=paddles)　[佛珠](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=pearls)　[黑法師](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=nightrose)　[原畫與提示詞](artwork/README.md#六份生圖提示詞)
+[桃美人](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=moonstone)　[熊童子](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=paws)　[玉露](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=windows)　[唐印](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=paddles)　[佛珠](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=pearls)　[黑法師](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=nightrose)　[六款首頁實際截圖](evidence/cover-site-gallery.png)　[原畫與提示詞](artwork/README.md#六份生圖提示詞)
 
 第一次進園，你會看到溫室裡的空木桌和一株幼苗。把苗拖到喜歡的位置，或直接點桌面上的小圓點。想先布置，可在右上角的選單裡按「先收進花房」。
 

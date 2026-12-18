@@ -5,8 +5,7 @@ plugins {
 def stage = file('../output/android-gradle')
 layout.buildDirectory = new File(stage, 'build')
 def testStore = file('../output/android-signing/garden-local-test.p12')
-// Only the public certificate digest goes into BuildConfig. Play signing
-// has a different certificate and needs its own release variant later.
+// Pilot APKs are pinned to their own development certificate.
 def digest = { bytes -> java.security.MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString() }
 def signerDigest = ''
 if (testStore.exists() && System.getenv('GARDEN_TEST_STORE')) {
@@ -17,6 +16,40 @@ if (testStore.exists() && System.getenv('GARDEN_TEST_STORE')) {
 def rulesDigest = digest(file('../keeper.js').bytes)
 def embedded = new File(stage, 'bundle')
 def gameFiles = file('assets.txt').readLines('UTF-8').findAll { it }
+
+// Release payload is independent of the distribution certificate Google Play supplies.
+// Public verification data only. Never persist an unwrapped upload key in Gradle outputs.
+def storeMode = System.getenv('GARDEN_PLAY_BUNDLE') == '1'
+def storePin = (System.getenv('GARDEN_PLAY_SIGNER_SHA256') ?: '').toLowerCase(Locale.ROOT).replace(':','')
+def playFiles = file('../output/play/assets')
+def playCode = 4
+def playVersion = '1.1.1'
+def releaseKey = ''
+def releaseProof = ''
+if (storeMode) {
+    if (storePin && !(storePin ==~ /[a-f0-9]{64}/)) throw new GradleException('Invalid Play signing fingerprint')
+    if (gameFiles.size() != 19 || gameFiles.toSet().size() != 19) throw new GradleException('Unexpected Play manifest')
+    def pass = System.getenv('GARDEN_UPLOAD_PASSWORD')?.toCharArray()
+    if (!pass || !System.getenv('GARDEN_UPLOAD_STORE')) throw new GradleException('Use android/play/build-play.ps1')
+    def keys = java.security.KeyStore.getInstance('PKCS12')
+    file(System.getenv('GARDEN_UPLOAD_STORE')).withInputStream { stream -> keys.load(stream, pass) }
+    def cert = keys.getCertificate('garden-upload')
+    if (storePin == digest(cert.encoded)) throw new GradleException('Do not pin the upload key as the Play signing key')
+    def proof = java.security.Signature.getInstance('SHA256withRSA')
+    proof.initSign(keys.getKey('garden-upload',pass))
+    Arrays.fill(pass, (char)0)
+    def signed = new StringBuilder("garden-play-assets-v1\ntw.pioter.succulentgarden\n$playCode\n")
+    gameFiles.each { f ->
+        def content = new File(playFiles, f)
+        if (!content.isFile() || !content.canonicalFile.toPath().startsWith(playFiles.canonicalFile.toPath())) {
+            throw new GradleException("Unexpected game asset $f")
+        }
+        signed.append(f).append('\n').append(digest(content.bytes)).append('\n')
+    }
+    proof.update(signed.toString().getBytes('UTF-8'))
+    releaseKey = cert.publicKey.encoded.encodeBase64().toString()
+    releaseProof = proof.sign().encodeBase64().toString()
+}
 
 tasks.register('bundleGarden', Sync) {
     from(file('..')) {
@@ -39,14 +72,27 @@ android {
         applicationId 'tw.pioter.succulentgarden'
         minSdk 26
         targetSdk 36
-        versionCode 3
-        versionName '1.1.0-solo'
+        versionCode storeMode ? playCode : 3
+        versionName storeMode ? playVersion : '1.1.0-solo'
+        buildConfigField 'boolean', 'STORE_RELEASE', storeMode.toString()
+        buildConfigField 'String', 'STORE_KEY', '"' + releaseKey + '"'
+        buildConfigField 'String', 'STORE_SIGNATURE', '"' + releaseProof + '"'
+        buildConfigField 'String', 'STORE_FILES', '"' + (storeMode ? gameFiles.join(',') : '') + '"'
         buildConfigField 'boolean', 'PLAY_ENABLED', 'false'
-        buildConfigField 'String', 'APP_CERT', '"' + signerDigest + '"'
-        buildConfigField 'String', 'RULES_HASH', '"' + rulesDigest + '"'
+        buildConfigField 'String', 'APP_CERT', '"' + (storeMode ? storePin : signerDigest) + '"'
+        buildConfigField 'String', 'RULES_HASH', '"' + (storeMode ? digest(new File(playFiles, 'keeper.js').bytes) : rulesDigest) + '"'
     }
     buildFeatures { buildConfig true }
     signingConfigs {
+        if (storeMode) {
+            playUpload {
+                storeFile file(System.getenv('GARDEN_UPLOAD_STORE'))
+                storeType 'PKCS12'
+                storePassword System.getenv('GARDEN_UPLOAD_PASSWORD')
+                keyAlias 'garden-upload'
+                keyPassword System.getenv('GARDEN_UPLOAD_PASSWORD')
+            }
+        }
         localTest {
             storeFile testStore
             storePassword System.getenv('GARDEN_TEST_STORE')
@@ -59,13 +105,13 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
             debuggable false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (storeMode) signingConfig signingConfigs.playUpload
         }
         pilot {
             initWith release
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
             signingConfig signingConfigs.localTest
             matchingFallbacks = ['release']
         }
@@ -79,6 +125,17 @@ android {
             manifest.srcFile 'AndroidManifest.xml'
             java.srcDirs = ['java']
             res.srcDirs = ['res', new File(embedded, 'res')]
+        }
+        release {
+            java.srcDirs = ['play']
+            assets.srcDirs = [playFiles]
+        }
+        pilot {
+            java.srcDirs = ['optional']
+            assets.srcDirs = [new File(embedded, 'assets')]
+        }
+        debug {
+            java.srcDirs = ['optional']
             assets.srcDirs = [new File(embedded, 'assets')]
         }
     }
@@ -91,9 +148,16 @@ android {
     }
 }
 tasks.named('preBuild').configure { dependsOn 'bundleGarden' }
+tasks.matching { it.name in ['preReleaseBuild','prePilotBuild','preDebugBuild'] }.configureEach {
+    doFirst {
+        if (storeMode != (it.name == 'preReleaseBuild')) throw new GradleException('Use the matching Android build script')
+    }
+}
 dependencies {
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.9.25')
-    implementation 'com.android.billingclient:billing:9.2.1'
+    pilotImplementation 'com.android.billingclient:billing:9.2.1'
+    debugImplementation 'com.android.billingclient:billing:9.2.1'
+    implementation 'androidx.core:core:1.15.0'
     implementation 'androidx.webkit:webkit:1.14.0'
     implementation 'androidx.activity:activity:1.10.1'
     constraints {

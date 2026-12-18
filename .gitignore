@@ -276,3 +276,25 @@ Thumbs.db
 
 !/lib/legacy-market.js
 !/lib/legacy-guest.js
+
+!/android/play/
+!/android/play/build-play.ps1
+!/android/play/store.cjs
+!/android/play/policy.json
+!/android/play/README.md
+!/android/play/PlayCoffee.java
+!/android/optional/
+!/android/optional/PlayCoffee.java
+!/android/play/test.cjs
+!/android/play/sheet.cjs
+!/android/play/listing.json
+!/android/play/verify.cjs
+*.apks
+*.dpapi
+*.jks
+*.keystore
+*.aab
+*.der
+*.jceks
+*.keystore.*
+/output/play/

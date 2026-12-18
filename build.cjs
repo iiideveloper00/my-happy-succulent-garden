@@ -24,7 +24,13 @@ const book=preview?'qa/candidate-keeper.js':'keeper.js';
 const wrap=f=>'(()=>{const module={exports:{}};\n'+read(f)+'\nreturn module.exports})()';
 const rules=('(()=>{"use strict";\n'+read('src/model.js')+'\nconst notebook='+wrap('lib/notebook.js')+';\nconst {createKeeper}='+wrap('lib/solo.js')+';\n'+
  read('src/solo-rulebook.js').replace('/* WEB_STORAGE */',()=>read('src/solo-storage.js'))+'\n})();').replace(/\r\n?/g,'\n');
-const boot=read('src/foyer.js').replace('/* SOLO_ENTRY */',()=>read('src/solo-entry.js')).replace('/* KEEPER_URL */',book+'?v='+version(rules)).replace('/* KEEPER_SRI */','sha256-'+sha(rules)).replace('/* COFFEE */',()=>read('src/coffee.js')).replace('/* BUNDLE_URL */',asset+'?v='+version(runtime)).replace('/* BUNDLE_SRI */','sha256-'+sha(runtime)).replace('/* LITE_URL */',lightAsset+'?v='+version(lite)).replace('/* LITE_SRI */','sha256-'+sha(lite)).replace(/\r\n?/g,'\n');
+const storeBuild=process.argv.includes('--play')?require('./android/play/store.cjs'):null;
+if(preview&&storeBuild)throw Error('Use only one build target');
+const boot=read('src/foyer.js')
+ .replace('/* STORE_POLICY */',()=>storeBuild?storeBuild.privacyJs:'')
+ .replace('/* STORE_LINK */',()=>storeBuild?"action('privacy','隱私權政策')+":'')
+ .replace('/* STORE_ACTION */',()=>storeBuild?"else if(a==='privacy')gardenPolicy();":'')
+ .replace('/* SOLO_ENTRY */',()=>read('src/solo-entry.js')).replace('/* KEEPER_URL */',book+'?v='+version(rules)).replace('/* KEEPER_SRI */','sha256-'+sha(rules)).replace('/* COFFEE */',()=>read('src/coffee.js')).replace('/* BUNDLE_URL */',asset+'?v='+version(runtime)).replace('/* BUNDLE_SRI */','sha256-'+sha(runtime)).replace('/* LITE_URL */',lightAsset+'?v='+version(lite)).replace('/* LITE_SRI */','sha256-'+sha(lite)).replace(/\r\n?/g,'\n');
 const source=read('src/page.html').replace('/* FOYER */',()=>read('src/foyer.css')).replace('/* BOOT */',()=>boot).replace(/\r\n?/g,'\n');
 const hashes=[...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([,script])=>"'sha256-"+sha(script)+"'");
 if(hashes.length!==1||!source.includes("sha256-"+sha(runtime)))throw Error('Invalid entry script');
@@ -32,6 +38,7 @@ if(!source.includes("sha256-"+sha(lite))||lite.includes('WebGLRenderer'))throw E
 hashes.push("'sha256-"+sha(rules)+"'","'sha256-"+sha(runtime)+"'","'sha256-"+sha(lite)+"'");
 const policy="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; script-src "+hashes.join(' ')+"; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:";
 const html=source.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+policy+'"><meta name="referrer" content="same-origin">');
+if(storeBuild){storeBuild.release(html,runtime,lite,rules);return}
 const output=process.argv.includes('--preview')?'qa/candidate.html':'index.html';
 fs.writeFileSync(path.join(__dirname,book),rules);
 fs.writeFileSync(path.join(__dirname,asset),runtime);

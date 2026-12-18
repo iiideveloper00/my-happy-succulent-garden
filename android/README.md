@@ -1,4 +1,8 @@
-# Android 單機測試包
+# Android 單機版
+
+Google Play 使用[獨立的 1.1.1 AAB 建置流程](play/README.md)。這個頁面的指令只產生本機測試 APK，兩種簽章分開保存。
+
+## 本機測試包
 
 這個原生外殼把遊戲和照護規則放在安裝包內。遊戲可在飛航模式開園及遊玩。測試包不要求網路、帳單、廣告識別碼和定位權限。這是本機測試簽名，尚未在 Google Play 上架。
 
@@ -45,6 +49,6 @@
 測試包固定 `PLAY_ENABLED=false`，不具連網或購買權限。顯示[免費遊玩與自願支持說明](../evidence/solo-pilot-coffee320.png)，未送出真實訂單。以下是開發驗證範圍。
 
 - 預留的消耗型單次商品為 `garden_coffee_30`、`garden_coffee_60`、`garden_coffee_100`，尚未核實任何 Play Console 設定。未來畫面金額由 Google Play 取得。
-- `PlayCoffee.java` 只交付訂單憑證與雜湊形式的園主識別碼。`lib/coffee-verifier.js`、`lib/play.js` 用 Publisher 訂單驗證狀態、商品、帳戶與幣別，按核准的實付新臺幣總額乘 100。測試案例用折扣後 58 元核對 5,800 枚。以訂單唯一紀錄防重，寫入本機成功後才消耗商品。不收前端指定的金額。
+- `optional/PlayCoffee.java` 只交付訂單憑證與雜湊形式的園主識別碼。`lib/coffee-verifier.js`、`lib/play.js` 用 Publisher 訂單驗證狀態、商品、帳戶與幣別，按核准的實付新臺幣總額乘 100。測試案例用折扣後 58 元核對 5,800 枚。以訂單唯一紀錄防重，寫入本機成功後才消耗商品。不收前端指定的金額。
 - 本次靜態網站不部署 `api/coffee.js`。沒有設定正式服務帳戶。正式收款還需要獨立 Play 版本、商店及測試商品、必要權限、Publisher 驗證服務、限額與訂單儲存、授權測試、退款通知和處理、跨裝置重複發放防護，以及結帳與商店揭露審核。保護憑證並保留於服務端，不要放在 APK 或網頁。
 - Google 官方文件涵蓋[應用程式內購](https://developer.android.com/google/play/billing/integrate)、[查詢商品購買](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.productsv2/getproductpurchasev2)、[查詢實付訂單](https://developers.google.com/android-publisher/api-ref/rest/v3/orders/get)與[消耗商品](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.products/consume)。

@@ -55,23 +55,60 @@ final class GardenVault {
     private final byte[] scope;
     private KeyStore keys;
 
+    private byte[] installIdentity;
+
     @SuppressWarnings("deprecation")
-    static void verifyApplication(Context context) throws Exception {
+    void verifyApplication(Context context) throws Exception {
         PackageManager pm = context.getPackageManager();
         String name = context.getPackageName();
         android.content.pm.Signature[] signers;
         if (Build.VERSION.SDK_INT >= 28) {
             PackageInfo info = pm.getPackageInfo(name, PackageManager.GET_SIGNING_CERTIFICATES);
             require(info.signingInfo != null && !info.signingInfo.hasMultipleSigners());
-            signers = info.signingInfo.getApkContentsSigners();
+            // The first verified signer survives a legitimate Android signing key rotation.
+            signers = info.signingInfo.getSigningCertificateHistory();
         } else {
             signers = pm.getPackageInfo(name, PackageManager.GET_SIGNATURES).signatures;
+            require(signers != null && signers.length == 1);
         }
-        require(signers != null && signers.length == 1 &&
-                BuildConfig.APP_CERT.equals(digestHex(signers[0].toByteArray())));
+        require(signers != null && signers.length > 0);
+        byte[] lineage = signers[0].toByteArray();
+        if (!BuildConfig.STORE_RELEASE || !BuildConfig.APP_CERT.isEmpty()) {
+            require(BuildConfig.APP_CERT.equals(digestHex(lineage)));
+        }
+        if (BuildConfig.STORE_RELEASE) {
+            verifyStoreAssets(context);
+            installIdentity = MessageDigest.getInstance("SHA-256").digest(lineage);
+        }
         try (InputStream in = context.getAssets().open("keeper.js")) {
             require(BuildConfig.RULES_HASH.equals(digestHex(readLimited(in))));
         }
+    }
+
+    private static void verifyStoreAssets(Context context) throws Exception {
+        java.util.Base64.Decoder decoder = java.util.Base64.getDecoder();
+        Signature signature = Signature.getInstance("SHA256withRSA");
+        signature.initVerify(KeyFactory.getInstance("RSA").generatePublic(
+                new X509EncodedKeySpec(decoder.decode(BuildConfig.STORE_KEY))));
+        StringBuilder manifest = new StringBuilder("garden-play-assets-v1\n")
+                .append(context.getPackageName()).append('\n').append(BuildConfig.VERSION_CODE).append('\n');
+        for (String asset : BuildConfig.STORE_FILES.split(",")) {
+            try (InputStream in = context.getAssets().open(asset)) {
+                manifest.append(asset).append('\n').append(digestHex(readLimited(in))).append('\n');
+            }
+        }
+        signature.update(manifest.toString().getBytes(StandardCharsets.UTF_8));
+        require(signature.verify(decoder.decode(BuildConfig.STORE_SIGNATURE)));
+    }
+
+    private void bind(Cipher cipher, int purpose) throws GeneralSecurityException {
+        cipher.updateAAD(scope);
+        // Explicit handoffs remain portable across installations, unlike the local wallet.
+        if (BuildConfig.STORE_RELEASE && purpose != 3) {
+            require(installIdentity != null);
+            cipher.updateAAD(installIdentity);
+        }
+        cipher.updateAAD(new byte[]{(byte) purpose});
     }
 
     GardenVault(Context context) {
@@ -118,8 +155,7 @@ final class GardenVault {
     private byte[] wrap(SecretKey key, int purpose, byte[] header, byte[] clear) throws Exception {
         Cipher c = Cipher.getInstance(CIPHER);
         c.init(Cipher.ENCRYPT_MODE, key); // A new, provider-generated IV for every record
-        c.updateAAD(scope);
-        c.updateAAD(new byte[]{(byte) purpose});
+        bind(c, purpose);
         c.updateAAD(header);
         byte[] iv = c.getIV();
         require(iv.length == IV);
@@ -130,8 +166,7 @@ final class GardenVault {
         require(key != null && input.length >= header + IV + 16 && input.length <= LIMIT);
         Cipher c = Cipher.getInstance(CIPHER);
         c.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, input, header, IV));
-        c.updateAAD(scope);
-        c.updateAAD(new byte[]{(byte) purpose});
+        bind(c, purpose);
         c.updateAAD(input, 0, header);
         return c.doFinal(input, header + IV, input.length - header - IV);
     }

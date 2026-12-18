@@ -121,7 +121,7 @@ final class GardenKeeper {
             requested = true;
             IO.execute(() -> {
                 try {
-                    GardenVault.verifyApplication(activity);
+                    vault.verifyApplication(activity);
                     main.post(() -> { if (!closed) engine.loadUrl(RULES + "/"); });
                 } catch (Exception invalidPackage) { main.post(this::halt); }
             });

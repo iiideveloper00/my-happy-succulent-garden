@@ -30,13 +30,13 @@ const GardenDoor=(()=>{
  }
  const line=(a,t)=>'<div class="doorLine"><b>'+a+'</b><small>'+t+'</small></div>';
  /* COFFEE */
- function options(){
+ /* STORE_POLICY */function options(){
   const toggle=(key,t,on)=>'<label class="doorToggle">'+t+'<input type="checkbox" data-opt="'+key+'" '+(on?'checked':'')+'></label>';
   const before=prefs.quality;
   panel('花園偏好','<label class="doorToggle">3D 畫質<select data-opt="quality" aria-label="畫質">'+
    [['auto','自動'],['low','省電'],['mid','均衡'],['high','細緻']].map(([k,n])=>'<option value="'+k+'" '+(prefs.quality===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
    toggle('on','遊戲聲音',soundOn())+toggle('vibration','操作震動',prefs.vibration)+toggle('still','減少動態效果',reduced())+toggle('coach','園藝助手',prefs.coach!==false)+toggle('automatic','泡盆預設自動提起',prefs.automatic!==false)+
-   '<small>省電模式減少陰影與粒子。震動依裝置支援。開啟系統減少動態時會沿用系統偏好。</small><p id="optionNote" role="status"></p>'+action('cancel','完成',true));
+   '<small>省電模式減少陰影與粒子。震動依裝置支援。開啟系統減少動態時會沿用系統偏好。</small><p id="optionNote" role="status"></p>'+/* STORE_LINK */action('cancel','完成',true));
   if(systemQuiet())sheet.querySelector('[data-opt=still]').disabled=true;
   activeOptions=before
  }
@@ -229,7 +229,7 @@ const GardenDoor=(()=>{
   if(a==='modes')modes();
   else if(a==='coffee')coffee();
   else if(a==='cancel')sheet.close();
-  else if(a==='options')options();
+  /* STORE_ACTION */else if(a==='options')options();
   else if(a==='recover')recovery();
   else if(a==='offline')prepareOffline(true);
   else if(a==='localLite'||a==='localStart')launch('garden',a==='localLite',true);

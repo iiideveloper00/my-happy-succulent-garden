@@ -1,8 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),G=require('../src/model'),{returningHarness:marketHarness}=require('./market-memory.cjs');
 const hall='PUBLIC',day=86400000;
-async function players(n=4){
+async function players(n=4,privateRoom=false){
  const m=marketHarness(),p=Array.from({length:n},(_,i)=>m.player(i+1));
- for(const a of p)await a.send('join',{room:hall});
+ const {room}=await p[0].send('join',privateRoom?{}:{room:hall});
+ for(const a of p.slice(1))await a.send('join',{room});
  return [m,...p]
 }
 async function list(a,id,price=27){
@@ -49,7 +50,7 @@ test('The public hall has its own identity, distinct from private gardens, and a
  assert.deepEqual(b.data.me.askFrom,[])
 });
 test('Three successive transfers keep one identity and age; no rename, listing, nickname collision or fourth swap reopens it',async()=>{
- const [m,a,b,c,d,e]=await players(5),start=one(a),seal=start.origin,ink=start.ink,price=37;
+ const [m,a,b,c,d,e]=await players(5,true),start=one(a),seal=start.origin,ink=start.ink,price=37;
  await a.send('rename',{id:1,seal:'x',name:'小星'},409);
  await a.send('rename',{id:1,seal,name:'<b>🎯'},409);
  await a.send('rename',{id:1,seal,name:'小星'});
@@ -82,7 +83,7 @@ test('Three successive transfers keep one identity and age; no rename, listing, 
  await e.send('trail',{seal},409);
 });
 test('A reciprocal swap records one debit on each living plant with one shared receipt',async()=>{
- const [,a,b]=await players(2),u=one(a).origin,v=one(b).origin;
+ const [,a,b]=await players(2,true),u=one(a).origin,v=one(b).origin;
  const offer=(await a.send('list',{id:1,price:0,kind:0,tier:0})).offers[0];
  await b.send('take',{id:1,token:offer.offer.token});await a.send('join');
  const ab=(await a.send('trail',{seal:u})).trail,ba=(await b.send('trail',{seal:v})).trail;
@@ -134,7 +135,7 @@ test('Real concurrent bids, one escrow, exact refund, stale bid rejection, one w
  assert.equal(trail.moves[0].ref,trail.moves[1].ref);assert.equal(trail.moves[1].at,lot.close)
 });
 test('Third and last transfer via buyback, then a winning bid at the end of round five, cannot create a fourth transaction',async()=>{
- const [m,a,b,c,d]=await players(4);let id=1;
+ const [m,a,b,c,d]=await players(4,true);let id=1;
  for(const [x,y] of [[a,b],[b,c]]){await y.send('take',{token:await list(x,id,10)});id=y.data.me.plants.at(-1).id}
  const lot=await recycle(m,c,[id]);assert.equal(lot.item.trades,3);
  m.advance(day*5-1);await d.send('join');const final=d.data.lots[0];
@@ -166,7 +167,7 @@ test('Day credit, discovery and rewards are authoritative in a connected garden'
  await a.send('claim',{...check,day:day+1});assert.equal(a.data.me.goals.series,2)
 });
 test('Four missed auctions survive a winning bid, second owner, private sale and a final buyback with only one round left',async()=>{
- const [m,a,b,c]=await players(3);const first=await recycle(m,a);
+ const [m,a,b,c]=await players(3,true);const first=await recycle(m,a);
  m.advance(day*4+1);await b.send('join');await b.send('bid',bid(b.data.lots[0]));
  m.advance(day-1);await b.send('join');let p=b.data.me.plants.at(-1);
  assert.equal(G.misses(p),4);assert.equal(p.origin,first.u);

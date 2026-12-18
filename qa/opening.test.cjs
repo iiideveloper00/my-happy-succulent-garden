@@ -50,7 +50,7 @@ test('Joining from two tabs cannot reroll an unplaced seedling or reissue it aft
 });
 test('A second plant bought with starting funds enables one sale. A returning seller does not receive a replacement',async()=>{
  const m=marketHarness(),a=m.player('seller'),b=m.player('buyer');
- await a.send('join',{room});await b.send('join',{room});
+ const privateRoom=(await a.send('join')).room;await b.send('join',{room:privateRoom});
  empty(a.data.me);empty(b.data.me);
  assert.notEqual(G.gardenDesign(a.data.me).name,G.gardenDesign(b.data.me).name);
  assert.notEqual(a.data.me.firstSpecies,b.data.me.firstSpecies);
@@ -75,7 +75,7 @@ test('A second plant bought with starting funds enables one sale. A returning se
 });
 test('Old five-plant rooms keep their shape, assets and garden name after selling their original first plant',async()=>{
  const m=returningHarness(),a=m.player(1),b=m.player(2);
- await a.send('join',{room});await b.send('join',{room});
+ const privateRoom=(await a.send('join')).room;await b.send('join',{room:privateRoom});
  const saved=a.data.me,design=G.gardenDesign(saved);
  assert.equal(saved.firstPot,undefined);assert.deepEqual(saved.plants.map(p=>p.slot),[7,6,8,12,14]);
  await a.send('list',{id:1,price:35});await b.send('take',{token:a.data.me.plants[0].offer.token});

@@ -51,7 +51,7 @@ test('A saved identity migrates to the original garden. A different browser cann
 });
 test('Changing the on-screen purchase total cannot obtain an over-budget listing or pay a different amount',async()=>{
  const m=marketHarness({existingFive:true}),a=m.player(1),b=m.player(2);
- await a.send('join',{room});await b.send('join',{room});
+ const {room}=await a.send('join');await b.send('join',{room});
  await a.send('list',{id:1,price:151});
  const token=a.data.offers[0].offer.token;
  await b.send('take',{token,price:1},409);await b.send('take',{token,cash:1000},409);await b.send('take',{token},409);
@@ -90,7 +90,7 @@ test('Paid layout changes, one stock pot, occupied racks and insufficient funds 
 });
 test('Purchasing a garden opens it once. A parked offer transfers to its buyer without old location or double cash',async()=>{
  const m=marketHarness({existingFive:true}),a=m.player(1),b=m.player(2);
- await a.send('join',{room});await b.send('join',{room});
+ const {room}=await a.send('join');await b.send('join',{room});
  await a.send('list',{id:1,price:30});const token=a.data.offers[0].offer.token;
  await a.send('move',{id:1,to:2},409);
  await a.send('expand',{index:0});assert.equal(a.data.me.page,1);assert.equal(G.capacity(a.data.me),100);assert.equal(a.data.me.cash,30);

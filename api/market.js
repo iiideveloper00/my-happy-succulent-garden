@@ -1,5 +1,5 @@
-const {list,get,put}=require('@vercel/blob'),G=require('../lib/model.js'),{createHash,randomUUID,randomBytes}=require('node:crypto');
-const keepers=require('../lib/keepers.js'),notebook=require('../lib/notebook.js');
+const rooms=require('../lib/rooms.js').createRooms(require('@vercel/blob')),G=require('../lib/model.js'),{createHash,randomUUID,randomBytes}=require('node:crypto');
+const keepers=require('../lib/keepers.js'),notebook=require('../lib/notebook.js'),play=require('../lib/play.js').service;
 const check=(ok,msg='請重新整理市集')=>{if(!ok)throw Object.assign(new Error(msg),{safe:true})};
 const free=G.listable;
 const hall='PUBLIC';
@@ -167,6 +167,14 @@ function transaction(db,key,x){
   check(x.op==='join'&&Object.keys(db.members).length<(db.room===hall?80:32),'房間已滿或身分已變更');
   me=db.members[key]=G.openGarden(now,Object.values(db.members));me.rev=0;me.history=[];me.no=Object.keys(db.members).length;changed=true;
  }
+ // The public player market is closed. Release only this owner's old
+ // reservations on their next sync. No sale, balance or lineage change.
+ if(db.room===hall){
+  check(!['list','take','cancel'].includes(x.op),'自由市場尚未開放，敬請期待');
+  let returned=0;
+  for(const p of me.plants)if(p.offer){delete p.offer;returned++}
+  if(returned){me.history=['自由市場暫停 · 已收回 '+returned+' 盆',...me.history].slice(0,10);changed=true}
+ }
  const all=Object.values(db.members);
  db.registry??={};db.auctions??={};
  for(const member of all){
@@ -302,7 +310,7 @@ function transaction(db,key,x){
  if(G.syncDishes(me))changed=true;
  if(changed){notebook.record(G,me,before,x,now);me.rev++}
  G.record(me);
- const offers=all.flatMap(a=>a.plants.filter(p=>p.offer).map(p=>{
+ const offers=db.room===hall?[]:all.flatMap(a=>a.plants.filter(p=>p.offer).map(p=>{
   const history=db.registry[G.accession(p)]?.moves||[];
   const prices=history.filter(e=>['award','sale'].includes(e.k)&&e.price>0).slice(-3).map(({k,price,at})=>({k,price,at}));
   return {...publicPlant(p),no:a.no,prices}
@@ -341,8 +349,15 @@ function transaction(db,key,x){
     const other=G.at(me,x.to);
     return (!other||owned(other))&&G.move(me,p.id,x.to,now)
    }
-   case 'adjust':if(p.slot<0||!['up','down','left','right','turn','center'].includes(x.action))return false;
-    G.adjust(p,x.action);return true;
+   case 'adjust':{
+    // Apply only bounded directional presses to a single owned pot, in order.
+    // Never trust a client-supplied final position or an arbitrary operation.
+    if(p.slot<0||typeof x.action!=='string'||x.action.length>111)return false;
+    const steps=x.action.split(',');
+    if(steps.length>16||steps.some(dir=>!['up','down','left','right','turn','center'].includes(dir)))return false;
+    for(const dir of steps)G.adjust(p,dir);
+    return true
+   }
    case 'shelve':if(p.slot<0)return false;delete p.display;p.slot=-1;return true;
    case 'display':if(p.slot<0||G.zone(me,p.slot%G.N).length!==1||!p.display&&!G.large(p,now))return false;
     p.display=!p.display;return true;
@@ -364,6 +379,10 @@ function transaction(db,key,x){
   list:['id','price','kind','tier'],cancel:['id','token'],take:['id','token']
  };
  function command(x){
+  if(x?.op==='playPurchase'){
+   check(x.room===hall&&Object.keys(x).length===3&&typeof x.token==='string'&&/^[!-~]{12,2048}$/.test(x.token),'請從正式園核對 Google Play 訂單');
+   return x
+  }
   const proof=['bindKey','useKey'].includes(x?.op);
   check(x&&typeof x==='object'&&!Array.isArray(x)&&JSON.stringify(x).length<(proof?24000:x?.op==='orderBatch'?1800:900)&&typeof x.op==='string'&&Object.hasOwn(fields,x.op),'請重新整理遊戲後再試');
   const allowed=fields[x.op];
@@ -430,19 +449,17 @@ module.exports=async(req,res)=>{
   check(session,'需要這個網站的 Cookie 才能辨識連線花園。請允許 Cookie 後重整再試。');
   const room=x.room||randomBytes(5).toString('hex').toUpperCase();
   check(typeof room==='string'&&(room===hall||/^[A-F0-9]{10}$/.test(room)),'房號格式不正確');
-  const key=digest('browser-v2:'+room+':'+session.id),path='garden-v2/'+room+'/';
+  if(room===hall)check(!['list','take','cancel'].includes(x.op),'自由市場尚未開放，敬請期待');
+  const key=digest('browser-v2:'+room+':'+session.id),began=Date.now();
+  if(x.op==='playPurchase'){
+   const data=await play.settle({rooms,key,token:x.token,validate:validatePlayer,model:G,now:Date.now});
+   return res.status(200).json(data)
+  }
   for(let i=0;i<4;i++){
-   let version=0,cursor;
-   if(x.room)do{
-    const batch=await list({prefix:path,cursor,limit:1000});
-    for(const f of batch.blobs)version=Math.max(version,parseInt(f.pathname.slice(path.length),10));
-    cursor=batch.cursor;
-   }while(cursor);
-   check(!x.room||room===hall||version>0,'找不到房間');
-   const old=version?await get(path+version+'.json',{access:'private',useCache:false}):null;
+   const warm=!i&&x.room&&rooms.propose(room,key,x,began);
+   const {version,db:old}=warm||(x.room?await rooms.read(room,Date.now()):{version:0,db:null});
    check(old||!x.room||room===hall&&!version,'找不到房間');
-
-   const db=old?await new Response(old.stream).json():{room,members:{}};
+   const db=old||{room,members:{}},loaded=Date.now();
    let migrated=false;
    if(x.op==='checkGarden')return res.status(200).json({joined:!!db.members[key]});
    if(x.op==='peek'){
@@ -482,16 +499,24 @@ module.exports=async(req,res)=>{
     if(settings||moving||changed||migrated)data.me.savedAt=now;
     changed ||= settings||moving;
     Object.assign(data,extra,{protection:keepers.status(db,data.me.no,now)});
-    if(moving)data.recovered=true
+    if(moving)data.recovered=true;
+    if(room===hall){
+     const details=play.profile(db,data.me);
+     if(details.view)data.play=details.view;
+     changed ||= details.changed
+    }
    }
+   const calculated=Date.now();
+   if(warm&&!changed&&!migrated)continue;
    if(changed||migrated){
     for(const member of Object.values(db.members))if(member===data.me||member.rev!==revisions.get(member)){
      if(member.rev!==revisions.get(member))member.savedAt=now;
      validatePlayer(member)
     }
-    try{await put(path+(version+1)+'.json',JSON.stringify(db),{access:'private',addRandomSuffix:false,contentType:'application/json',allowOverwrite:false})}
+    try{await rooms.commit(room,version,db,Date.now())}
     catch(e){if(i<3)continue;throw e}
    }
+   res.setHeader('Server-Timing','lookup;dur='+(loaded-began)+', garden;dur='+(calculated-loaded)+', save;dur='+(Date.now()-calculated)+', '+(warm?'optimistic':'verified'));
    return res.status(200).json(data)
   }
   check(false,'交易忙碌，請重新整理')

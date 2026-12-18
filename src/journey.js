@@ -7,7 +7,7 @@ function VillageStory(G){
  const steps={
   hello: [0,2,'這盆朧月已經回乾','幫它澆一次水。','water','澆水','water','drink'],
   drink: [0,2,'水流進介質了','等盆土回乾，再看新葉。',350,'clock','fresh'],
-  fresh: [1,2,'心葉長出來了','把朧月轉過來，找一片健康葉。','leaf','選葉',null,'pick'],
+  fresh: [1,2,'長出新葉了','把朧月轉過來，找一片健康葉。','leaf','選葉',null,'pick'],
   pick:  [1,2,'點一片飽滿的葉','也可以點下方葉子，選外圈的一片。','whole','選外葉',null,'take'],
   take:  [1,2,'保留完整的葉基','再點另一片可以改選。','leaf','取下這片','pluck','seal'],
   seal:  [1,2,'葉基完整','讓傷口先穩定。',320,'clock','plant'],

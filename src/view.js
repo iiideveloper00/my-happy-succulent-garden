@@ -128,7 +128,9 @@ function View(canvas){
  function schedule(){
   if(!nextFrame)nextFrame=requestAnimationFrame(()=>{nextFrame=0;render()});
  }
+ let gardenTiles=null;
  function clear(){
+  gardenTiles=null;
   craftRig=null;
   if(wateringRig){wateringRig.close();wateringRig=null;tilt=.48;closeZoom=1}
   if(exhibit){tilt=.48;closeZoom=1;exhibit=false;orbitId++}
@@ -157,20 +159,35 @@ function View(canvas){
   if(bench)bench.visible=isBench();
  }
  function garden(s){
-  clear();
+  // Keep only the visible table. Moving one pot shouldn't rebuild every leaf
+  // and upload every other pot's geometry again.
+  const prev=gardenTiles||new Map();
+  for(const old of prev.values())old.mesh?.removeFromParent();
+  clear();gardenTiles=new Map();
   const place=[s.roof,s.page||0,s.practice?'demo':Garden.gardenDesign(s).n].join(':');
   if(!town||lastRoof!==place){
    if(town)disposeModel(town);town=SeaCourt.resort(s);lastRoof=place;scene.add(town);
   }
   switchScene('island');activeID=0;
   const sky=Garden.weather(s);lighting(sky);
-  const items=group();seed=717;
+  seed=717;
   let extraDetail=Math.max(0,18-new Set(s.plants.filter(q=>q.slot>=0&&!q.park).map(q=>q.slot%Garden.N)).size);
   s.land.forEach((cell,i)=>{
+   const pots=Garden.zone(s,i),p=pots[0],rack=p&&(pots.length>1||!s.roomOnly&&s.firstSpecies===undefined)&&!(pots.length===1&&p.display&&Garden.large(p,Date.now()));
+   const old=prev.get(i),quality=rack?Math.min(extraDetail,Math.min(15,pots.length)-1):0;
+   const signature=JSON.stringify([place,cell,rack,quality,pots,closeSlot===i,sky?.kind,sky?.hour,sky?.night]);
+   if(old?.signature===signature){
+    if(old.mesh)contents.add(old.mesh);
+    rootMap.set(i,old.info);gardenTiles.set(i,old);
+    extraDetail-=old.used;seed=old.after;
+    return
+   }
+   if(old?.mesh)disposeModel(old.mesh);
+   const startDetail=extraDetail,items=group();
+   seed=717+i*32771;
    const {x,z}=spot(i),t=group(items,x,0,z),y=fixture(t,cell.plan&&[2,3].includes(cell.base)?1:cell.base);
    if(cell.plan&&!cell.decor)awning(group(t,0,y,0),cell.indoor?Garden.preset(2):cell.plan,sky);
    let bounds;
-   const pots=Garden.zone(s,i),p=pots[0],rack=p&&(pots.length>1||!s.roomOnly&&s.firstSpecies===undefined)&&!(pots.length===1&&p.display&&Garden.large(p,Date.now()));
    if(cell.decor)prop(group(t,0,y,0),cell.decor);
    const dist=[1,2,3,4].includes(cell.base)?.062:.148;
    const dx=cell.dish?0:(p?.dx||0)*dist,dz=cell.dish?0:(p?.dz||0)*dist;
@@ -211,10 +228,14 @@ function View(canvas){
      }
     }
    }
-   rootMap.set(i,{rack,bounds,pot:p?.pot>=0?(.79+.15*p.pot):0,y:y+(rack?.36:p?.75:cell.decor?.36:0),dx:rack?0:dx,dz:rack?0:dz});
+   const info={rack,bounds,pot:p?.pot>=0?(.79+.15*p.pot):0,y:y+(rack?.36:p?.75:cell.decor?.36:0),dx:rack?0:dx,dz:rack?0:dz};
+   const mesh=t.children.length?bake(items):null;
+   if(mesh)contents.add(mesh);
+   rootMap.set(i,info);gardenTiles.set(i,{mesh,info,signature,used:startDetail-extraDetail,after:seed});
   });
+  for(const [i,old] of prev)if(!gardenTiles.has(i)&&old.mesh)disposeModel(old.mesh);
   SeaCourt.tableShadows(town,s,sky,rootMap);
-  contents.add(bake(items));resize();
+  resize();
  }
  function cutCrown(parent,p,height,scale){
   const kind=Garden.profile(p).kind,f=p.size/Garden.limits[kind];
@@ -421,7 +442,7 @@ function View(canvas){
   const mark=++activeAnim,began=performance.now();
   function frame(now){
    if(mark!==activeAnim)return;
-   const t=Math.max(0,Math.min(1,(now-began)/920));
+   const t=Math.max(0,Math.min(1,(now-began)/640));
    setApart(p,mother,head,bed,t,start);render();if(t<1)requestAnimationFrame(frame)
   }
   frame(began)
@@ -557,7 +578,7 @@ function View(canvas){
   return null
  }
  function observe(p,effect){
-  const separating=effect==='cut',depart={tilt,zoom:closeZoom,y:editing==='cut'&&!cutFull?cutCenter:thing?.userData.floral?1.85:.89};
+  const separating=effect==='cut'&&!GardenDoor.reduced(),depart={tilt,zoom:closeZoom,y:editing==='cut'&&!cutFull?cutCenter:thing?.userData.floral?1.85:.89};
   transitY=null;
   const separated=Garden.topLive(p)&&!p.stalk&&!p.picking&&['dry','tray','root','rooted'].includes(p.phase);
   let detached,looseTray;

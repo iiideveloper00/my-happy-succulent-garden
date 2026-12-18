@@ -20,7 +20,7 @@ const preview=process.argv.includes('--preview'),asset=preview?'qa/candidate.js'
 const lite=('/* '+credits+' */\nconst IslandClips='+JSON.stringify(manifest)+';\n'+
  '{ const style=document.createElement("style"); style.textContent='+JSON.stringify(read('src/light.css'))+';document.head.appendChild(style) }\n'+
  ['model','vault','voice','journey','light'].map(k=>read('src/'+k+'.js')).join('\n')).replace(/\r\n?/g,'\n');
-const boot=read('src/foyer.js').replace('/* BUNDLE_URL */',asset+'?v='+version(runtime)).replace('/* BUNDLE_SRI */','sha256-'+sha(runtime)).replace('/* LITE_URL */',lightAsset+'?v='+version(lite)).replace('/* LITE_SRI */','sha256-'+sha(lite)).replace(/\r\n?/g,'\n');
+const boot=read('src/foyer.js').replace('/* COFFEE */',()=>read('src/coffee.js')).replace('/* BUNDLE_URL */',asset+'?v='+version(runtime)).replace('/* BUNDLE_SRI */','sha256-'+sha(runtime)).replace('/* LITE_URL */',lightAsset+'?v='+version(lite)).replace('/* LITE_SRI */','sha256-'+sha(lite)).replace(/\r\n?/g,'\n');
 const source=read('src/page.html').replace('/* FOYER */',()=>read('src/foyer.css')).replace('/* BOOT */',()=>boot).replace(/\r\n?/g,'\n');
 const hashes=[...source.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([,script])=>"'sha256-"+sha(script)+"'");
 if(hashes.length!==1||!source.includes("sha256-"+sha(runtime)))throw Error('Invalid entry script');

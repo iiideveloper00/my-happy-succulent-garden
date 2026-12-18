@@ -112,3 +112,11 @@ An elegant small branching Aeonium 'Zwartkop', black rose tree houseleek in a sm
 ```text
 One isolated complete potted plant only. Centre it on a square canvas, roughly as wide as it is tall, fills 93% of the image, keep a clear narrow transparent margin on all four sides. The bottom of the pot is centred just above the bottom edge. No cropping or cut-off leaves. Only the plant rooted in the pot, no tabletop, no floor, no cast shadow on the ground, no greenhouse, no landscape, no background, no colored rectangle or white halo, no props beside it, no lettering or signature, no frame, no interface. Everything outside the natural contour has transparent alpha.
 ```
+
+## 溫室咖啡
+
+`coffee.png` 是本專案以 OpenAI ImageGen 生成的原始透明插畫，`coffee.webp` 為遊戲顯示用壓縮檔。沒有使用店家照片或品牌圖案。
+
+### 原始提示詞
+
+An original single transparent cutout for a hand-painted Taiwanese succulent greenhouse mobile game, square canvas. A treasured stoneware coffee cup with glossy deep celadon jade glaze that fades into speckled warm white stoneware at the foot, graceful round loop handle on the right, filled with caramel-colored cappuccino. Clear cream-white leaf-shaped latte art in the foam like a symmetrical succulent sprig, not lettering, viewed about 40 degrees from above. It sits on an oval low walnut saucer with a narrow golden-brown polished rim. To its left, also on that same saucer, a tiny distinct glazed ivory nursery pot holding a tiny dusty sage green rosette succulent with warm peach leaf tips, only one, much smaller than the cup. 3 loose roasted coffee beans on the saucer in front complement the setting. Gentle golden morning sunlight from upper left, painterly natural realism like a high-end botanical picture book, breathtaking fine gouache detail and dimensional glazes, balanced organic Zen composition. Natural shadows within objects only. Center the group, all objects visible, fills 92% of canvas width, empty alpha margin on every edge, nothing clipped. Background is fully transparent. No table, no background color, no scene, no white matte, no steam, absolutely no letters, logos or symbols, no faces, no hands, no other objects, no border. The image will be placed on a cream paper card.

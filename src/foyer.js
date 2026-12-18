@@ -33,6 +33,7 @@ const GardenDoor=(()=>{
   if(!sheet.open)sheet.showModal();sheet.scrollTop=0
  }
  const line=(a,t)=>'<div class="doorLine"><b>'+a+'</b><small>'+t+'</small></div>';
+ /* COFFEE */
  function options(){
   const toggle=(key,t,on)=>'<label class="doorToggle">'+t+'<input type="checkbox" data-opt="'+key+'" '+(on?'checked':'')+'></label>';
   const before=prefs.quality;
@@ -44,7 +45,7 @@ const GardenDoor=(()=>{
   activeOptions=before
  }
  function modes(){
-  panel('挑一處栽培',line('我的花園　10×','連線存檔，最多 80 位園主。育苗、收藏，也能到市集交易。')+line('好友房　10×','建立或加入親友專屬花園，最多 32 位園主。每個房號各有一份進度。')+line('新手村　100×','跟著四個小任務照顧多肉，進度留在這個瀏覽器，沒有商城。')+'<p>三種進度與金幣分開。左右滑動換封面，點盆栽就進園。封面不影響隨機贈苗。</p>'+action('viewer','3D 賞株')+action('twod','改用輕量花園')+action('cancel','知道了',true))
+  panel('挑一處栽培',line('我的花園　10×','連線存檔，最多 80 位園主。育苗、收藏、批發回收與拍賣。')+line('好友房　10×','建立或加入親友專屬花園，最多 32 位園主。每個房號各有一份進度。')+line('新手村　100×','跟著四個小任務照顧多肉，進度留在這個瀏覽器，沒有商城。')+'<p>三種進度與金幣分開。左右滑動換封面，點盆栽就進園。封面不影響隨機贈苗。</p>'+action('viewer','3D 賞株')+action('twod','改用輕量花園')+action('cancel','知道了',true))
  }
  function supported(){
   try{
@@ -285,6 +286,7 @@ const GardenDoor=(()=>{
   e.preventDefault();e.stopPropagation();
   if(node===plant&&noTap&&e.detail!==0)return;
   if(a==='modes')modes();
+  else if(a==='coffee')coffee();
   else if(a==='cancel')sheet.close();
   else if(a==='options')options();
   else if(a==='recover')recovery();
@@ -313,11 +315,11 @@ const GardenDoor=(()=>{
   else if(invite&&!resume)launch('room',params.has('lite'));
   else if(['room','garden'].includes(resume))launch(resume,params.has('lite'),resume==='garden'?'PUBLIC':invite&&roomMemo(invite).joined?invite:'');
   else if(params.has('friends'))launch('room');
-  else coverShelf()
+  else{coverShelf();if(params.has('coffee'))coffee()}
  }
  queueMicrotask(init);
  function activeRoom(r){
   if(r==='PUBLIC'||roomOK(r)){room=r;target=r==='PUBLIC'?'garden':'room'}
  }
- return {activeRoom,get entry(){return target},get destination(){return room},get lite(){return lite},invite,roomOK,params,read,store,parse,quality,reduced,prefs,vibrate,roomMemo,resumeKey,options,post,ensure,passkeyReady,keyProof,failure,onCanvas,reflect,show:panel}
+ return {activeRoom,setCoffeeContext,get entry(){return target},get destination(){return room},get lite(){return lite},invite,roomOK,params,read,store,parse,quality,reduced,prefs,vibrate,roomMemo,resumeKey,options,post,ensure,passkeyReady,keyProof,failure,onCanvas,reflect,show:panel}
 })();

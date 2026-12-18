@@ -27,7 +27,7 @@ async function attach(page,{site=false,seed,wall=true,legacy,existingFive=false,
   if(req.method()==='GET'&&u.pathname==='/'&&u.origin+'/'===origin&&req.isNavigationRequest()){
    return site?r.continue():r.fulfill({body:html,contentType:'text/html;charset=utf-8'})
   }
-  if(req.method()==='GET'&&u.origin+'/'===origin&&/^\/(?:(?:garden|care)\.js|artwork\/(?:rosette|veranda|timber|bower|species|cover-(?:moonstone|paws|windows|paddles|pearls|nightrose))\.webp|artwork\/NotoSerifTC-600-(?:ui|v37)\.woff2|music\/out\/sounds\.json)$/.test(u.pathname)){
+  if(req.method()==='GET'&&u.origin+'/'===origin&&/^\/(?:(?:garden|care)\.js|artwork\/(?:rosette|veranda|timber|bower|species|coffee|cover-(?:moonstone|paws|windows|paddles|pearls|nightrose))\.webp|artwork\/NotoSerifTC-600-(?:ui|v37)\.woff2|music\/out\/sounds\.json)$/.test(u.pathname)){
    if(site)return r.continue();
    return r.fulfill({path:path.join(__dirname,'..',u.pathname.slice(1))})
   }

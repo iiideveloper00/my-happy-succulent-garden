@@ -1,14 +1,15 @@
  // Pricing shown to the player is advisory until a verified server operation
  // succeeds. Local plants and money never enter a connected room.
  const isHall=()=>net?.room==='PUBLIC';
- const yardLabel=()=>isHall()?'自由市場':net?'好友房 '+net.room:'花園';
+ const coffeeEntry=()=>'<button class="coffeeLink" type="button" data-door="coffee"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2.5a2.75 2.75 0 0 1 0 5.5H17M2 22h17M7 6C5 4 9 3 7 1M12 6c-2-2 2-3 0-5"/></svg><span>贈送開發者一杯咖啡</span><b aria-hidden="true">›</b></button>';
+ const yardLabel=()=>isHall()?'正式園':net?'好友房 '+net.room:'花園';
  const codeOf=u=>G.hallmark({origin:u});
  const ownerText=n=>!n?'系統':!net?'我':n===s.no?'我 · '+n:'園主 '+n;
  const initialNo=()=>net?s.no:1;
  const allPals=()=>s.pals||[];
  const sayAmount=n=>'🪙 '+n.toLocaleString('zh-TW');
  const actionKey=(a,v)=>`data-a="${a}" data-v="${v}"`;
- const marketTabs=(selected='')=>`<div class="marketTabs">${[['shop','plants','shop','商城'],['shop','sale','basket','批發市場'],[net?'board':'friends','','pals',net&&!isHall()?'好友市場':'自由市場'],['auction','','bell','拍賣場']].map(([a,v,icon,label],i)=>`<button ${actionKey(a,v)} aria-pressed="${selected===i}"><b>${Wharf.icon(icon)}</b>${label}</button>`).join('')}</div>`;
+ const marketTabs=(selected='')=>`<div class="marketTabs">${[['shop','plants','shop','商城'],['shop','sale','basket','批發市場'],[net&&!isHall()?'board':'closedMarket','','pals',net&&!isHall()?'好友市場':'自由市場'],['auction','','bell','拍賣場']].map(([a,v,icon,label],i)=>`<button ${actionKey(a,v)} ${a==='closedMarket'?'class="closedMarket" aria-label="自由市場，尚未開放，敬請期待"':''} aria-pressed="${selected===i}"><b>${a==='closedMarket'?'<span class="marketSoon">尚未開放</span>':Wharf.icon(icon)}</b>${label}</button>`).join('')}</div>`;
  function marketStart(){
   const intro='<div class="townIntro"><b>正式連線園</b><p>獨立存檔 · 若清除 Cookie 可能失去花園。</p></div>';
 
@@ -23,7 +24,7 @@
     <small>每間房各自存檔。請用同一個瀏覽器回來，並保留 Cookie。</small></div>`);
    $('code').value=last;return
   }
-  open('🤝 玩家市集',intro+btn('connectGarden','🌱 進入我的正式園　›')+btn('plaza','🤝 進入自由市場　›')+netInfo+
+  open('🤝 玩家市集',intro+btn('connectGarden','🌱 進入我的正式園　›')+btn('closedMarket','自由市場 · 尚未開放')+netInfo+
    `<h3>和親友開獨立花園</h3>${btn('join','🏡 建立新房','new')}<input id="code" aria-label="房號" maxlength="10" placeholder="輸入好友房號">${btn('join','🤝 加入或回到房間','old')}<small>好友房各有獨立的植株、金幣和拍賣場。</small>`);
   $('code').value=last
  }
@@ -35,7 +36,7 @@
  function publicRows(){
   if(booth.room!==net.room)booth={room:net.room,page:0,key:'all',text:''};
   if(booth.visit&&!allPals().includes(booth.visit))delete booth.visit;
-  if(!booth.visit&&!net.offers.length)return `<p class="marketQuiet">還沒有攤位。${isHall()?'點「賣出／交換」擺第一盆。':'把上方房號分享給親友，再點更新。'}</p>`;
+  if(!booth.visit&&!net.offers.length)return `<p class="marketQuiet">還沒有攤位。把上方房號分享給親友，再點更新。</p>`;
   const tidy=str=>str.toLowerCase().replace(/[ ·－-]/g,'');
   const matches=q=>tidy([safeName(q),G.profile(q).name,G.profile(q).latin,G.accession(q),G.profile(q).alias||'',palNote(q.no),'玩家'+q.no].join(' ')).includes(tidy(booth.text));
   const filter=q=>(!booth.visit||q.no===booth.visit)&&({all:true,price:q.offer.price>0,swap:!q.offer.price,mine:q.no===s.no,pal:allPals().includes(q.no)})[booth.key];
@@ -63,12 +64,30 @@
   if(e.target.id==='palMemo'&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();palSave(+modal.querySelector('[data-a="saveMemo"]').dataset.v)}
   if(e.target.id==='plantQuery'&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();marketFilter('queryOffer','')}
  });
+ function shutteredMarket(){
+  open('自由市場',marketTabs(2)+`<section class="marketPause">
+    <svg viewBox="0 0 128 94" aria-hidden="true"><g fill="none" stroke="#355343" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M20 80h88M31 80V33h66v47" fill="#f7e8bc"/><path d="M39 43h50v24H39z" fill="#d9b887"/><path d="M39 50h50M39 57h50M39 64h50"/>
+     <path d="M22 33 33 12h62l11 21v3q-8 10-17 0-9 10-17 0-8 10-16 0-9 10-17 0-9 10-17 0z" fill="#a5bf9c"/>
+     <path d="M43 13 38 34M56 13l-1 21M72 13l1 21M85 13l5 21M27 68h74v4H27z" fill="#f9f1ce"/>
+     <path d="M61 61v-4a4 4 0 0 1 8 0v4m-11 0h14v10H58z" fill="#f2c36f"/>
+     <path d="M103 69Q90 66 92 57q9 1 11 12 0-10 8-13 4 8-8 13M95 69h16l-3 11H98z" fill="#98bb89"/>
+    </g></svg>
+    <h3>尚未開放，敬請期待</h3>
+    <button class="merch" data-a="shop" data-v="plants">逛逛商城</button>
+   </section>`)
+ }
+ function socialBoard(){
+  open('花園好友',`<div class="socialLedger"><p>我的園主編號 · ${s.no}</p>
+   <div class="townGrid">${btn('pals',Wharf.icon('pals')+'好友清單'+(s.askFrom?.length?' · '+s.askFrom.length:''))}${btn('guestBoard',Wharf.icon('plant')+'拜訪好友'+(net.invitations?.length?' · '+net.invitations.length:''))}${btn('records',Wharf.icon('journal')+'植株流向')}${btn('friends',Wharf.icon('reset')+'更新')}</div>
+   ${s.history.length?`<details><summary>花園消息</summary>${s.history.map(x=>`<p>${x}</p>`).join('')}</details>`:''}</div>`)
+ }
  function marketBoard(){
-  const pub=isHall();
-  open(pub?'自由市場 · 玩家 '+s.no:'好友房 · '+net.room,marketTabs(2)+
-   `<div class="townHead"><strong>🪙 ${s.cash}　玩家 ${s.no}</strong><small>${net.count} 人 · ${pub?'正式園':'好友房'} · 伺服器存檔</small></div>
+  if(isHall())return socialBoard();
+  open('好友房 · '+net.room,marketTabs(2)+
+   `<div class="townHead"><strong>🪙 ${s.cash}　玩家 ${s.no}</strong><small>${net.count} 人 · 好友房 · 伺服器存檔</small></div>
     <div class="townGrid marketActions">${btn('pick',Wharf.icon('tradeTag')+'賣出／交換')}${btn('records',Wharf.icon('journal')+'植株流向')}${btn('pals',Wharf.icon('pals')+'好友清單 '+allPals().length+(s.askFrom?.length?' · ＋'+s.askFrom.length:''))}${btn('guestBoard',Wharf.icon('plant')+'拜訪好友'+(net.invitations?.length?' · '+net.invitations.length:''))}${btn('friends',Wharf.icon('reset')+'更新')}${btn('close',Wharf.icon('back')+'回花園')}</div>
-    ${pub?'':btn('roomShare',Wharf.icon('share')+'分享邀請連結')}${publicRows()}
+    ${btn('roomShare',Wharf.icon('share')+'分享邀請連結')}${publicRows()}
     ${s.history.length?`<details><summary>最新消息 · ${s.history.length}</summary>${s.history.map(x=>`<p>${x}</p>`).join('')}</details>`:''}`);
   if($('plantQuery'))$('plantQuery').value=booth.text
  }
@@ -128,10 +147,6 @@
   if(!net||!await request({op:'wholesale',id,price:+c.dataset.price,seal:c.dataset.seal}))return
   home();shop('sale')
  }
- async function toPlaza(){
-  if(net||practice)return;
-  return refreshRoom('PUBLIC')
- }
  // Personal labels stay in this browser. The room, self and peer numbers isolate each garden.
  const palKey=no=>G.key+'.pal.'+net.room+'.'+s.no+'.'+no;
  function palNote(no){
@@ -183,13 +198,13 @@
   const row=(no,actions)=>`<div class="palRow" data-friend-no="${no}"><b>👤 ${no}</b><div>${actions.map(([name,label])=>btn('pal',label,name+','+no)).join('')}</div></div>`;
   const friend=no=>{
    const lots=net.offers.filter(q=>q.no===no).length;
-   return `<div class="palTile" data-friend-no="${no}"><b>👤 ${palName(no)}</b><div class="townGrid">${btn('palStall','逛攤位 · '+lots,no)}${btn('guestPlants','邀來訪',no)}${btn('palEdit',palNote(no)?'改備註':'加備註',no)}${btn('pal','移除','removeAsk,'+no)}</div></div>`
+   return `<div class="palTile" data-friend-no="${no}"><b>👤 ${palName(no)}</b><div class="townGrid">${isHall()?'':btn('palStall','逛攤位 · '+lots,no)}${btn('guestPlants','邀來訪',no)}${btn('palEdit',palNote(no)?'改備註':'加備註',no)}${btn('pal','移除','removeAsk,'+no)}</div></div>`
   };
   const group=(title,content)=>`<section class="palGroup"><h3>${title}</h3>${content}</section>`;
   const known=new Set([s.no,...allPals(),...s.askFrom,...s.sentTo]);
   const rest=Array.from({length:net.count},(_,i)=>i+1).filter(no=>!known.has(no));
   open('好友清單 · '+allPals().length,`<div class="townHead"><strong>我的編號 ${s.no}</strong><small>${yardLabel()}</small></div>
-   <div class="townGrid">${btn('pal','↻ 更新','refresh,0')}${btn('board','回市集')}</div>
+   <div class="townGrid">${btn('pal','↻ 更新','refresh,0')}${btn('board',isHall()?'回好友頁':'回市集')}</div>
    <input type="search" id="palQuery" autocomplete="off" aria-label="搜尋同園玩家編號或好友備註" placeholder="輸入編號或好友備註" maxlength="48">
    <p id="palMiss" role="status" hidden>查無這位玩家，請確認彼此在同一座花園。</p>
    ${s.askFrom.length?group('好友邀請',s.askFrom.map(n=>row(n,[['accept','接受'],['decline','婉拒']])).join('')):''}
@@ -222,7 +237,7 @@
     const status=x.owner?ownerText(x.owner):x.kind==='retire'?'已回收空盆':x.kind==='destroy'?'永久銷毀':'競拍中';
     return `<button class="traceLine" ${actionKey('trail',x.u+',records')}><span><b>${G.flora[x.sp].name}</b><code>${codeOf(x.u)}</code></span><span><b>${status}</b><small>${x.unknownTransfers?'待核對':'交易 '+x.trades+' / 3'} ›</small></span></button>`
    }).join('')+(r.total?'':'<p>還沒有送出的植株。選「全部經手」查看手上的盆栽。</p>')+
-   `<div class="townGrid">${prev?btn('records','上一頁',page-1+','+Number(!!all)):''}${next?btn('records','下一頁',page+1+','+Number(!!all)):''}</div>`+btn(net?'board':'shop',net?'回市集':'回批發市場','sale'))
+   `<div class="townGrid">${prev?btn('records','上一頁',page-1+','+Number(!!all)):''}${next?btn('records','下一頁',page+1+','+Number(!!all)):''}</div>`+btn(net?'board':'shop',isHall()?'回好友頁':net?'回市集':'回批發市場','sale'))
  }
  function traceEvent(m){
   const action=({sale:'買賣',swap:'交換',wholesale:'回收送拍',award:'拍賣得標',retire:'花後回收空盆',destroy:'永久銷毀'})[m.k]||'登錄';
@@ -330,7 +345,7 @@
  }
  function marketAction(a,v){
   if(practice)return false;
-  if(a==='plaza'&&!net)toPlaza();
+  if(a==='closedMarket'||a==='plaza'||isHall()&&['filterOffer','queryOffer','offerPage','ownOffer','palStall','customPrice','pick','post','price','swap','publish','cancelOffer','inspect','preview','confirm','take'].includes(a))shutteredMarket();
   else if(a==='ask')confirmBuyback(+v);
   else if(a==='sell')cashOut(+v);
   else if(a==='records')registry(v);

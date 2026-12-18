@@ -596,7 +596,8 @@ async function startGardenApp(){
   }
   if(net)$('side').innerHTML+=sunButton(p);
   sizeBenchTools();
-  view.observe(livePlant(p),effect);save();if(practice&&demo&&!waiting&&!G.unreadCut(p))hint();if(!G.unreadCut(p))voice();
+  if(effect!=='confirmedCut')view.observe(livePlant(p),effect);
+  save();if(practice&&demo&&!waiting&&!G.unreadCut(p))hint();if(!G.unreadCut(p))voice();
   if(effect==='grow'&&q==='camera'){
    $('fx').innerHTML='<div class="shine"><i>✦</i><i>✧</i><i>✦</i></div>';
   }
@@ -715,7 +716,7 @@ async function startGardenApp(){
   <details><summary>澆水與泡盆</summary><p>花灑與細嘴壺按住出水，鬆手停。單盆選單可一鍵澆透。土還濕時，選「再次澆水」會先看到剩餘水量。泡盆時，點「提起瀝水」或離開澆水台就會提盆。直接關頁仍會泡著。</p><p>水量格是遊戲刻度。看到積水可先排水，久濕有爛根風險。請依每一盆的狀態決定。</p></details>
   <details><summary>盆架與大型展示</summary><p>左下角「盆架」可選架區。每區 12 架，每架 50 個位置，分前後兩頁。${net?'連線花園起初可養 50 盆。擴建一園多 50 盆，各架共用容量。':''}總覽只畫部分盆栽，點數字看整架。盆架共用所在區的設施。滿 365 遊戲天、達第 6 階的多肉可在獨占一區時切換成展示台。每個遊戲日為現實 2 小時 24 分。舊株從首次載入新版開始計齡。架位與尺寸為遊戲設定。</p></details><details><summary>怎麼玩</summary><p>碰盆栽就進入工作室。盆牌左邊是拔葉，右邊是剪刀。多盆時，右上角可收牌或顯示盆牌。剪刀表示保留頂芽並留下母樁。等側芽長大後，可以整叢留下，或分出一個、分出其他全部側芽。先看盆重與介質，澆水後等候回乾與新葉。根團長滿再換盆。積水時先倒掉。頂端葉片是這一盆的養成進度。</p>
   <p>點花園下方的「建造」選設施，點位置放下。點「搬家」可移盆或互換。選中植株後，用方向鍵微調位置，圓箭頭轉盆。花房能買母株、找小苗。滑動畫面轉動視角，雙指放大後拖曳平移。右邊可放大或回正。點桌後的捲棚，能換棚頂和桌框顏色。</p></details>
-  <details><summary>葉心與外葉</summary><p>外圈老葉可能逐漸乾枯，單憑一片乾葉無法判斷缺水。賞株時點「追蹤一片葉」，可觀察心葉與原葉的變化。玉扇與萬象依葉形合併顯示部分生長位置。葉數、速度和預演輪次為遊戲設定，預演假設持續健康生長，不會扣款或推進時間。</p><a href="https://www.ucanr.edu/site/uc-marin-master-gardeners/succulent-care" target="_blank" rel="noopener">加州大學推廣教育 · 多肉照護</a></details><details><summary>看盆與光照</summary><p>素燒盆比釉陶盆快乾，顆粒多與保水多是兩種介質情境。盆重、根系剖面、光線、回乾時間和每輪反應皆為遊戲示意。光線以本輪澆水時的環境結算。遊戲以植物燈下健康成長一輪代表逐步適應，不是實際馴光時程。回乾不代表一定要立即澆水。</p>
+  <details><summary>葉心與外葉</summary><p>外圈老葉可能逐漸乾枯，單憑一片乾葉無法判斷缺水。賞株時點「追蹤一片葉」，可觀察新葉與原葉的變化。玉扇與萬象依葉形合併顯示部分生長位置。葉數、速度和預演輪次為遊戲設定，預演假設持續健康生長，不會扣款或推進時間。</p><a href="https://www.ucanr.edu/site/uc-marin-master-gardeners/succulent-care" target="_blank" rel="noopener">加州大學推廣教育 · 多肉照護</a></details><details><summary>看盆與光照</summary><p>素燒盆比釉陶盆快乾，顆粒多與保水多是兩種介質情境。盆重、根系剖面、光線、回乾時間和每輪反應皆為遊戲示意。光線以本輪澆水時的環境結算。遊戲以植物燈下健康成長一輪代表逐步適應，不是實際馴光時程。回乾不代表一定要立即澆水。</p>
   <a href="https://yardandgarden.extension.iastate.edu/how-to/growing-succulents-indoors">愛荷華州立大學 · 盆器與乾濕</a>
   <a href="https://ucanr.edu/sites/default/files/2025-03/Succulents_250330.pdf">加州大學 · 光線與曬斑</a></details>
   <details><summary>母樁、腐爛與鳥害</summary>
@@ -771,9 +772,9 @@ async function startGardenApp(){
   if(delta&&leaves.length)watch.id=leaves[((index<0?(delta>0?-1:0):index)+delta+leaves.length)%leaves.length].key;
   const blade=leaves.find(l=>l.key===watch.id),id=watch.id%1e8;
   if(!watch.step&&blade)try{localStorage.setItem(privateKey(q)+'.leaf',watch.id)}catch{}
-  const desc=blade?({new:'心葉',mature:'展開',fading:'消耗中',dry:'已乾枯'}[blade.stage]+(blade.burn?' · 曬斑':'')):p.missing?.includes(id)?'已取下':id>=80&&!G.rankLeaves(p,Math.floor(watch.id/1e8)).some(l=>l.id>=id)?'尚未長出':'已脫落';
+  const desc=blade?({new:'新葉',mature:'展開',fading:'消耗中',dry:'已乾枯'}[blade.stage]+(blade.burn?' · 曬斑':'')):p.missing?.includes(id)?'已取下':id>=80&&!G.rankLeaves(p,Math.floor(watch.id/1e8)).some(l=>l.id>=id)?'尚未長出':'已脫落';
   $('lens').innerHTML=`<div><button data-a="walkLeaf" data-v="-1" aria-label="上一片">‹</button><strong>${p.heads>1?'第'+(1+Math.floor(watch.id/1e8))+'頭 · ':''}${G.labelLeaf(id)} · ${desc}</strong><button data-a="walkLeaf" data-v="1" aria-label="下一片">›</button></div>
-   <small>${watch.step?'健康生長預演 · 不存檔':'點葉面追蹤'}　心葉 ${leaves.filter(x=>x.stage==='new').length} · 乾葉 ${leaves.filter(x=>x.stage==='dry').length}</small>
+   <small>${watch.step?'健康生長預演 · 不存檔':'點葉面追蹤'}　新葉 ${leaves.filter(x=>x.stage==='new').length} · 乾葉 ${leaves.filter(x=>x.stage==='dry').length}</small>
    <div>${[0,1,2,3,6].map(n=>`<button data-a="previewLeaf" data-v="${n}" aria-pressed="${n===watch.step}">${n?'＋'+n+'輪':'現在'}</button>`).join('')}<button data-a="endWatch" aria-label="關閉追蹤">×</button></div>`;
   $('top').querySelector('[data-a="printShow"]').disabled=!!watch.step;
   view.expose({...p,picking:'watch',selected:[watch.id]},!start);
@@ -811,14 +812,19 @@ async function startGardenApp(){
    if(!G.snap(s,p))return;
    s.album[0].image=view.photo();save();album();return;
   }
+  const motion={};
   if(net){
-   if(!await request({op:'act',id:p.id,action:a})){picking=null;return}
+   if(!await request({op:'act',id:p.id,action:a},motion)){picking=null;return}
    s.focus=p.id;p=current();
   }else if(!(practice?G.act(s,p,a):G.timed(s,p,a,now()))){if(/^snip:(?:inner|line):/.test(a)&&G.canTop(s,p)){choosePart('cut');alertBox('葉片已變化，請重新選切點');return}if(!G.space(s))alertBox('花房已滿，先留群生');else hint();return}
   if(a==='water'&&!p.before)p.before=view.photo(210);
   const noise=s.plants.length>n?'unfurl':a==='water'||a==='drain'?'water':a==='cut'||a==='trimFlower'||a.startsWith('snip:')?'snip':/^(leaf|pluck:|base:|bract|branches:)/.test(a)?'pluck':/^(pot|repot|tray|renew|offset|one|several|keep)$/.test(a)?'settle':null;
-  if(noise)sound.fx(noise);
-  wrong=false;work(a==='cut'||a.startsWith('snip:')?'cut':a==='drain'?'drain':a==='water'?'water':'grow');
+  if(noise&&!motion.split)sound.fx(noise);
+  wrong=false;
+  const cut=motion.split&&G.latestCut(p);
+  const same=cut&&p.phase==='dry'&&p.id===motion.split.id&&p.look===motion.split.look&&
+    cut.level===motion.split.level&&cut.above===motion.split.above&&cut.below===motion.split.below;
+  work(same?'confirmedCut':motion.split?'':a==='cut'||a.startsWith('snip:')?'cut':a==='drain'?'drain':a==='water'?'water':'grow');
   if(net&&/^(?:pluck|base):/.test(a)&&baseResult(p,a))return;
   if(a==='protect')alertBox('小鳥離開了，記得看看地上');
   if(G.unreadCut(p)&&(a.startsWith('snip:')||a==='clock'))return cutPanel();
@@ -1033,7 +1039,13 @@ async function startGardenApp(){
 
  function handle(a,v){
   if(mode==='pouring'&&wetDesk&&a==='waterBack'&&wetDesk.pending){wetDesk.stop=true;waterMessage('正在收水…');return}
-  if(busy)return;
+  if(busy){
+   if(nudging&&mode==='move'&&source===nudging.id){
+    if(a==='home')nudging.finish=true;
+    if(a==='nudge'&&!nudging.finish)queueNudge(v)
+   }
+   return
+  }
   if(letterAction(a,v))return;
   if(!practice&&(printActions(a,v)||craftAction(a,v)||leisureAction(a,v)||gardenWeeding(a,v)||sunAction(a,v)||guideAction(a,v)||keeperAction(a,v)||storyAction(a,v)))return;
   if(a==='rejoin'&&!practice){
@@ -1431,6 +1443,7 @@ async function startGardenApp(){
    h+=`<p class="txt">${net?'伺服器存檔 · 每座園增加 50 盆總容量。起始園各區第一格免開架費。':''}每架首次使用 🪙 20，50 個位置共用。舊盆所在架已開放。已開放 ${(s.fields.length+1)*18} 區。跨園搬家可先移回花房，再到新園安置。</p>`;
    isles.forEach((x,i)=>{const cost=G.rents[i-1];if(i<=s.fields.length)h+=row('visit',i,Wharf.icon(['nursery','sun','moon'][i]),x,i===s.page?'✓':'→');else if(i===s.fields.length+1)h+=row('expand',i-1,Wharf.icon('palette'),x+' +18 區','🪙 '+cost,s.cash<cost)});
   }
+  if(isHall())h+=coffeeEntry();
   h+=`<details><summary><span class="txt">最近收支 · 遊戲幣</span></summary>${s.ledger.map(t=>`<p>${t.label} ${t.label==='出售'?'#'+t.v:t.label==='買盆'?pots[t.v]:t.label==='擴建'?isles[t.v+1]:''}　${t.amount>0?'+':''}${t.amount}</p>`).join('')}</details>`;
   open('花園商店',h);if(tab==='plants')samples();modal.querySelector('.head strong').outerHTML=`<strong class="shopSign">${Wharf.icon('shop')}<span>花園商店<small>遊戲幣</small></span>${Wharf.cash(s.cash.toLocaleString('zh-TW'))}</strong>`;
  }
@@ -1477,7 +1490,33 @@ async function startGardenApp(){
  }
  const btn=(a,t,v='')=>`<button class="merch" data-a="${a}" data-v="${v}">${t}</button>`;
  function lobby(){marketStart()}
- async function request(x){
+ // Only project the geometry. Currency, identity, inventory, survival,
+ // history and the next enabled action still come from the committed room.
+ function previewCommand(cmd,motion){
+  if(!net||!view||modal.open||wetDesk||D.lite)return;
+  if(cmd.op==='move'||cmd.op==='adjust'){
+   if(!['move','home','place'].includes(mode)&&!showingSeed())return;
+   const copy=structuredClone(s),plant=G.by(copy,cmd.id);
+   if(!plant||plant.offer||plant.park||plant.dipAt!=null)return;
+   if(cmd.op==='move'){
+    if(plant.slot===cmd.to||G.at(copy,cmd.to)?.offer||!G.move(copy,plant.id,cmd.to,now()))return
+   }else{
+    for(const dir of cmd.action.split(','))G.adjust(plant,dir);
+    motion.draft=copy;
+    for(const dir of motion.waiting||[])G.adjust(plant,dir)
+   }
+   motion.moved=true;
+   A.dataset.preview='move';
+   view.garden(copy)
+  }else if(cmd.op==='act'&&cmd.action?.startsWith('snip:')&&picking?.type==='cut'&&picking.review?.plant){
+   const draft=picking.review.plant,cut=G.latestCut(draft);
+   if(!cut||draft.id!==cmd.id||cutAction()!==cmd.action||!G.topLive(draft))return;
+   motion.split={id:draft.id,look:draft.look,level:cut.level,above:cut.above,below:cut.below};
+   A.dataset.preview='split';
+   sound.fx('snip');view.observe(draft,'cut')
+  }
+ }
+ async function request(x,motion={}){
   if(busy)return false;
   busy=true;A.classList.add('syncing');
   const progress=document.createElement('div');
@@ -1487,7 +1526,10 @@ async function startGardenApp(){
   try{
    await establishGarden();
    const body=prepareRequest(x);
-   const data=await D.post(body);
+   const response=D.post(body);
+   // Start the network request before drawing any expensive 3D geometry.
+   try{previewCommand(x,motion)}catch{delete motion.split;delete A.dataset.preview}
+   const data=await response;
    if(!data.me?.roomOnly||data.me.practice||!G.valid(data.me))throw Error('invalid snapshot');
    try{
     if(migrationReady&&localStorage.getItem(ticket)===migrationReady)localStorage.removeItem(ticket);
@@ -1497,11 +1539,34 @@ async function startGardenApp(){
 
    const delta=net&&x.op==='claim'?data.me.cash-s.cash:0;
    synced(data,body);A.classList.remove('joining');net=data;anchor=performance.now();s=data.me;
+   D.setCoffeeContext(isHall()?net.play:null,refreshCoffee);
    if(delta>0)setTimeout(()=>coinFlight(delta),120);
    if(gaveNotice){const message=gaveNotice;gaveNotice='';setTimeout(()=>alertBox(message),160)}
    return true
-  }catch(e){connectionIssue(e,x);return false}
-  finally{progress.remove();busy=false;A.classList.remove('syncing')}
+  }catch(e){
+   try{
+    if(motion.moved)view.garden(s);
+    if(motion.split&&current())view.observe(livePlant(current()))
+   }finally{connectionIssue(e,x)}
+   return false
+  }finally{delete A.dataset.preview;progress.remove();busy=false;A.classList.remove('syncing')}
+ }
+ let coffeeQueued=0;
+ function refreshCoffee(){
+  clearTimeout(coffeeQueued);
+  if(!isHall())return;
+  if(busy||wetDesk?.pending){coffeeQueued=setTimeout(refreshCoffee,300);return}
+  const focus=s.focus,amount=s.cash;
+  request({op:'join'}).then(ok=>{
+   if(!ok)return;
+   s.focus=G.by(s,focus)?focus:0;
+   const el=A.querySelector('.coinPill');
+   if(el){
+    el.setAttribute('aria-label','商城 · '+s.cash+' 金幣');
+    el.innerHTML=Wharf.cash(s.cash.toLocaleString('zh-TW'))+'<span class="shopHint">商店</span>'
+   }
+   if(s.cash>amount)coinFlight(s.cash-amount)
+  })
  }
  function followGardenLink(){
   if(!routeAfterJoin||!net||wetDesk||showingSeed())return;
@@ -1533,6 +1598,41 @@ async function startGardenApp(){
   if(!await request(command))return;
   s.focus=focus;done()
  }
+ // Let the player keep tapping the same pot while a save is in flight.
+ // Only relative adjustments can be combined. A failed write cancels the rest.
+ let nudging=null;
+ function queueNudge(dir){
+  const job=nudging;
+  if(!['up','down','left','right','turn','center'].includes(dir))return;
+  if(job.waiting.length>=64){$('gardenProgress').querySelector('strong').textContent='正在存放位置，請稍候';return}
+  job.waiting.push(dir);
+  const draft=job.motion.draft;
+  if(!draft)return;
+  G.adjust(G.by(draft,job.id),dir);
+  if(!job.frame)job.frame=requestAnimationFrame(()=>{
+   job.frame=0;
+   if(nudging===job&&job.motion.draft===draft&&A.dataset.preview==='move'){
+    view.garden(draft);
+    A.dataset.steps=String(job.waiting.length)
+   }
+  })
+ }
+ async function nudgeGarden(first){
+  if(!source||nudging)return;
+  const job=nudging={id:source,waiting:[],frame:0,finish:false};
+  try{
+   let steps=[first];
+   while(steps.length){
+    job.motion={waiting:job.waiting};
+    const focus=s.focus;
+    const ok=await request({op:'adjust',id:job.id,action:steps.join(',')},job.motion);
+    cancelAnimationFrame(job.frame);job.frame=0;
+    if(!ok)return;
+    s.focus=focus;steps=job.waiting.splice(0,16)
+   }
+   if(job.finish)home();else makeHome()
+  }finally{cancelAnimationFrame(job.frame);delete A.dataset.steps;nudging=null}
+ }
  function onlineLayout(a,v){
   const n=Number(v),p=current(),id=p?.id;
   switch(a){
@@ -1553,7 +1653,7 @@ async function startGardenApp(){
    }
    case 'shelve':if(id)arrangeGarden({op:'shelve',id});return true;
    case 'displayPot':arrangeGarden({op:'display',id:n});return true;
-   case 'nudge':arrangeGarden({op:'adjust',id:source,action:v},()=>makeHome());return true;
+   case 'nudge':nudgeGarden(v);return true;
    case 'paint':if(!id)return true;if(p.style)shop();else arrangeGarden({op:'paint',id},()=>work('grow'));return true;
    case 'roof':arrangeGarden({op:'roof'},()=>{dismiss();makeHome()});return true;
    case 'build':

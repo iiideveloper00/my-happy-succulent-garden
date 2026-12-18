@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="garden_green">#183F35</color>
+    <style name="GardenTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/garden_green</item>
+        <item name="android:statusBarColor">@color/garden_green</item>
+        <item name="android:navigationBarColor">@color/garden_green</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">#E9CF94</item>
+    </style>
+</resources>

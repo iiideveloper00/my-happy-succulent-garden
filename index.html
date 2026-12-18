@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-Hant-TW"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'sha256-jsJMCkVOAGOzKWO2TsiFOr8aFm3HCMvE3xKryqGlsSg=' 'sha256-6Jb9AkaVi/HTmq9Oy64fCATX7M44RYc3+VOQZP7eHik=' 'sha256-+lXAMoHmaYvdEhnO09HO4sVY5e/hLNtf7wwAilPzzCA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'sha256-K7t74qdK2k1Pb3ovBAyvXNswUnqaN0AQE8B7oGcYrKY=' 'sha256-7LJ0feMkaRT6vBZDat2oXo4OWBlrQ9RDXtEdqTEtivE=' 'sha256-wOmWz/XcR0jitYGpVt1eMp1bDJiFcaMDQEgOr2c04pA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#245946"><title>我的開心多肉園</title>
 <meta name="description" content="佈置自己的 3D 多肉花園。從葉插、砍頭到群生，養出獨一無二的收藏，和親友交換盆栽。">
 <meta name="apple-mobile-web-app-title" content="我的開心多肉園">
@@ -120,10 +120,56 @@ html.stillGarden *,html.stillGarden *:before,html.stillGarden *:after{animation-
 #doorSheet button{border-radius:0;box-shadow:none;min-width:0}
 #doorSheet .doorClose{min-width:44px}
 #doorSheet #ownRescue{width:100%;box-sizing:border-box;padding:13px;font:600 16px/1.5 monospace;border:1px solid #c5ad85;background:white;color:var(--pine);border-radius:10px;resize:none;user-select:text;overflow-wrap:anywhere}
+
+/* The coffee counter also works from the small entrance, before WebGL loads. */
+#entryHall .hallTop .hallCup{margin-left:auto;margin-right:8px;padding:0 11px;color:#68422d}
+#entryHall .hallTop .hallCup svg{width:18px}
+#doorSheet:has(.cupPage){max-width:min(400px,calc(100vw - 24px));padding:0;border:1px solid #f5e4c6;background:#fcf7ed;color:#264d3e}
+#doorSheet:has(.cupPage)>header{margin:0;position:sticky;top:0;z-index:2;border-radius:0;padding-left:17px;background:#1e493d}
+#doorSheet:has(.cupPage) h2{font-size:clamp(17px,4.85vw,20px);letter-spacing:.04em}
+#doorSheet .cupPage{padding:0 clamp(14px,4.8vw,22px) 17px;text-align:center;overflow:hidden}
+#doorSheet .cupStill{position:relative;margin:0 calc(-1 * clamp(14px,4.8vw,22px));isolation:isolate;display:grid;justify-items:center;padding:8px 0 2px;background:radial-gradient(ellipse at 53% 35%,#fffaf1,#f4e3beaa 58%,transparent 80%),linear-gradient(134deg,#b9caaf8a 4%,#f5efd850 40%,transparent 40% 55%,#e8ce9e5e 55%,transparent 83%)}
+#doorSheet .cupStill:before{position:absolute;content:"";bottom:4%;width:57%;height:15%;border-radius:50%;background:radial-gradient(ellipse,#57351552,transparent 67%);z-index:-1}
+#doorSheet .cupStill img{display:block;width:min(61vw,246px);height:clamp(113px,30dvh,225px);object-fit:contain;filter:drop-shadow(0 5px 4px #5d340935)}
+#doorSheet .cupThanks{font:600 clamp(15px,4.6vw,18px)/1.55 var(--display);letter-spacing:.045em;color:#244a3e;margin:8px 0 20px;text-wrap:balance}
+#doorSheet .cupLabel{display:flex;justify-content:space-between;align-items:baseline;font:600 15px/1.4 var(--display);letter-spacing:.06em;color:#5b422e}
+#doorSheet .cupLabel span+span{font:500 12px/1.4 var(--reading);color:#74604a}
+#doorSheet .cupPrices{display:flex;gap:7px;margin:8px 0 12px}
+#doorSheet .cupPrices button{min-height:47px;border:1px solid #b69c74;border-radius:12px;background:#fffdf8;font:600 clamp(15px,4.2vw,17px)/1.2 var(--reading);font-variant-numeric:tabular-nums;color:#543c27}
+#doorSheet .cupPrices button[aria-pressed=true]{background:#214e42;color:#fff6da;border:1px solid #214e42;box-shadow:inset 0 0 0 3px #214e42,inset 0 0 0 4px #f8db9288}
+#doorSheet .cupStory{margin:0 auto 19px;font-size:clamp(13px,3.9vw,15px);line-height:1.75;letter-spacing:.01em;color:#4d5848;text-wrap:balance}
+#doorSheet .cupThanks{margin:12px auto 6px;font-size:clamp(17px,4.95vw,21px)}
+#doorSheet .cupPage [hidden]{display:none!important}
+#doorSheet .cupPrices button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex:1;min-width:0;padding:6px 4px;font-size:clamp(14px,4.4vw,17px)}
+#doorSheet .cupPrices button small{font:500 12px/1.3 var(--reading);display:block;color:inherit;margin:0 auto 3px}
+#doorSheet .cupPrices button[aria-disabled=true]{opacity:.68}
+#doorSheet .cupPage .doorSoft{width:100%;margin:4px auto 0;border:0;box-shadow:none;background:transparent}
+#doorSheet .cupPage .doorMain{font-family:var(--reading)}
+.cupSurprise{position:fixed;z-index:135;left:50%;top:45%;transform:translate(-50%,-50%);width:min(84vw,296px);box-sizing:border-box;background:radial-gradient(ellipse at 50% 0,#31614e,#173b32);border:1px solid #fee9b8;border-radius:22px;box-shadow:0 18px 66px #192b21aa,inset 0 0 0 5px #244a3e,inset 0 0 0 6px #cfaf6e99;display:grid;place-items:center;text-align:center;padding:18px;gap:7px;color:#fff6df;font:600 19px/1.45 var(--display);pointer-events:none}
+.cupSurprise div{color:#f4d694;font-size:28px}
+.cupSurprise strong{color:#ffdd98;font:600 24px/1.45 var(--display)}
+.cupSurprise small{font:500 14px/1.6 var(--reading);color:#fffbef}
+@media (prefers-reduced-motion:no-preference){html:not(.stillGarden) .cupSurprise{animation:bloomThanks .38s ease-out both}}
+@keyframes bloomThanks{from{opacity:0;transform:translate(-50%,-42%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#doorSheet .coffeeState{margin:14px auto 6px;font-size:14px;color:#795028}
+#doorSheet .cupPage .doorMain{margin:10px 0 0;border-radius:12px}
+#doorSheet .cupPage button:focus-visible{outline:2px solid #a36f2e;outline-offset:2px}
+@media(max-height:670px){
+ #doorSheet .cupStill img{height:clamp(80px,23dvh,138px)}
+ #doorSheet .cupThanks{margin:3px 0 10px}
+ #doorSheet .cupPrices{margin:5px 0 9px}
+ #doorSheet .cupPage{padding-bottom:12px}
+ #doorSheet .coffeeState{margin-top:9px}
+}
+@media(max-width:359px){
+ #doorSheet .cupThanks{font-size:14px;letter-spacing:.015em}
+ #doorSheet .cupStory{line-height:1.55;font-size:13px;margin-bottom:11px}
+ #entryHall .hallTop .hallCup{margin-right:6px;padding-inline:9px}
+}
 </style></head>
 <body><div id="entryHall" class="sunroom">
  <div class="hallArt"></div><div class="hallLight"></div>
- <header class="hallTop"><button data-door="recover"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="M11.5 11.5L21 2m-4 4 3 3m-6 0 2 2"/></svg>接回花園</button><button data-door="options" aria-label="畫質、聲音及動態設定"><svg viewBox="0 0 24 24"><path d="M2 5h6m4 0h10M2 12h12m4 0h4M2 19h3m4 0h13"/><circle cx="10" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="19" r="2"/></svg></button></header>
+ <header class="hallTop"><button data-door="recover"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="M11.5 11.5L21 2m-4 4 3 3m-6 0 2 2"/></svg>接回花園</button><button type="button" class="hallCup" data-door="coffee" aria-label="贈送開發者一杯咖啡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2.5a2.75 2.75 0 0 1 0 5.5H17M2 22h17M7 6C5 4 9 3 7 1M12 6c-2-2 2-3 0-5"/></svg>送咖啡</button><button data-door="options" aria-label="畫質、聲音及動態設定"><svg viewBox="0 0 24 24"><path d="M2 5h6m4 0h10M2 12h12m4 0h4M2 19h3m4 0h13"/><circle cx="10" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="19" r="2"/></svg></button></header>
  <div class="hallWordmark"><h1><span>我的</span>開心多肉園</h1><i aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M1 18Q30 24 44 4Q29 3 29 17M30 17Q14 3 12 9Q20 21 30 17Q44 22 59 18M30 17Q38 8 51 10Q47 17 30 17Z"/></svg></i></div>
  <button type="button" class="hallPlant" aria-label="進入我的花園" data-door="garden" aria-describedby="hallHint"><img alt="" draggable="false" fetchpriority="high" hidden></button>
  <span id="hallHint" hidden>左右滑動換封面，點盆栽進入花園</span>
@@ -181,6 +227,134 @@ const GardenDoor=(()=>{
   if(!sheet.open)sheet.showModal();sheet.scrollTop=0
  }
  const line=(a,t)=>'<div class="doorLine"><b>'+a+'</b><small>'+t+'</small></div>';
+  // The entrance is also available without a renderer, a login or Google Play.
+ // Purchase credentials never cross the message channel. A message can request
+ // a fresh room snapshot, but cannot supply a balance or a reward.
+ const coffeeIds=['garden_coffee_30','garden_coffee_60','garden_coffee_100'];
+ const coffeeSizes=['小杯','中杯','大杯'];
+ const coffeeWords={
+  loading:'正在查看 Google Play…',unavailable:'Google Play 暫未提供咖啡選項',
+  disconnected:'暫時連不上 Google Play',inPlay:'請在 Google Play 確認金額',
+  checking:'正在核對訂單，請勿重複付款',pending:'Google Play 處理中，請勿重複付款',
+  otherGarden:'請用購買時的花園接回訂單',cancelled:'已取消，沒有扣款',
+  retry:'訂單待確認，請勿重複付款',finishing:'已收到心意，正在完成訂單',saved:'謝謝你的支持！'
+ };
+ const bridge=window.GardenPlay,coffeeShown=new Set();
+ let coffeeIndex=0,coffeeOwner='',coffeeSync=null,coffeeState='',coffeeRows=[],coffeeReady=false;
+ let coffeeRefresh=null,coffeeTimer=0;
+ function playMessage(op,sku){
+  if(!bridge||!coffeeOwner)return false;
+  try{bridge.postMessage(JSON.stringify({op,account:coffeeOwner,sku}));return true}catch{return false}
+ }
+ function requestPlay(){
+  if(!coffeeOwner||!bridge)return;
+  clearTimeout(coffeeTimer);coffeeReady=false;coffeeRows=[];coffeeState='loading';
+  if(!playMessage('prepare'))coffeeState='unavailable';
+  coffeeTimer=setTimeout(()=>{
+   if(coffeeState==='loading'){coffeeState='disconnected';coffeeRefresh?.()}
+  },11000);
+  coffeeRefresh?.()
+ }
+ function setCoffeeContext(details,refresh){
+  const current=/^[a-f0-9]{64}$/.test(details?.account)?details.account:'';
+  coffeeSync=refresh;
+  if(current!==coffeeOwner){
+   if(coffeeOwner)playMessage('leave');
+   coffeeOwner=current;coffeeRows=[];coffeeReady=false;coffeeState='';
+   if(current)requestPlay();else coffeeRefresh?.()
+  }
+  const prize=details?.thanks;
+  if(!/^[a-f0-9]{24}$/.test(prize?.id)||!Number.isSafeInteger(prize.coins)||prize.coins<=0)return;
+  const key='garden.thanks.v1.'+prize.id;
+  if(coffeeShown.has(key)||read(key))return;
+  coffeeShown.add(key);store(key,'1');
+  setTimeout(()=>{
+   if(!hall.hidden||sheet.hasAttribute('data-required')||current!==coffeeOwner)return;
+   const el=document.createElement('div');
+   el.className='cupSurprise';el.setAttribute('role','status');
+   el.innerHTML='<div aria-hidden="true">✦</div><b>爆擊獎勵</b><strong>＋'+prize.coins.toLocaleString('zh-TW')+' 遊戲幣</strong><small>謝謝你，陪花園一起長大。</small>';
+   (sheet.open?sheet:game).appendChild(el);
+   el.addEventListener('click',()=>el.remove(),{once:true});
+   setTimeout(()=>el.remove(),4500)
+  },340)
+ }
+ if(bridge)bridge.onmessage=e=>{
+  let data;try{data=JSON.parse(e.data)}catch{return}
+  if(!coffeeOwner||data?.account!==coffeeOwner)return;
+  if(data.state==='catalog'){
+   if(!Array.isArray(data.rows))return;
+   coffeeRows=data.rows.filter(o=>coffeeIds.includes(o?.sku)&&Number.isInteger(o.price)&&o.price>0&&o.price<=100);
+   if(!coffeeRows.some(o=>o.sku===coffeeIds[coffeeIndex]))coffeeIndex=Math.max(0,coffeeIds.indexOf(coffeeRows[0]?.sku));
+   if(coffeeState==='loading'&&coffeeReady)coffeeState=''
+  }else if(data.state==='ready'){
+   coffeeReady=true;
+   if(coffeeRows.length&&['loading','otherGarden','pending','disconnected'].includes(coffeeState))coffeeState=''
+  }else if(Object.hasOwn(coffeeWords,data.state)){
+   coffeeState=data.state;
+   if(['checking','pending','inPlay','retry','otherGarden','finishing','disconnected','unavailable'].includes(coffeeState))coffeeReady=false;
+   if(coffeeState==='saved'||coffeeState==='cancelled')coffeeReady=true;
+   if(coffeeState==='saved'||coffeeState==='finishing')coffeeSync?.()
+  }else return;
+  coffeeRefresh?.()
+ };
+ function coffee(){
+  const inGarden=hall.hidden;
+  if(coffeeState==='saved'){coffeeState='';coffeeRows=[];coffeeReady=false}
+  panel('贈送開發者一杯咖啡',`<section class="cupPage" aria-label="自由支持">
+   <div class="cupStill"><img alt="青釉拿鐵和一盆小石蓮" src="artwork/coffee.webp"></div>
+   <p class="cupThanks">免費遊玩，自由支持</p>
+   <p class="cupStory">請開發者喝杯咖啡，支持花園持續更新。<br>不贊助，也能享受完整的種植樂趣。</p>
+   <div id="coffeeOptions" hidden>
+    <div class="cupLabel"><span>一杯心意</span><span>Google Play · 單次付款</span></div>
+    <div class="cupPrices" role="group" aria-label="選擇咖啡金額">${coffeeSizes.map((s,i)=>`<button type="button" data-cup="${i}" aria-pressed="false"><small>${s}</small><b></b></button>`).join('')}</div>
+   </div>
+   <div class="coffeeState" role="status" aria-live="polite"></div>
+   <button class="doorMain" id="cupPay" type="button" hidden></button>
+   <button class="doorMain" id="cupBack" data-door="cancel" type="button">${inGarden?'回到花園':'回到首頁'}</button>
+  </section>`);
+  const section=sheet.querySelector('.cupPage'),back=by('cupBack'),pay=by('cupPay');
+  const status=sheet.querySelector('.coffeeState');
+  let action='';
+  function update(){
+   if(!section.isConnected)return;
+   const enabled=!!(coffeeOwner&&bridge);
+   const locked=['checking','inPlay','pending','retry','otherGarden','finishing'].includes(coffeeState);
+   const prices=!!coffeeRows.length&&enabled&&coffeeState!=='unavailable'&&coffeeState!=='saved';
+   by('coffeeOptions').hidden=!prices;
+   for(const el of section.querySelectorAll('[data-cup]')){
+    const i=Number(el.dataset.cup),row=coffeeRows.find(o=>o.sku===coffeeIds[i]);
+    el.hidden=!row;
+    if(row)el.querySelector('b').textContent='NT$'+row.price;
+    el.setAttribute('aria-pressed',i===coffeeIndex?'true':'false');
+    el.setAttribute('aria-disabled',locked?'true':'false')
+   }
+   const selected=coffeeRows.find(o=>o.sku===coffeeIds[coffeeIndex]);
+   const canPay=prices&&selected&&coffeeReady&&!locked;
+   const retry=enabled&&['disconnected','retry','pending','finishing','unavailable'].includes(coffeeState);
+   action=canPay?'buy':retry?'check':'';
+   pay.hidden=!action;
+   pay.textContent=canPay?'用 Google Play 贊助 NT$'+selected.price:retry?'重新確認':'';
+   back.className=action?'doorSoft':'doorMain';
+   status.textContent=enabled?(coffeeWords[coffeeState]||'由 Google Play 確認，不會自動續訂。'):
+    bridge&&!inGarden?'在「我的花園」選單查看贊助狀態':'Google Play 贊助尚未開放';
+  }
+  for(const el of section.querySelectorAll('[data-cup]'))el.onclick=()=>{
+   if(el.getAttribute('aria-disabled')==='true'||el.hidden)return;
+   coffeeIndex=Number(el.dataset.cup);update()
+  };
+  pay.onclick=()=>{
+   if(action==='check'){requestPlay();return}
+   if(action!=='buy'||!coffeeReady||!coffeeOwner)return;
+   coffeeState='inPlay';coffeeReady=false;
+   if(!playMessage('buy',coffeeIds[coffeeIndex]))coffeeState='disconnected';
+   update()
+  };
+  coffeeRefresh=update;
+  if(coffeeOwner&&bridge&&!coffeeState&&!coffeeRows.length)requestPlay();
+  update()
+ }
+ sheet.addEventListener('close',()=>{if(!sheet.open)coffeeRefresh=null});
+
  function options(){
   const toggle=(key,t,on)=>'<label class="doorToggle">'+t+'<input type="checkbox" data-opt="'+key+'" '+(on?'checked':'')+'></label>';
   const before=prefs.quality;
@@ -192,7 +366,7 @@ const GardenDoor=(()=>{
   activeOptions=before
  }
  function modes(){
-  panel('挑一處栽培',line('我的花園　10×','連線存檔，最多 80 位園主。育苗、收藏，也能到市集交易。')+line('好友房　10×','建立或加入親友專屬花園，最多 32 位園主。每個房號各有一份進度。')+line('新手村　100×','跟著四個小任務照顧多肉，進度留在這個瀏覽器，沒有商城。')+'<p>三種進度與金幣分開。左右滑動換封面，點盆栽就進園。封面不影響隨機贈苗。</p>'+action('viewer','3D 賞株')+action('twod','改用輕量花園')+action('cancel','知道了',true))
+  panel('挑一處栽培',line('我的花園　10×','連線存檔，最多 80 位園主。育苗、收藏、批發回收與拍賣。')+line('好友房　10×','建立或加入親友專屬花園，最多 32 位園主。每個房號各有一份進度。')+line('新手村　100×','跟著四個小任務照顧多肉，進度留在這個瀏覽器，沒有商城。')+'<p>三種進度與金幣分開。左右滑動換封面，點盆栽就進園。封面不影響隨機贈苗。</p>'+action('viewer','3D 賞株')+action('twod','改用輕量花園')+action('cancel','知道了',true))
  }
  function supported(){
   try{
@@ -253,8 +427,8 @@ const GardenDoor=(()=>{
   };
   if(previewOnly)return ready();
   const bundle=document.createElement('script');
-  if(forceLite){bundle.src='care.js?v=fa55c03281e6698b';bundle.integrity='sha256-+lXAMoHmaYvdEhnO09HO4sVY5e/hLNtf7wwAilPzzCA='}
-  else{bundle.src='garden.js?v=e896fd0246958bf1';bundle.integrity='sha256-6Jb9AkaVi/HTmq9Oy64fCATX7M44RYc3+VOQZP7eHik='}
+  if(forceLite){bundle.src='care.js?v=c0e996cff5dc4748';bundle.integrity='sha256-wOmWz/XcR0jitYGpVt1eMp1bDJiFcaMDQEgOr2c04pA='}
+  else{bundle.src='garden.js?v=ecb2747de3246914';bundle.integrity='sha256-7LJ0feMkaRT6vBZDat2oXo4OWBlrQ9RDXtEdqTEtivE='}
   bundle.crossOrigin='anonymous';
   bundle.onerror=()=>{bundle.remove();failure('load')};
   bundle.onload=ready;
@@ -433,6 +607,7 @@ const GardenDoor=(()=>{
   e.preventDefault();e.stopPropagation();
   if(node===plant&&noTap&&e.detail!==0)return;
   if(a==='modes')modes();
+  else if(a==='coffee')coffee();
   else if(a==='cancel')sheet.close();
   else if(a==='options')options();
   else if(a==='recover')recovery();
@@ -461,12 +636,12 @@ const GardenDoor=(()=>{
   else if(invite&&!resume)launch('room',params.has('lite'));
   else if(['room','garden'].includes(resume))launch(resume,params.has('lite'),resume==='garden'?'PUBLIC':invite&&roomMemo(invite).joined?invite:'');
   else if(params.has('friends'))launch('room');
-  else coverShelf()
+  else{coverShelf();if(params.has('coffee'))coffee()}
  }
  queueMicrotask(init);
  function activeRoom(r){
   if(r==='PUBLIC'||roomOK(r)){room=r;target=r==='PUBLIC'?'garden':'room'}
  }
- return {activeRoom,get entry(){return target},get destination(){return room},get lite(){return lite},invite,roomOK,params,read,store,parse,quality,reduced,prefs,vibrate,roomMemo,resumeKey,options,post,ensure,passkeyReady,keyProof,failure,onCanvas,reflect,show:panel}
+ return {activeRoom,setCoffeeContext,get entry(){return target},get destination(){return room},get lite(){return lite},invite,roomOK,params,read,store,parse,quality,reduced,prefs,vibrate,roomMemo,resumeKey,options,post,ensure,passkeyReady,keyProof,failure,onCanvas,reflect,show:panel}
 })();
 </script></body></html>

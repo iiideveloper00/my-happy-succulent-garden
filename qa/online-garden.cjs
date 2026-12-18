@@ -42,7 +42,9 @@ async function verify(b,width,height){
   await tap('slot',7);assert.equal(g.me.plants[0].slot,7);await shot('garden');
   await tap('slot',7);await tap('nameCard');await p.locator('#nick').fill('朝露');await tap('rename');assert.equal(g.me.plants[0].given,'朝露');
   await tap('home');await tap('quietMenu');await shot('menu');await tap('info');await shot('help');await tap('close');
-  await tap('quietMenu');await tap('friends');await p.locator('.marketTabs').waitFor();await shot('market');
+  await tap('quietMenu');await tap('friends');await p.locator('.socialLedger').waitFor();await shot('friends');
+  assert.equal(await select('pick').count(),0);await tap('close');await tap('shop');await p.locator('.marketTabs').waitFor();
+  await tap('closedMarket');assert.equal(await p.locator('.marketPause h3').innerText(),'尚未開放，敬請期待');await shot('market');
   await tap('auction');await shot('auction');await tap('records');await shot('registry');await tap('close');
   await gate('?start&water');await g.enter();await p.locator('[data-water-id="1"]').waitFor();
   assert.equal(g.me.plants[0].origin,first.origin);assert.equal(g.me.plants[0].given,'朝露');await shot('water');

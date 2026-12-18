@@ -11,7 +11,7 @@
    ${isHall()?btn('pals','👥 好友清單'):''}
    ${available?btn('guestChoose','＋ 邀一位鄰居'):net.count===1?'<p>等親友加入同一個房間後，按更新就能邀請。</p>':''}
    ${entries?'<h3>收到的邀請</h3>'+entries:'<p>目前沒有待回覆的邀請。</p>'}
-   ${btn('guestRefresh','↻ 更新拜訪')}${btn('guestBack','🤝 回市集')}
+   ${btn('guestRefresh','↻ 更新拜訪')}${btn('guestBack',isHall()?'回好友頁':'🤝 回市集')}
    <small>一張邀請限用一次，一個遊戲日後失效。只有被指定的人看得到這張邀請。</small></div>`)
  }
  function guestChoose(){

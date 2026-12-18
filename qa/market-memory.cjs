@@ -1,18 +1,18 @@
 const {readFileSync}=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),G=require('../src/model.js');
 const assert=require('node:assert/strict');
 // Run the real request handler with a private, in-memory object store. Never connects to a live room.
-function marketHarness({random=[],legacyGarden,existingFive=false,model=G}={}){
- const files=new Map(),stats={reads:0,writes:0,collisions:0};
+function marketHarness({random=[],legacyGarden,existingFive=false,model=G,play,delay=0}={}){
+ const files=new Map(),stats={reads:0,lists:0,writes:0,collisions:0};
  if(legacyGarden){
   const room='0123456789',secret=crypto.createHash('sha256').update('local-qa-only-1').digest('hex');
   const key=crypto.createHash('sha256').update(room+secret).digest('hex');
   const db={room,epoch:1800000000000,members:{[key]:structuredClone(legacyGarden)}};
   files.set('garden-v2/'+room+'/1.json',JSON.stringify(db))
  }
- const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ const tick=()=>new Promise(resolve=>delay?setTimeout(resolve,delay):setImmediate(resolve));
  let clock=1800000000000;
  const store={
-  async list({prefix,cursor,limit}){
+  async list({prefix,cursor,limit}){stats.lists++;
    await tick();
    const keys=[...files.keys()].filter(k=>k.startsWith(prefix)),i=Number(cursor)||0;
    return {blobs:keys.slice(i,i+limit).map(pathname=>({pathname})),cursor:i+limit<keys.length?String(i+limit):undefined}
@@ -48,6 +48,8 @@ function marketHarness({random=[],legacyGarden,existingFive=false,model=G}={}){
  }
  const context=vm.createContext({module:mod,exports:mod.exports,Response,Date:MockDate,console,require(name){
    if(name==='@vercel/blob')return store;
+   if(name==='../lib/rooms.js')return require('../lib/rooms.js');
+   if(name==='../lib/play.js')return {service:play||require('../lib/play.js').createPlay({active:()=>false})};
    if(name==='node:crypto')return crypto;
    if(name==='../lib/model.js')return engine;
    if(name==='../lib/keepers.js')return require('../lib/keepers.js');
@@ -63,7 +65,7 @@ function marketHarness({random=[],legacyGarden,existingFive=false,model=G}={}){
   const response={setHeader(k,v){out[k]=v},status(status){out.code=status;return this},json(value){out.json=JSON.parse(JSON.stringify(value))}};
   await handle(request,response);
   assert.equal(out['Cache-Control'],'private, no-store');
-  if(out.code===200&&!['session','peek','checkGarden','keyBegin'].includes(body.op)){assert(model.valid(out.json.me),'invalid player snapshot');assert.equal(out.json.me.roomOnly,true)}
+  if(out.code===200&&!['session','peek','checkGarden','keyBegin','playPurchase'].includes(body.op)){assert(model.valid(out.json.me),'invalid player snapshot');assert.equal(out.json.me.roomOnly,true)}
   return out
  }
  const jar=new Map();

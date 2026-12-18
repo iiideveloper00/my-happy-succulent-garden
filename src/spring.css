@@ -7,8 +7,14 @@
 #doorSheet button{border-radius:0;box-shadow:none;min-width:0}
 #doorSheet .doorClose{min-width:44px}
 #doorSheet #ownRescue{width:100%;box-sizing:border-box;padding:13px;font:600 16px/1.5 monospace;border:1px solid #c5ad85;background:white;color:var(--pine);border-radius:10px;resize:none;user-select:text;overflow-wrap:anywhere}
-#game.porch a.showcaseExit{position:absolute;top:max(10px,var(--brow));left:10px;background:#fff9e7d9;border-radius:28px;display:flex;align-items:center;min-height:44px;font:500 14px var(--reading);padding:0 14px;color:var(--pine);text-decoration:none}
-#game.porch .porchBackup img{width:100%;height:100%;object-fit:contain}
+#doorSheet .coverStudy{text-align:center;padding-top:10px}
+#doorSheet .coverStudy canvas{display:block;position:static;inset:auto;width:100%;height:clamp(138px,46dvh,335px);touch-action:none;cursor:grab;border-radius:14px;background:radial-gradient(ellipse at 56% 31%,#fff9df,#ede7ce 75%,#d2d5b9)}
+#doorSheet .coverStudy canvas:active{cursor:grabbing}
+#doorSheet .coverStudy div{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;margin:12px 0;min-height:76px}
+#doorSheet .coverStudy button{min-width:46px;min-height:46px;color:var(--pine)}
+#doorSheet .coverStudy b{display:block;font:600 21px/1.38 var(--display);letter-spacing:.1em;color:var(--pine)}
+#doorSheet .coverStudy i{display:block;font:italic 15px/1.3 Georgia,serif;overflow-wrap:anywhere}
+#doorSheet .coverStudy small{font-size:14px;color:#655337}
 #game[data-sync=offline] .quietMore:after{content:'待同步';font:600 12px var(--reading);position:absolute;right:5px;top:48px;padding:4px 7px;border-radius:9px;background:#fff0cb;color:#92362c}
 #modal .keepLine{display:grid;grid-template-columns:auto auto;gap:9px;padding:7px 0}
 #modal .keepLine button{display:flex;gap:6px;min-height:45px;font:600 14px var(--reading);margin:0;border:1px solid #c2ae8c;border-radius:12px;background:var(--paper);color:var(--pine);box-shadow:none}

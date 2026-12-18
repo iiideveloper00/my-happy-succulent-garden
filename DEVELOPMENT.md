@@ -27,11 +27,16 @@ git diff --exit-code -- index.html garden.js care.js
 ```sh
 node qa/run-ux.cjs
 node qa/run-ux.cjs basket shelf-flow
+node qa/run-ux.cjs cover
+node qa/cover.cjs --edge
+node qa/cover.cjs --webkit
 node qa/online-garden.cjs --edge
 node qa/endurance.cjs
 ```
 
 第一行依序跑全部情境，第二行只跑購物與搬盆。Edge 指令使用 Windows 安裝位置。最後一行持續 30 分鐘，反覆進出工作室、澆水、巡園、商店與架位預覽，取樣垃圾回收後的 JavaScript 記憶體與 WebGL 物件數。加 `--short` 可做 50 秒快速檢查。
+
+[首頁測試](qa/cover.cjs)會比對六張封面、按鍵與滑動、窄螢幕版面、快速連按、載圖失敗、3D 賞株、回首頁，以及從不同入口進同一份存檔。預設 Chrome。Edge 和 WebKit 可分開執行。Chrome、Edge 使用模擬觸控拖曳，WebKit 使用滑鼠拖曳和觸控點按。Windows WebKit 測試需要已安裝的 Playwright WebKit，不能替代 iPhone 實機。
 
 [瀏覽器攔截器](qa/online-harness.cjs)只允許指定的靜態檔案與隔離 API。預設使用測試網域，`--site` 使用既有測試站靜態檔，核對入口雜湊，所有市場 POST 仍留在本機記憶體。通行密鑰測試固定用測試網域及虛擬驗證器。測試輸出放在 `qa/`，供參考的固定畫面另存於 `evidence/`。
 

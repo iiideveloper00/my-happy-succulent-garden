@@ -9,7 +9,7 @@ const GardenDoor=(()=>{
  const roomOK=room=>typeof room==='string'&&/^[A-F0-9]{10}$/.test(room);
  const pickRoom=new URLSearchParams(location.hash.slice(1)).get('room')?.toUpperCase();
  const invite=roomOK(pickRoom)?pickRoom:'';
- let target='',room='',lite=false,starting=false,loaded=false,timer,activeOptions=null;
+ let target='',room='',lite=false,starting=false,loaded=false,previewOnly=false,timer,activeOptions=null;
  const action=(a,t,main=false)=>'<button type="button" class="'+(main?'doorMain':'doorSoft')+'" data-door="'+a+'">'+t+'</button>';
  const nav=(url,t)=>'<a class="doorSoft" href="'+url+'">'+t+'</a>';
  const home=nav('?welcome','回到首頁');
@@ -44,7 +44,7 @@ const GardenDoor=(()=>{
   activeOptions=before
  }
  function modes(){
-  panel('挑一處栽培',line('我的花園　10×','連線存檔，最多 80 位園主。育苗、收藏，也能到市集交易。')+line('好友房　10×','建立或加入親友專屬花園，最多 32 位園主。每個房號各有一份進度。')+line('新手村　100×','跟著四個小任務照顧多肉，進度留在這個瀏覽器，沒有商城。')+'<p>三種進度與金幣分開。點首頁的多肉，可以轉動賞株。</p>'+action('twod','改用輕量花園')+action('cancel','知道了',true))
+  panel('挑一處栽培',line('我的花園　10×','連線存檔，最多 80 位園主。育苗、收藏，也能到市集交易。')+line('好友房　10×','建立或加入親友專屬花園，最多 32 位園主。每個房號各有一份進度。')+line('新手村　100×','跟著四個小任務照顧多肉，進度留在這個瀏覽器，沒有商城。')+'<p>三種進度與金幣分開。左右滑動換封面，點盆栽就進園。封面不影響隨機贈苗。</p>'+action('viewer','3D 賞株')+action('twod','改用輕量花園')+action('cancel','知道了',true))
  }
  function supported(){
   try{
@@ -56,6 +56,11 @@ const GardenDoor=(()=>{
  }
  function failure(kind='graphics'){
   clearTimeout(timer);wait.hidden=true;starting=false;
+  if(target==='viewer'){
+   target='';
+   panel('暫時看不到 3D','<p>確認連線和瀏覽器的 WebGL 設定後，可以再試一次。</p>'+action('viewer','再試一次')+action('cancel','回到封面',true));
+   return
+  }
   const lesson=['lesson','village'].includes(target);
   const message=kind==='load'?['花園沒有載完','網路可能暫時中斷。檢查連線後再載入，不必清除瀏覽器資料。']:
    kind==='lost'?['畫面暫時中斷','瀏覽器中斷了 3D 顯示。重新開啟會核對已儲存的進度，沒有再送一次操作。']:
@@ -71,7 +76,7 @@ const GardenDoor=(()=>{
   room=destination||'';target=to;lite=forceLite;
   if(sheet.open)sheet.close();delete sheet.dataset.required;
   if(!forceLite&&!supported())return failure();
-  if(loaded){
+  if(loaded&&(!previewOnly||forceLite)){
    // Discard stale renderer handlers after a lost context. Only a validated
    // room hint and mode may cross the reload. Never replay a command.
    const u=new URL(location.href);
@@ -81,16 +86,16 @@ const GardenDoor=(()=>{
    location.replace(u.href);return
   }
   starting=true;wait.hidden=false;wait.querySelector('b').textContent=forceLite?'打開照護簿':'載入溫室';
-  const bundle=document.createElement('script');
-  if(forceLite){bundle.src='/* LITE_URL */';bundle.integrity='/* LITE_SRI */'}
-  else{bundle.src='/* BUNDLE_URL */';bundle.integrity='/* BUNDLE_SRI */'}
-  bundle.crossOrigin='anonymous';
-  bundle.onerror=()=>{bundle.remove();failure('load')};
-  bundle.onload=async()=>{
+  const ready=async()=>{
    loaded=true;clearTimeout(timer);
    wait.querySelector('b').textContent='準備工作台';
    try{
     if(forceLite?typeof openLightGarden!=='function':typeof startGardenApp!=='function')return failure('load');
+    if(to==='viewer'){
+     previewOnly=true;starting=false;wait.hidden=true;
+     GardenGate.inspect(sheet,caption.textContent,covers.map(c=>c[1]));target='';return
+    }
+    previewOnly=false;
     game.hidden=false;hall.hidden=true;
     if(!['lesson','village'].includes(to)&&!params.has('market'))history.replaceState(null,'',location.pathname+'?start&market'+location.hash);
     if(forceLite)await openLightGarden(game,to,room);
@@ -98,6 +103,13 @@ const GardenDoor=(()=>{
     starting=false
    }catch(err){console.warn('Garden startup',err?.name);failure('load')}
   };
+  if(previewOnly)return ready();
+  const bundle=document.createElement('script');
+  if(forceLite){bundle.src='/* LITE_URL */';bundle.integrity='/* LITE_SRI */'}
+  else{bundle.src='/* BUNDLE_URL */';bundle.integrity='/* BUNDLE_SRI */'}
+  bundle.crossOrigin='anonymous';
+  bundle.onerror=()=>{bundle.remove();failure('load')};
+  bundle.onload=ready;
   timer=setTimeout(()=>{if(!loaded){bundle.onload=bundle.onerror=null;bundle.remove();failure('load')}},30000);
   document.head.appendChild(bundle)
  }
@@ -107,11 +119,91 @@ const GardenDoor=(()=>{
    if(canvas.isConnected){document.dispatchEvent(new Event('garden-interrupted'));failure('lost')}
   },{once:true})
  }
+ // Cover art is local decoration. It is never an input to a garden, a
+ // purchase, or the choice of a new player's first seedling.
+ const covers=[
+  ['moonstone','桃美人','粉色卵葉的小群生與山水瓷盆'],
+  ['paws','熊童子','帶著紅色小爪的絨葉與暖陶盆'],
+  ['windows','玉露','陽光穿過玉露的葉窗'],
+  ['paddles','唐印','成對展開的闊葉染上紅邊'],
+  ['pearls','佛珠','一串串圓葉垂過象牙色盆沿'],
+  ['nightrose','黑法師','枝頭上的深紫色蓮座']
+ ];
+ const coverKey='garden.cover.v1',plant=hall.querySelector('.hallPlant'),caption=by('hallQuote'),marks=by('hallFolio');
+ let coverShown=-1,coverWanted=-1,loadingCover,gesture,noTap=false;
+ function coverAt(index,step=0,backup=false){
+  const [name,title,alt]=backup?['rosette','石蓮','晨光下的石蓮與小側芽']:covers[index];
+  coverWanted=index;
+  // The previous image stays in place until the requested one is ready.
+  if(loadingCover){
+   loadingCover.onload=loadingCover.onerror=null;loadingCover.removeAttribute('src');loadingCover=null
+  }
+  if(index===coverShown&&plant.dataset.cover===name){plant.removeAttribute('aria-busy');return}
+  const shown=plant.querySelector('img');
+  const img=loadingCover=shown.hidden&&!shown.hasAttribute('src')?shown:new Image();
+  img.draggable=false;img.alt=alt;img.fetchPriority='high';
+  plant.setAttribute('aria-busy','true');
+  img.onload=()=>{
+   if(loadingCover!==img)return;
+   loadingCover=img.onload=img.onerror=null;
+   plant.removeAttribute('aria-busy');
+   if(img!==shown)shown.replaceWith(img);
+   img.hidden=false;plant.dataset.cover=name;coverShown=index;
+   const entry=hall.querySelector('.enter span').textContent;
+   plant.setAttribute('aria-label',title+'，'+entry);
+   caption.textContent=secure?title:'請連線到花園遊玩。';
+   marks.replaceChildren();
+   if(!backup&&secure){
+    for(const item of covers){
+     const mark=document.createElement('i');if(item===covers[index])mark.className='selected';marks.append(mark)
+    }
+    store(coverKey,name)
+   }
+   if(step&&!reduced()&&img.animate)img.animate([{opacity:.48,transform:'translateX('+step*9+'px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'})
+  };
+  img.onerror=()=>{
+   if(loadingCover!==img)return;
+   loadingCover=img.onload=img.onerror=null;
+   plant.removeAttribute('aria-busy');
+   if(coverShown<0&&!backup)return coverAt(index,0,true);
+   if(coverShown<0)caption.textContent='暫時無法顯示封面'
+  };
+  img.src=backup?'artwork/rosette.webp':'artwork/cover-'+name+'.webp'
+ }
+ function coverShelf(){
+  const position=slug=>covers.findIndex(item=>item[0]===slug);
+  const chosen=position(params.get('cover')),last=position(read(coverKey));
+  const next=last>=0?(last+1)%covers.length:Math.floor(Math.random()*covers.length);
+  coverAt(chosen>=0?chosen:next);
+  if(!secure)return;
+  const turn=dir=>{
+   if(!starting&&!hall.hidden)coverAt((coverWanted+dir+covers.length)%covers.length,dir)
+  };
+  for(const btn of hall.querySelectorAll('[data-flip]'))btn.addEventListener('click',()=>turn(Number(btn.dataset.flip)));
+  hall.addEventListener('keydown',e=>{
+   if(!e.target.closest('.hallPlant,.hallBrowse')||e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}
+  });
+  plant.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0){noTap=true;gesture=null;return}
+   noTap=false;gesture={x:e.clientX,y:e.clientY,id:e.pointerId};
+   plant.setPointerCapture(e.pointerId)
+  });
+  plant.addEventListener('pointermove',e=>{
+   if(gesture?.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>12)noTap=true
+  });
+  plant.addEventListener('pointerup',e=>{
+   if(gesture?.id!==e.pointerId)return;
+   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;
+   if(Math.hypot(dx,dy)>12)noTap=true;
+   if(Math.abs(dx)>=28&&Math.abs(dx)>Math.abs(dy)*1.25)turn(dx<0?1:-1)
+  });
+  plant.addEventListener('pointercancel',()=>{gesture=null;noTap=true})
+ }
  function targetLabel(){
   const saved=roomMemo('PUBLIC');
   if(saved?.joined===true){
    hall.querySelector('.enter span').textContent='繼續我的花園';
-   by('hallQuote').textContent='今天，來看看它長出了什麼。'
   }
   if(params.has('market'))hall.querySelector('.enter').dataset.a='connectGarden'
  }
@@ -191,6 +283,7 @@ const GardenDoor=(()=>{
   if(!node||!secure)return;
   const a=node.dataset.door;
   e.preventDefault();e.stopPropagation();
+  if(node===plant&&noTap&&e.detail!==0)return;
   if(a==='modes')modes();
   else if(a==='cancel')sheet.close();
   else if(a==='options')options();
@@ -212,14 +305,15 @@ const GardenDoor=(()=>{
    hall.querySelectorAll('a.gatePath').forEach(el=>el.href=base+el.getAttribute('href'));
    hall.querySelector('.hallPlant').hidden=false;hall.querySelector('.hallPlant').disabled=true;
    hall.querySelector('.enter span').textContent='前往連線花園';
-   by('hallQuote').textContent='請連線到花園遊玩。';return
+   coverShelf();return
   }
   const special=['practice','rescue','weather','cuts','cluster','mutation','bloom','clinic','visitors'].some(p=>params.has(p));
   const resume=params.get('resumeView');
   if(params.has('village')||special)launch(special?'lesson':'village',params.has('lite'));
   else if(invite&&!resume)launch('room',params.has('lite'));
-  else if(['room','garden','showcase'].includes(resume))launch(resume,params.has('lite'),resume==='garden'?'PUBLIC':invite&&roomMemo(invite).joined?invite:'');
-  else if(params.has('friends'))launch('room')
+  else if(['room','garden'].includes(resume))launch(resume,params.has('lite'),resume==='garden'?'PUBLIC':invite&&roomMemo(invite).joined?invite:'');
+  else if(params.has('friends'))launch('room');
+  else coverShelf()
  }
  queueMicrotask(init);
  function activeRoom(r){

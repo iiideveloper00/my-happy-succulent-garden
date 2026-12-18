@@ -214,3 +214,5 @@ Thumbs.db
 !/evidence/photo-checks.json
 
 !/evidence/album-checks.json
+
+!/qa/cover.cjs

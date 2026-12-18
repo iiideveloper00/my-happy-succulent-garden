@@ -24,56 +24,6 @@ body,body:has(#game.porch){background:#122d24}
  body:before{content:"";position:fixed;inset:0;background:linear-gradient(#18332852,#0e271daa),var(--atelier) center 46%/cover;filter:blur(4px) saturate(.69);transform:scale(1.025);z-index:-1;pointer-events:none}
  #game{box-shadow:0 0 0 1px #ffeed54d,0 0 0 8px #192a2038,0 15px 58px #101c16a8}
 }
-/* The title belongs to the light in the window. */
-#game.calmPorch{background:var(--atelier) center 45%/cover no-repeat}
-#game.calmPorch #view{height:59%;top:20.5%}
-#game.calmPorch:after{height:42%;background:linear-gradient(transparent,#201a126b 28%,#1d221c9c 50%,#10251dcc 76%,#14251eac)}
-#game.calmPorch .gardenLogo{top:max(10.8%,calc(16px + env(safe-area-inset-top)));align-items:center;gap:1.35cqw;color:#173c31}
-#game.calmPorch .gardenLogo span{font:600 clamp(16px,4.6cqw,24px)/1.4 var(--serif);color:#354e40;letter-spacing:.34em;padding-left:.34em;gap:12px;text-shadow:0 1px 2px #fff9}
-#game.calmPorch .gardenLogo span:before,#game.calmPorch .gardenLogo span:after{content:"";height:1px;width:7.5cqw;background:#876f47ac}
-#game.calmPorch .gardenLogo span:after{margin-left:-.34em}
-#game.calmPorch .gardenLogo b{font:600 clamp(27px,9.95cqw,54px)/1.25 var(--serif);letter-spacing:.109em;padding-left:.109em;color:#183c31;-webkit-text-stroke:0;text-shadow:0 2px 12px #fff7dd,0 1px 2px #fff9ea}
-#game.calmPorch .botanicSeal{width:clamp(23px,7.8cqw,40px);height:auto;margin-top:1.2cqw;color:#986543}
-#game.calmPorch .porchLabel{top:69.5%;inset-inline:10%;text-align:center;color:var(--cream);text-shadow:0 1px 5px #351d0d}
-#game.calmPorch .porchLabel span{gap:4px}
-#game.calmPorch .porchLabel span b{font:600 clamp(17px,5.4cqw,26px)/1.3 var(--serif);letter-spacing:.16em}
-#game.calmPorch .porchLabel span b:before{display:none}
-#game.calmPorch .porchLabel span i{font:italic clamp(13px,3.85cqw,21px)/1.15 Georgia,"Times New Roman",serif;color:#fff8deeb}
-#game.calmPorch .porchLabel button{background:transparent;border-radius:0;color:var(--cream)}
-#game.calmPorch .porchLabel button svg{width:27px;height:27px}
-#game.calmPorch .gatePaths{inset-inline:10%;bottom:max(3.4%,calc(12px + env(safe-area-inset-bottom)));gap:clamp(7px,1.7dvh,19px)}
-#game.calmPorch .gatePath.enter{
- margin:0 auto;min-width:74%;min-height:clamp(50px,7.2dvh,68px);border-radius:3px;
- background:#f7edd3;color:#19382c;box-shadow:0 3px 14px #1a1b175c,inset 0 0 0 3px #f6ebcc,inset 0 0 0 4px #ac8e5b80;
- border:1px solid #f7eac4;text-shadow:none;gap:9px;padding:0 16px;font:600 clamp(19px,5.49cqw,28px)/1 var(--serif);
-}
-#game.calmPorch .gatePath.enter span{font:inherit;letter-spacing:.16em;padding-inline-start:.16em}
-#game.calmPorch .gatePath.enter>.wharfIcon{position:static;margin:0 -7px 0 0;width:27px;height:27px}
-#game.calmPorch .gateDuo .welcome{font:600 clamp(14px,3.8cqw,18px)/1.5 var(--serif);padding-inline:clamp(9px,4.7cqw,26px);letter-spacing:.05em;color:var(--cream)}
-#game.calmPorch .gateDuo .welcome+.welcome:before{background:#d5bd85a8}
-@media(min-aspect-ratio:56/100){
- #game.calmPorch .gardenLogo{top:9.5%}
- #game.calmPorch .gardenLogo b{font-size:9.75cqw}
- #game.calmPorch .botanicSeal{width:6.4cqw;margin-top:.35cqw}
- #game.calmPorch #view{top:18.25%}
- #game.calmPorch .porchLabel{top:68.3%}
-}
-@media(max-height:680px){
- #game.calmPorch .gatePaths{bottom:max(2%,env(safe-area-inset-bottom))}
- #game.calmPorch .porchLabel{top:67.9%}
-}
-@media(max-height:535px){
- #game.calmPorch .gatePaths{bottom:4px;gap:4px}
- #game.calmPorch .porchLabel{top:65%}
-}
-@media(max-height:420px){
- #game.calmPorch .gatePaths{display:flex;inset-inline:6%;gap:0}
- #game.calmPorch .gateDuo .welcome{font-size:13px;min-height:39px}
- #game.calmPorch .gatePath.enter{min-height:43px}
- #game.calmPorch .gardenLogo{top:4%}
- #game.calmPorch .botanicSeal{display:none}
-}
-/* Keep the controls anchored at the margins, away from the specimen. */
 #game:has(.quietNav):before,#game:has(.quietNav):after{
  content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:1;
 }

@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-Hant-TW"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'sha256-MefsX4J0+/CvlmrEkGDSefTQFaJ2C5Knr/IuGiyw8UY=' 'sha256-y09N8LKZIEblytDK/nze/1OXNsqAqw+XNkC0s2Wr5zo=' 'sha256-+lXAMoHmaYvdEhnO09HO4sVY5e/hLNtf7wwAilPzzCA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'sha256-jsJMCkVOAGOzKWO2TsiFOr8aFm3HCMvE3xKryqGlsSg=' 'sha256-6Jb9AkaVi/HTmq9Oy64fCATX7M44RYc3+VOQZP7eHik=' 'sha256-+lXAMoHmaYvdEhnO09HO4sVY5e/hLNtf7wwAilPzzCA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#245946"><title>我的開心多肉園</title>
 <meta name="description" content="佈置自己的 3D 多肉花園。從葉插、砍頭到群生，養出獨一無二的收藏，和親友交換盆栽。">
 <meta name="apple-mobile-web-app-title" content="我的開心多肉園">
@@ -13,7 +13,7 @@ html,body{margin:0;height:100%;background:#152c25}
 #entryHall{position:fixed;inset:0;overflow:hidden;isolation:isolate;color:#193c33;touch-action:manipulation;user-select:none;--v:1vh;--v:1dvh;--usable:calc(100 * var(--v) - var(--toe) - var(--brow));--w:min(94vw,380px);--under:calc(var(--toe) + max(0px,1.5 * var(--v)))}
 .hallArt,.hallLight{position:absolute;inset:0;z-index:-1;background:url("artwork/veranda.webp") center 52%/cover no-repeat}
 .hallLight{background:linear-gradient(180deg,#fef6d71c 0%,#fff6d200 40%,#1c201300 55%,#231905aa 74%,#12291ff2 98%),radial-gradient(ellipse 46% 18% at 50% 19%,#fff9e8cb,#fff9e800)}
-#entryHall button,#entryHall a,#doorSheet button,#doorSheet a{font:500 15px/1.38 var(--reading);color:inherit;border:0;background:none;padding:0;min-height:44px;outline-offset:3px;cursor:pointer;text-decoration:none;text-align:center;touch-action:manipulation;transition:background-color .23s,scale .085s}
+#entryHall button,#entryHall a,#doorSheet button,#doorSheet a{font:500 15px/1.38 var(--reading);color:inherit;border:0;background:none;box-shadow:none;border-radius:0;min-width:0;padding:0;min-height:44px;outline-offset:3px;cursor:pointer;text-decoration:none;text-align:center;touch-action:manipulation;transition:background-color .23s,scale .085s}
 #entryHall button:active,#entryHall a:active,#doorSheet button:active{scale:.97}
 #entryHall svg,#doorSheet svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hallTop{position:absolute;z-index:2;top:calc(var(--brow) + 10px);left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;pointer-events:none}
@@ -25,19 +25,29 @@ html,body{margin:0;height:100%;background:#152c25}
 .hallWordmark h1 span{display:flex;align-items:center;justify-content:center;gap:12px;font-size:.5em;letter-spacing:.24em;margin:0 0 .42em}
 .hallWordmark h1 span:before,.hallWordmark h1 span:after{content:"";width:1.75em;height:1px;background:#927445}
 #entryHall .hallWordmark i svg{color:#805a36;width:60px;height:24px;margin-top:8px;stroke-width:1.25}
-#entryHall .hallPlant{position:absolute;left:50%;translate:-50%;bottom:max(calc(var(--under) + 218px),calc(var(--toe) + var(--usable)*.34));height:min(39vw * 1.95,37 * var(--v));height:min(76vw,calc(var(--usable) * .38),465px);aspect-ratio:1;display:block;isolation:isolate;outline-offset:0}
+#entryHall .hallPlant{position:absolute;left:50%;translate:-50%;bottom:max(calc(var(--under) + 244px),calc(var(--toe) + var(--usable)*.34));height:min(78vw,calc(var(--usable)*.395),calc(var(--usable) - 454px),465px);aspect-ratio:1;display:block;isolation:isolate;outline-offset:0;touch-action:pan-y;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#entryHall .hallPlant:focus-visible{outline:2px solid var(--pine);border-radius:30px}
+#entryHall .hallPlant:active{scale:.993}
+.hallPlant:not([data-cover]):before{display:none}
 .hallPlant:before{content:"";position:absolute;inset:84% 5% -2% 12%;background:radial-gradient(ellipse,#281401bd 3%,#3825118f 35%,transparent 72%);transform:skewX(-18deg);z-index:-1}
 .hallPlant img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(1px 4px 4px #48260b38)}
-.hallPlant i,.hallPlant i:after{position:absolute;content:"";background:#ffffdf;box-shadow:0 0 7px 2px #fffcc5;border-radius:50%;width:4px;height:4px;left:21%;top:21%;opacity:.7}
-.hallPlant i:after{left:calc(min(76vw,37vh) * .41);top:calc(min(76vw,37vh) * .139)}
+.hallPlant[data-cover=paws]:before,.hallPlant[data-cover=nightrose]:before,.hallPlant[data-cover=pearls]:before{inset:87% 12% -2% 22%}
 .hallPaths{position:absolute;bottom:var(--under);left:50%;translate:-50%;width:var(--w);text-align:center;color:#fffbeb;display:grid;gap:9px;justify-items:center}
-.hallPaths p{font:600 clamp(15px,4.2vw,19px)/1.5 var(--display);margin:0 0 clamp(5px,1.3vh,14px);letter-spacing:.04em;text-shadow:0 2px 4px #221e0a,0 0 7px #251809}
+.hallBrowse{display:flex;align-items:center;justify-content:space-between;width:min(69vw,230px);min-height:46px;margin:0 auto 3px}
+#entryHall .hallBrowse button{min-width:46px;min-height:46px;display:grid;place-content:center;border-radius:50%;color:#fffbe8;filter:drop-shadow(0 1px 3px #2b1309)}
+#entryHall .hallBrowse button:active,#entryHall .hallBrowse button:focus-visible{background:#1531297a}
+#entryHall .hallBrowse svg{width:26px;height:22px;stroke-width:1.45}
+.hallCaption{display:grid;justify-items:center;gap:7px;color:#fff8df;text-shadow:0 1px 2px #241200,0 1px 6px #1f1403}
+#hallQuote{font:600 clamp(18px,5.15vw,22px)/1.25 var(--display);letter-spacing:.15em;text-indent:.15em}
+#hallFolio{display:flex;align-items:center;justify-content:center;gap:6px;min-height:5px}
+#hallFolio i{width:4px;height:4px;display:block;background:#fcf4d88c;border-radius:50%;box-shadow:0 1px 3px #2413005c}
+#hallFolio i.selected{height:6px;width:11px;background:#fff4ce;border-radius:90% 1px;rotate:-11deg}
 #entryHall .gatePath.enter{display:flex;align-items:center;justify-content:center;gap:14px;width:min(86vw,322px);min-height:56px;padding:0 15px;color:#204939;box-shadow:0 5px 16px #0004,inset 0 0 0 4px #fff4d9,inset 0 0 0 5px #d3b785;border-radius:15px;background:#fff4d9;font:600 21px/1.35 var(--display);letter-spacing:.06em}
 .hallChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(86vw,322px)}
 #entryHall .hallChoices>*{display:flex;align-items:center;gap:10px;justify-content:center;background:#152f27bd;color:#fff9e9;border:1px solid #f4dfad88;box-shadow:0 4px 10px #0002;border-radius:14px;padding:8px 2px;min-height:60px;font:600 17px/1.3 var(--display);letter-spacing:.05em}
 #entryHall .hallChoices svg{width:25px;height:25px;stroke-width:1.45;color:#ebd6a9}
 .hallChoices small{display:block;font:400 13px/1.45 var(--reading);color:#fff2d3;letter-spacing:0}
-#entryHall .hallAbout{font:500 14px/1.25 var(--reading);color:#fff5df;text-shadow:0 1px 3px #0f1e18}
+#entryHall .hallAbout{display:block;font:500 14px/1.25 var(--reading);color:#fff5df;text-shadow:0 1px 3px #0f1e18}
 #doorSheet{position:fixed;inset:0;max-width:calc(100vw - 24px);width:385px;max-height:calc(100dvh - var(--toe) - var(--brow) - 20px);margin:auto;overflow:auto;overscroll-behavior:contain;border:1px solid #a99263;border-radius:19px;color:#25463d;background:#faf6eb;box-shadow:0 20px 85px #0006;padding:0 19px 19px;font:400 15px/1.55 var(--reading);z-index:1002;text-align:left;touch-action:pan-y;user-select:text}
 #doorSheet::backdrop{background:#0a211ccc;backdrop-filter:blur(5px)}
 #doorSheet header{display:flex;align-items:center;justify-content:space-between;gap:5px;background:#214e42;color:#fff8e7;padding:6px 8px 6px 20px;margin:0 -19px 16px}
@@ -60,21 +70,18 @@ html,body{margin:0;height:100%;background:#152c25}
 #doorWait i{height:36px;width:36px;border-radius:50%;border:3px solid #fff3d953;border-top-color:#fff3d9}
 @media (prefers-reduced-motion:no-preference){
  html:not(.stillGarden) #doorWait i{animation:doorSpin 1s linear infinite}
- html:not(.stillGarden) .hallPlant i,html:not(.stillGarden) .hallPlant i:after{animation:doorGlow 5.4s ease-in-out infinite}
- html:not(.stillGarden) .hallPlant i:after{animation-delay:-1.7s}
  html:not(.stillGarden) .hallLight:after{position:absolute;content:"";inset:0;background:linear-gradient(122deg,transparent 22%,#fff6b229 36%,transparent 52%);background-size:150% 100%;animation:sunbeam 18s alternate ease-in-out infinite}
 }
 @keyframes doorSpin{to{transform:rotate(360deg)}}
-@keyframes doorGlow{0%,100%{opacity:.18}50%{opacity:1;box-shadow:0 0 10px 3px #fff6b8}}
 @keyframes sunbeam{to{background-position:100% 0}}
 @media(max-height:715px){
  .hallPaths{gap:7px}
  .hallWordmark{top:calc(var(--brow) + max(54px,var(--usable)*.093))}
  #entryHall .hallWordmark i{display:none}
- .hallPaths p{margin-bottom:3px}
+ .hallBrowse{margin-bottom:0}
  #entryHall .hallChoices>*{min-height:52px;padding:5px 3px}
  #entryHall .gatePath.enter{min-height:52px}
- #entryHall .hallPlant{bottom:calc(var(--under) + 198px);height:min(70vw,calc(var(--usable)*.37),calc(var(--usable) - 330px))}
+ #entryHall .hallPlant{bottom:calc(var(--under) + 220px);height:min(72vw,calc(var(--usable)*.37),calc(var(--usable) - 357px))}
 }
 @media(min-aspect-ratio:6/5),(max-height:509px){
  .hallArt{background-position:50% 57%}
@@ -87,16 +94,22 @@ html,body{margin:0;height:100%;background:#152c25}
 }
 @media(max-height:510px){
  .hallWordmark h1{font-size:min(5vw,30px)}.hallWordmark h1 span{display:none}
- .hallPaths p{display:none}
+ .hallBrowse{width:92%;max-width:222px}
  .hallPaths{bottom:var(--toe);gap:5px}
  #entryHall .hallChoices>*{font-size:15px;gap:6px}
  #entryHall .hallChoices svg{width:18px}
 }
-@media(max-height:300px),(max-width:520px) and (max-height:509px){
+@media(max-height:318px){
  #entryHall{overflow-y:auto}
- .hallWordmark{top:58px;left:0;right:0}
- #entryHall .hallPlant{display:none}
- .hallPaths{top:104px;bottom:auto;left:50%;width:min(90vw,340px)}
+ #entryHall .hallPlant{top:calc(var(--brow) + 64px);bottom:auto;height:min(42vw,174px)}
+ .hallPaths{top:calc(var(--brow) + 100px);bottom:auto;padding-bottom:var(--toe)}
+}
+@media(max-width:520px) and (max-height:509px){
+ #entryHall{overflow-y:auto;--short-cover:clamp(138px,calc(var(--usable) - 310px),196px)}
+ .hallWordmark{top:calc(var(--brow) + 54px);left:0;right:0}
+ .hallWordmark h1{font-size:25px}
+ #entryHall .hallPlant{left:50%;top:calc(var(--brow) + 93px);bottom:auto;height:var(--short-cover)}
+ .hallPaths{top:calc(var(--brow) + 98px + var(--short-cover));bottom:auto;left:50%;width:min(90vw,340px);padding-bottom:var(--toe)}
 }
 html.stillGarden *,html.stillGarden *:before,html.stillGarden *:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 
@@ -112,9 +125,14 @@ html.stillGarden *,html.stillGarden *:before,html.stillGarden *:after{animation-
  <div class="hallArt"></div><div class="hallLight"></div>
  <header class="hallTop"><button data-door="recover"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="M11.5 11.5L21 2m-4 4 3 3m-6 0 2 2"/></svg>接回花園</button><button data-door="options" aria-label="畫質、聲音及動態設定"><svg viewBox="0 0 24 24"><path d="M2 5h6m4 0h10M2 12h12m4 0h4M2 19h3m4 0h13"/><circle cx="10" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="19" r="2"/></svg></button></header>
  <div class="hallWordmark"><h1><span>我的</span>開心多肉園</h1><i aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M1 18Q30 24 44 4Q29 3 29 17M30 17Q14 3 12 9Q20 21 30 17Q44 22 59 18M30 17Q38 8 51 10Q47 17 30 17Z"/></svg></i></div>
- <button class="hallPlant" aria-label="近看 3D 多肉品種" data-door="showcase"><img alt="晨光下的石蓮與小側芽" fetchpriority="high" src="artwork/rosette.webp"><i aria-hidden="true"></i></button>
+ <button type="button" class="hallPlant" aria-label="進入我的花園" data-door="garden" aria-describedby="hallHint"><img alt="" draggable="false" fetchpriority="high" hidden></button>
+ <span id="hallHint" hidden>左右滑動換封面，點盆栽進入花園</span>
  <nav class="hallPaths" aria-label="選擇園區">
-  <p id="hallQuote">從一株小苗，慢慢養成一座花園。</p>
+  <div class="hallBrowse" role="group" aria-label="封面欣賞">
+   <button type="button" data-flip="-1" aria-label="上一張封面"><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M27 12H3l9-9M3 12l9 9"/></svg></button>
+   <div class="hallCaption"><span id="hallQuote" aria-live="polite" aria-atomic="true"></span><span id="hallFolio" aria-hidden="true"></span></div>
+   <button type="button" data-flip="1" aria-label="下一張封面"><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M3 12h24l-9-9m9 9-9 9"/></svg></button>
+  </div>
   <a class="gatePath enter" data-a="secure" data-door="garden" aria-label="進入正式連線園" href="?start&amp;market"><svg viewBox="0 0 24 24"><path d="M12 21v-9C12 4 17 3 22 3Q22 12 12 12M12 16Q2 16 2 7Q12 7 12 16M5 21h14"/></svg><span>開始我的花園</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a>
   <div class="hallChoices">
    <button data-a="lobby" data-door="room" aria-label="好友房"><svg viewBox="0 0 28 28"><path d="M3 23q0-9 8-9t8 9M19 14q7 0 7 8M18 4q8 3 2 8"/><circle cx="11" cy="8" r="4"/></svg><span>好友房<small>與親友一起玩</small></span></button>
@@ -139,7 +157,7 @@ const GardenDoor=(()=>{
  const roomOK=room=>typeof room==='string'&&/^[A-F0-9]{10}$/.test(room);
  const pickRoom=new URLSearchParams(location.hash.slice(1)).get('room')?.toUpperCase();
  const invite=roomOK(pickRoom)?pickRoom:'';
- let target='',room='',lite=false,starting=false,loaded=false,timer,activeOptions=null;
+ let target='',room='',lite=false,starting=false,loaded=false,previewOnly=false,timer,activeOptions=null;
  const action=(a,t,main=false)=>'<button type="button" class="'+(main?'doorMain':'doorSoft')+'" data-door="'+a+'">'+t+'</button>';
  const nav=(url,t)=>'<a class="doorSoft" href="'+url+'">'+t+'</a>';
  const home=nav('?welcome','回到首頁');
@@ -174,7 +192,7 @@ const GardenDoor=(()=>{
   activeOptions=before
  }
  function modes(){
-  panel('挑一處栽培',line('我的花園　10×','連線存檔，最多 80 位園主。育苗、收藏，也能到市集交易。')+line('好友房　10×','建立或加入親友專屬花園，最多 32 位園主。每個房號各有一份進度。')+line('新手村　100×','跟著四個小任務照顧多肉，進度留在這個瀏覽器，沒有商城。')+'<p>三種進度與金幣分開。點首頁的多肉，可以轉動賞株。</p>'+action('twod','改用輕量花園')+action('cancel','知道了',true))
+  panel('挑一處栽培',line('我的花園　10×','連線存檔，最多 80 位園主。育苗、收藏，也能到市集交易。')+line('好友房　10×','建立或加入親友專屬花園，最多 32 位園主。每個房號各有一份進度。')+line('新手村　100×','跟著四個小任務照顧多肉，進度留在這個瀏覽器，沒有商城。')+'<p>三種進度與金幣分開。左右滑動換封面，點盆栽就進園。封面不影響隨機贈苗。</p>'+action('viewer','3D 賞株')+action('twod','改用輕量花園')+action('cancel','知道了',true))
  }
  function supported(){
   try{
@@ -186,6 +204,11 @@ const GardenDoor=(()=>{
  }
  function failure(kind='graphics'){
   clearTimeout(timer);wait.hidden=true;starting=false;
+  if(target==='viewer'){
+   target='';
+   panel('暫時看不到 3D','<p>確認連線和瀏覽器的 WebGL 設定後，可以再試一次。</p>'+action('viewer','再試一次')+action('cancel','回到封面',true));
+   return
+  }
   const lesson=['lesson','village'].includes(target);
   const message=kind==='load'?['花園沒有載完','網路可能暫時中斷。檢查連線後再載入，不必清除瀏覽器資料。']:
    kind==='lost'?['畫面暫時中斷','瀏覽器中斷了 3D 顯示。重新開啟會核對已儲存的進度，沒有再送一次操作。']:
@@ -201,7 +224,7 @@ const GardenDoor=(()=>{
   room=destination||'';target=to;lite=forceLite;
   if(sheet.open)sheet.close();delete sheet.dataset.required;
   if(!forceLite&&!supported())return failure();
-  if(loaded){
+  if(loaded&&(!previewOnly||forceLite)){
    // Discard stale renderer handlers after a lost context. Only a validated
    // room hint and mode may cross the reload. Never replay a command.
    const u=new URL(location.href);
@@ -211,16 +234,16 @@ const GardenDoor=(()=>{
    location.replace(u.href);return
   }
   starting=true;wait.hidden=false;wait.querySelector('b').textContent=forceLite?'打開照護簿':'載入溫室';
-  const bundle=document.createElement('script');
-  if(forceLite){bundle.src='care.js?v=fa55c03281e6698b';bundle.integrity='sha256-+lXAMoHmaYvdEhnO09HO4sVY5e/hLNtf7wwAilPzzCA='}
-  else{bundle.src='garden.js?v=cb4f4df0b2992046';bundle.integrity='sha256-y09N8LKZIEblytDK/nze/1OXNsqAqw+XNkC0s2Wr5zo='}
-  bundle.crossOrigin='anonymous';
-  bundle.onerror=()=>{bundle.remove();failure('load')};
-  bundle.onload=async()=>{
+  const ready=async()=>{
    loaded=true;clearTimeout(timer);
    wait.querySelector('b').textContent='準備工作台';
    try{
     if(forceLite?typeof openLightGarden!=='function':typeof startGardenApp!=='function')return failure('load');
+    if(to==='viewer'){
+     previewOnly=true;starting=false;wait.hidden=true;
+     GardenGate.inspect(sheet,caption.textContent,covers.map(c=>c[1]));target='';return
+    }
+    previewOnly=false;
     game.hidden=false;hall.hidden=true;
     if(!['lesson','village'].includes(to)&&!params.has('market'))history.replaceState(null,'',location.pathname+'?start&market'+location.hash);
     if(forceLite)await openLightGarden(game,to,room);
@@ -228,6 +251,13 @@ const GardenDoor=(()=>{
     starting=false
    }catch(err){console.warn('Garden startup',err?.name);failure('load')}
   };
+  if(previewOnly)return ready();
+  const bundle=document.createElement('script');
+  if(forceLite){bundle.src='care.js?v=fa55c03281e6698b';bundle.integrity='sha256-+lXAMoHmaYvdEhnO09HO4sVY5e/hLNtf7wwAilPzzCA='}
+  else{bundle.src='garden.js?v=e896fd0246958bf1';bundle.integrity='sha256-6Jb9AkaVi/HTmq9Oy64fCATX7M44RYc3+VOQZP7eHik='}
+  bundle.crossOrigin='anonymous';
+  bundle.onerror=()=>{bundle.remove();failure('load')};
+  bundle.onload=ready;
   timer=setTimeout(()=>{if(!loaded){bundle.onload=bundle.onerror=null;bundle.remove();failure('load')}},30000);
   document.head.appendChild(bundle)
  }
@@ -237,11 +267,91 @@ const GardenDoor=(()=>{
    if(canvas.isConnected){document.dispatchEvent(new Event('garden-interrupted'));failure('lost')}
   },{once:true})
  }
+ // Cover art is local decoration. It is never an input to a garden, a
+ // purchase, or the choice of a new player's first seedling.
+ const covers=[
+  ['moonstone','桃美人','粉色卵葉的小群生與山水瓷盆'],
+  ['paws','熊童子','帶著紅色小爪的絨葉與暖陶盆'],
+  ['windows','玉露','陽光穿過玉露的葉窗'],
+  ['paddles','唐印','成對展開的闊葉染上紅邊'],
+  ['pearls','佛珠','一串串圓葉垂過象牙色盆沿'],
+  ['nightrose','黑法師','枝頭上的深紫色蓮座']
+ ];
+ const coverKey='garden.cover.v1',plant=hall.querySelector('.hallPlant'),caption=by('hallQuote'),marks=by('hallFolio');
+ let coverShown=-1,coverWanted=-1,loadingCover,gesture,noTap=false;
+ function coverAt(index,step=0,backup=false){
+  const [name,title,alt]=backup?['rosette','石蓮','晨光下的石蓮與小側芽']:covers[index];
+  coverWanted=index;
+  // The previous image stays in place until the requested one is ready.
+  if(loadingCover){
+   loadingCover.onload=loadingCover.onerror=null;loadingCover.removeAttribute('src');loadingCover=null
+  }
+  if(index===coverShown&&plant.dataset.cover===name){plant.removeAttribute('aria-busy');return}
+  const shown=plant.querySelector('img');
+  const img=loadingCover=shown.hidden&&!shown.hasAttribute('src')?shown:new Image();
+  img.draggable=false;img.alt=alt;img.fetchPriority='high';
+  plant.setAttribute('aria-busy','true');
+  img.onload=()=>{
+   if(loadingCover!==img)return;
+   loadingCover=img.onload=img.onerror=null;
+   plant.removeAttribute('aria-busy');
+   if(img!==shown)shown.replaceWith(img);
+   img.hidden=false;plant.dataset.cover=name;coverShown=index;
+   const entry=hall.querySelector('.enter span').textContent;
+   plant.setAttribute('aria-label',title+'，'+entry);
+   caption.textContent=secure?title:'請連線到花園遊玩。';
+   marks.replaceChildren();
+   if(!backup&&secure){
+    for(const item of covers){
+     const mark=document.createElement('i');if(item===covers[index])mark.className='selected';marks.append(mark)
+    }
+    store(coverKey,name)
+   }
+   if(step&&!reduced()&&img.animate)img.animate([{opacity:.48,transform:'translateX('+step*9+'px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'})
+  };
+  img.onerror=()=>{
+   if(loadingCover!==img)return;
+   loadingCover=img.onload=img.onerror=null;
+   plant.removeAttribute('aria-busy');
+   if(coverShown<0&&!backup)return coverAt(index,0,true);
+   if(coverShown<0)caption.textContent='暫時無法顯示封面'
+  };
+  img.src=backup?'artwork/rosette.webp':'artwork/cover-'+name+'.webp'
+ }
+ function coverShelf(){
+  const position=slug=>covers.findIndex(item=>item[0]===slug);
+  const chosen=position(params.get('cover')),last=position(read(coverKey));
+  const next=last>=0?(last+1)%covers.length:Math.floor(Math.random()*covers.length);
+  coverAt(chosen>=0?chosen:next);
+  if(!secure)return;
+  const turn=dir=>{
+   if(!starting&&!hall.hidden)coverAt((coverWanted+dir+covers.length)%covers.length,dir)
+  };
+  for(const btn of hall.querySelectorAll('[data-flip]'))btn.addEventListener('click',()=>turn(Number(btn.dataset.flip)));
+  hall.addEventListener('keydown',e=>{
+   if(!e.target.closest('.hallPlant,.hallBrowse')||e.altKey||e.ctrlKey||e.metaKey)return;
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}
+  });
+  plant.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0){noTap=true;gesture=null;return}
+   noTap=false;gesture={x:e.clientX,y:e.clientY,id:e.pointerId};
+   plant.setPointerCapture(e.pointerId)
+  });
+  plant.addEventListener('pointermove',e=>{
+   if(gesture?.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>12)noTap=true
+  });
+  plant.addEventListener('pointerup',e=>{
+   if(gesture?.id!==e.pointerId)return;
+   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;
+   if(Math.hypot(dx,dy)>12)noTap=true;
+   if(Math.abs(dx)>=28&&Math.abs(dx)>Math.abs(dy)*1.25)turn(dx<0?1:-1)
+  });
+  plant.addEventListener('pointercancel',()=>{gesture=null;noTap=true})
+ }
  function targetLabel(){
   const saved=roomMemo('PUBLIC');
   if(saved?.joined===true){
    hall.querySelector('.enter span').textContent='繼續我的花園';
-   by('hallQuote').textContent='今天，來看看它長出了什麼。'
   }
   if(params.has('market'))hall.querySelector('.enter').dataset.a='connectGarden'
  }
@@ -321,6 +431,7 @@ const GardenDoor=(()=>{
   if(!node||!secure)return;
   const a=node.dataset.door;
   e.preventDefault();e.stopPropagation();
+  if(node===plant&&noTap&&e.detail!==0)return;
   if(a==='modes')modes();
   else if(a==='cancel')sheet.close();
   else if(a==='options')options();
@@ -342,14 +453,15 @@ const GardenDoor=(()=>{
    hall.querySelectorAll('a.gatePath').forEach(el=>el.href=base+el.getAttribute('href'));
    hall.querySelector('.hallPlant').hidden=false;hall.querySelector('.hallPlant').disabled=true;
    hall.querySelector('.enter span').textContent='前往連線花園';
-   by('hallQuote').textContent='請連線到花園遊玩。';return
+   coverShelf();return
   }
   const special=['practice','rescue','weather','cuts','cluster','mutation','bloom','clinic','visitors'].some(p=>params.has(p));
   const resume=params.get('resumeView');
   if(params.has('village')||special)launch(special?'lesson':'village',params.has('lite'));
   else if(invite&&!resume)launch('room',params.has('lite'));
-  else if(['room','garden','showcase'].includes(resume))launch(resume,params.has('lite'),resume==='garden'?'PUBLIC':invite&&roomMemo(invite).joined?invite:'');
-  else if(params.has('friends'))launch('room')
+  else if(['room','garden'].includes(resume))launch(resume,params.has('lite'),resume==='garden'?'PUBLIC':invite&&roomMemo(invite).joined?invite:'');
+  else if(params.has('friends'))launch('room');
+  else coverShelf()
  }
  queueMicrotask(init);
  function activeRoom(r){

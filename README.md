@@ -2,6 +2,10 @@
 
 [進入花園](https://yaya-succulent-island-test-1214.vercel.app/?welcome)　[澆水台](https://yaya-succulent-island-test-1214.vercel.app/?start&water)　[圖鑑](https://yaya-succulent-island-test-1214.vercel.app/?atlas)　[新手村](https://yaya-succulent-island-test-1214.vercel.app/?village)　[手機圖解](output/pdf/我的開心多肉園入園指南.pdf)
 
+首頁**點盆栽就進園**。想多看幾盆，左右滑動或按箭頭就能換圖。六款封面都可以直接分享，下次從一般入口打開會換一盆。點「玩法與時間 → 3D 賞株」能轉動模型，關閉後留在原來的封面。看哪一盆都不會改變開園贈苗。
+
+[桃美人](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=moonstone)　[熊童子](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=paws)　[玉露](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=windows)　[唐印](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=paddles)　[佛珠](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=pearls)　[黑法師](https://yaya-succulent-island-test-1214.vercel.app/?welcome&cover=nightrose)　[原畫與提示詞](artwork/README.md#六份生圖提示詞)
+
 第一次進園，你會看到溫室裡的空木桌和一株幼苗。把苗拖到喜歡的位置，或直接點桌面上的小圓點。想先布置，可在右上角的選單裡按「先收進花房」。
 
 ## 拍下花園，寫一句自己的話
@@ -98,7 +102,7 @@
 | 入口 | 玩什麼 | 存檔與時間 |
 | --- | --- | --- |
 | 新手村 | 先補水，再選朧月葉片、幫七福神選切點、挑側芽分盆或留群生，最後替玉露分株。沒有商城和交易 | 獨立存檔，100 倍。任務安排快速成功，1 現實分鐘走 100 遊戲分鐘 |
-| 花園入口 | 點中央多肉可看 3D 展示，按下入園才載入遊戲 | 入口展示的品種與開園贈株分開 |
+| 花園入口 | 點中央多肉和入園按鈕都進花園，3D 賞株另放在「玩法與時間」 | 入口展示的品種與開園贈株分開 |
 | 正式連線園 | 首頁點「開始我的花園」或「繼續我的花園」。安置幼苗後由「選單 → 玩家市集」擺攤、換株、競拍和加好友 | 匿名連線，10 倍，最多 80 名園主。須連線 |
 | 好友房 | 首頁點「好友房」，建立房間或輸入十碼房號。收到好友邀請網址可先預覽再加入。攤位、拍賣和玩家名單限同一房間 | 每間房獨立，10 倍，最多 32 名園主。須連線 |
 

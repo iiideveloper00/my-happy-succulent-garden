@@ -8,7 +8,7 @@ async function startGardenApp(){
   if(!params.has('topics'))return startVillage(A);
   GardenGate.gate(A,true);return
  }
- const entry=practice?null:GardenDoor.entry==='showcase'?await GardenGate.choose(A):GardenDoor.entry;
+ const entry=practice?null:GardenDoor.entry;
  let routeAfterJoin=entry==='garden'?['water','audio','tw','atlas','photo','prints','ideas'].find(k=>params.has(k)):'';
  const lesson=practice&&params.has('lesson')?GardenGate.match(params):null;
  let anchor=0,nextCheck=0;

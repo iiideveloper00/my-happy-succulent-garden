@@ -10,9 +10,14 @@
  <div class="hallArt"></div><div class="hallLight"></div>
  <header class="hallTop"><button data-door="recover"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="M11.5 11.5L21 2m-4 4 3 3m-6 0 2 2"/></svg>接回花園</button><button data-door="options" aria-label="畫質、聲音及動態設定"><svg viewBox="0 0 24 24"><path d="M2 5h6m4 0h10M2 12h12m4 0h4M2 19h3m4 0h13"/><circle cx="10" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="19" r="2"/></svg></button></header>
  <div class="hallWordmark"><h1><span>我的</span>開心多肉園</h1><i aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M1 18Q30 24 44 4Q29 3 29 17M30 17Q14 3 12 9Q20 21 30 17Q44 22 59 18M30 17Q38 8 51 10Q47 17 30 17Z"/></svg></i></div>
- <button class="hallPlant" aria-label="近看 3D 多肉品種" data-door="showcase"><img alt="晨光下的石蓮與小側芽" fetchpriority="high" src="artwork/rosette.webp"><i aria-hidden="true"></i></button>
+ <button type="button" class="hallPlant" aria-label="進入我的花園" data-door="garden" aria-describedby="hallHint"><img alt="" draggable="false" fetchpriority="high" hidden></button>
+ <span id="hallHint" hidden>左右滑動換封面，點盆栽進入花園</span>
  <nav class="hallPaths" aria-label="選擇園區">
-  <p id="hallQuote">從一株小苗，慢慢養成一座花園。</p>
+  <div class="hallBrowse" role="group" aria-label="封面欣賞">
+   <button type="button" data-flip="-1" aria-label="上一張封面"><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M27 12H3l9-9M3 12l9 9"/></svg></button>
+   <div class="hallCaption"><span id="hallQuote" aria-live="polite" aria-atomic="true"></span><span id="hallFolio" aria-hidden="true"></span></div>
+   <button type="button" data-flip="1" aria-label="下一張封面"><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M3 12h24l-9-9m9 9-9 9"/></svg></button>
+  </div>
   <a class="gatePath enter" data-a="secure" data-door="garden" aria-label="進入正式連線園" href="?start&amp;market"><svg viewBox="0 0 24 24"><path d="M12 21v-9C12 4 17 3 22 3Q22 12 12 12M12 16Q2 16 2 7Q12 7 12 16M5 21h14"/></svg><span>開始我的花園</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a>
   <div class="hallChoices">
    <button data-a="lobby" data-door="room" aria-label="好友房"><svg viewBox="0 0 28 28"><path d="M3 23q0-9 8-9t8 9M19 14q7 0 7 8M18 4q8 3 2 8"/><circle cx="11" cy="8" r="4"/></svg><span>好友房<small>與親友一起玩</small></span></button>

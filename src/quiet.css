@@ -1,27 +1,4 @@
 /* Only active on the everyday island and regular plant desk. */
-#game.calmPorch{--sky:#99dced;--haze:#fff3c9;--ground:#215644;background:linear-gradient(var(--sky),var(--haze) 40%,#a2c18b 43%,var(--ground) 61%);color:#fff8db}
-#game.calmPorch[data-sun="1"]{--sky:#a1d3fa;--haze:#e3fff6;--ground:#235755}
-#game.calmPorch[data-sun="2"]{--sky:#c4c7f2;--haze:#ffebdf;--ground:#394b58}
-#game.calmPorch[data-sun="3"]{--sky:#ffd6a6;--haze:#fffbe5;--ground:#315747}
-#game.calmPorch[data-sun="4"]{--sky:#a6e4d4;--haze:#f9ffd4;--ground:#24503c}
-#game.calmPorch[data-sun="5"]{--sky:#f9bda8;--haze:#ffe7c3;--ground:#41543e}
-.calmPorch .gardenLogo{top:max(7%,calc(16px + env(safe-area-inset-top)));gap:1.4cqw}
-.calmPorch .gardenLogo span{font-size:5.5cqw;letter-spacing:.13em}
-.calmPorch .gardenLogo b{font-size:13.4cqw;color:#185341;-webkit-text-stroke:1.42cqw #fff9e5;text-shadow:0 1.45cqw #edb67f,0 2.2cqw 2.8cqw #263c2429}
-.calmPorch .porchLabel{color:#fffcea;background:transparent;border:none;top:68.2%;inset-inline:15%;padding:0}
-.calmPorch .porchLabel span b{font-size:18px;font-weight:750}
-.calmPorch .porchLabel span b:before{content:'圖鑑';display:inline-block;font-size:.65em;vertical-align:.18em;font-weight:600;border:1px solid #fffb;margin-right:6px;padding:2px 5px;border-radius:8px;letter-spacing:.06em}
-.calmPorch .porchLabel button{border:none;min-width:46px;min-height:46px;box-shadow:none}
-.calmPorch .gatePaths{display:flex;flex-direction:column;gap:clamp(9px,2.4vh,20px);bottom:max(3.6%,calc(15px + env(safe-area-inset-bottom)));inset-inline:10%}
-.calmPorch .gatePath.enter{display:flex;align-items:center;justify-content:center;position:relative;padding:0 18px;min-height:clamp(56px,8.6dvh,74px);gap:8px;
- font-size:clamp(19px,5.8cqw,28px);font-weight:800;letter-spacing:.12em;color:#183f2b;background:#dbf49b;border:1px solid #f9ffe4;border-radius:100px;box-shadow:0 5px 0 #90b968,0 9px 18px #142e2a47}
-.calmPorch .gatePath.enter>svg{position:absolute;right:8%;width:21px;height:21px}
-.calmPorch .gatePath.enter>span{font-size:inherit;text-shadow:none}
-.calmPorch .gateDuo{display:flex;align-items:center;justify-content:center;gap:0}
-.calmPorch .gateDuo .welcome{display:flex;align-items:center;justify-content:center;min-width:0;width:auto;min-height:45px;padding:0 clamp(10px,4vw,21px);background:transparent;color:#f7ffeb;
- border:none;box-shadow:none;border-radius:0;font-size:15px;font-weight:600;text-decoration:none;letter-spacing:.02em;white-space:nowrap;text-shadow:none}
-.calmPorch .gateDuo .welcome+.welcome{position:relative}
-.calmPorch .gateDuo .welcome+.welcome:before{content:"";position:absolute;width:1px;height:14px;left:0;background:#fff6}
 #game.joining{background:#e5f3d6}
 
 #modal .friendDoor{display:grid;gap:12px}
@@ -113,8 +90,7 @@
 #modal .foldMenu .seedLater{flex-direction:row;gap:9px;min-height:52px;font-size:16px;background:#d9ecbb}
 .foldMenu nav{display:flex;justify-content:space-evenly}
 .foldMenu nav a{font-size:14px;color:#35644e;display:grid;place-items:center;min-height:42px;text-decoration:none;min-width:92px}
-@media(max-height:695px){.calmPorch .gatePaths{bottom:max(12px,env(safe-area-inset-bottom));gap:8px}.calmPorch .porchLabel{top:67.3%}.calmPorch .gatePath.enter{min-height:54px}.calmPorch .gateDuo .welcome{font-size:14px}.seedTray{padding:7px 11px 7px 8px;gap:8px}.seedTray>span{font-size:13px}}
-@media(max-height:535px){.calmPorch .porchLabel{top:61%}.calmPorch .gatePaths{bottom:6px}}
+@media(max-height:695px){.seedTray{padding:7px 11px 7px 8px;gap:8px}.seedTray>span{font-size:13px}}
 /* The dashed path is projected from the actual two editable portions of the plant. */
 #traceStem,#traceCrown{position:absolute;pointer-events:none;transform-origin:center top;width:3px;
  background:repeating-linear-gradient(0deg,#fffbe7 0 5px,transparent 5px 9px);filter:drop-shadow(0 1px 1px #153e24)}
@@ -168,6 +144,4 @@
 .splitChoices{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;margin-top:16px}
 #modal .splitChoices button{font-size:17px;min-height:52px;color:#315a40;background:#e9efdc;box-shadow:none;border:0;border-radius:17px;gap:8px}
 #modal .splitChoices button:last-child{background:#226044;color:#ffffed}
-.calmPorch .porchLabel{inset-inline:8%}
-.calmPorch .porchLabel i{font-size:clamp(12px,3.3cqw,16px)}
 @media(prefers-reduced-motion:reduce){#spots .seedAim i,.justPlanted:before{animation:none!important}}

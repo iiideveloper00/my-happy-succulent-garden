@@ -56,7 +56,7 @@ function marketHarness({random=[],legacyGarden,existingFive=false,model=G,play,d
    if(name==='../lib/notebook.js')return require('../lib/notebook.js');
    throw Error('Unexpected dependency '+name)
  }});
- const source=readFileSync(path.join(__dirname,'../api/market.js'),'utf8');
+ const source=readFileSync(path.join(__dirname,'../lib/legacy-market.js'),'utf8');
  new vm.Script(source,{filename:'market-handler.cjs'}).runInContext(context);
  const handle=mod.exports;
  async function post(body,headers={}){

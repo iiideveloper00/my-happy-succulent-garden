@@ -120,7 +120,7 @@ label input{display:none}
 .merch,.deal{width:100%;display:flex;align-items:center;justify-content:center;gap:5px;margin:10px 0;border-radius:16px;padding:6px 9px;touch-action:pan-y;font-size:15px}
 .merch strong{margin-left:auto;white-space:nowrap}.merch:disabled{filter:grayscale(.85);opacity:.68}.merch svg{flex-shrink:0}details summary{padding:12px;cursor:pointer}
 #top .dna{position:absolute;top:54px;left:110px;font-size:20px}#top .dna small{font-size:11px}.wallet{max-width:107px}
-#top .friends{position:absolute;top:54px;left:161px;font-size:23px}#code,.inside select{border:2px solid #986443;border-radius:12px;width:100%;padding:10px;font:inherit;background:white;color:#493}#code{text-align:center;letter-spacing:3px}.syncing dialog{opacity:.6}.merch small{margin-left:auto}
+#top .friends{position:absolute;top:54px;left:161px;font-size:23px}#code,.inside select{border:2px solid #986443;border-radius:12px;width:100%;padding:10px;font:inherit;background:white;color:#493}#code{text-align:center;letter-spacing:3px}.merch small{margin-left:auto}
 #top .time{position:absolute;top:106px;left:0;padding:4px 9px;border-radius:16px;font-size:14px;letter-spacing:.1px;color:#fff9cd;background:#245847;border-color:#f3d392;box-shadow:0 3px #16372e55;font-variant-numeric:tabular-nums}
 .count{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;background:#fff3cf;border:2px solid #794327;border-radius:20px;padding:11px 20px;box-shadow:var(--drop);font-variant-numeric:tabular-nums}
 .count progress{grid-column:1/-1;width:158px;height:12px;accent-color:#358762}

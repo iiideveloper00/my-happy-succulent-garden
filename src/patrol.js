@@ -79,7 +79,7 @@
   if(item?.act==='clinic')clinic(id);
   if(item?.act==='flowers')flowers();
   if(item?.act==='weed')beginGrass(id);
-  if(item?.act==='sky'&&!net)sky()
+  if(item?.act==='sky')sky()
  }
  // Grouped pots keep their specific warnings. A waiting observation should never hide a plant that can be helped now.
  function rackNeed(p){

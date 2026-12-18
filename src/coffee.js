@@ -32,7 +32,8 @@
   if(current!==coffeeOwner){
    if(coffeeOwner)playMessage('leave');
    coffeeOwner=current;coffeeRows=[];coffeeReady=false;coffeeState='';
-   if(current)requestPlay();else coffeeRefresh?.()
+   if(current&&bridge&&read('garden.play.pending')==='1')requestPlay();
+   else coffeeRefresh?.()
   }
   const prize=details?.thanks;
   if(!/^[a-f0-9]{24}$/.test(prize?.id)||!Number.isSafeInteger(prize.coins)||prize.coins<=0)return;
@@ -52,6 +53,8 @@
  if(bridge)bridge.onmessage=e=>{
   let data;try{data=JSON.parse(e.data)}catch{return}
   if(!coffeeOwner||data?.account!==coffeeOwner)return;
+  if(['saved','cancelled','ready'].includes(data.state))store('garden.play.pending','');
+  if(['checking','pending','retry','finishing'].includes(data.state))store('garden.play.pending','1');
   if(data.state==='catalog'){
    if(!Array.isArray(data.rows))return;
    coffeeRows=data.rows.filter(o=>coffeeIds.includes(o?.sku)&&Number.isInteger(o.price)&&o.price>0&&o.price<=100);
@@ -116,7 +119,7 @@
   pay.onclick=()=>{
    if(action==='check'){requestPlay();return}
    if(action!=='buy'||!coffeeReady||!coffeeOwner)return;
-   coffeeState='inPlay';coffeeReady=false;
+   coffeeState='inPlay';coffeeReady=false;store('garden.play.pending','1');
    if(!playMessage('buy',coffeeIds[coffeeIndex]))coffeeState='disconnected';
    update()
   };

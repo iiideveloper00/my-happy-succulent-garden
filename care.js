@@ -682,7 +682,7 @@ const Garden=(()=>{
   return true
  }
  function outdoorSigns(s,p,t,w){
-  if(s.practice||s.roomOnly||!w||p.offer||p.phase!=='idle'||p.exam||p.peck||p.rot||p.ivory||p.heads!==1||finished(p))return false;
+  if(s.practice||(s.roomOnly&&!s.solo)||!w||p.offer||p.phase!=='idle'||p.exam||p.peck||p.rot||p.ivory||p.heads!==1||finished(p))return false;
   if(p.roundSeen>=w.day)return false;
   const o=localPlan(s,p);
   if(!exposed(o)||w.day<2)return false;
@@ -817,7 +817,7 @@ const Garden=(()=>{
   const m=480+Math.floor(Math.max(0,t-(s.epoch??t))/6000);
   const hour=Math.floor(m/60)%24;
   const demo=s.practice&&s.weatherDemo;
-  const kind=demo?(s.demoSky===4?1:s.demoSky):s.roomOnly||s.practice?0:skyOn(d,seasonName);
+  const kind=demo?(s.demoSky===4?1:s.demoSky):(s.roomOnly&&!s.solo)||s.practice?0:skyOn(d,seasonName);
   return {day:d,hour,kind,season:seasonName,night:hour<6||hour>=18,name:skyNames[kind],icon:skyIcons[kind],minute:m%60}
  }
  function outlook(s,t=Date.now()){
@@ -869,7 +869,7 @@ const Garden=(()=>{
  }
  function install(s,i,o,t=Date.now()){
   const cell=s.land[i];
-  if(!Number.isInteger(i)||!cell||cell.decor||!planValid(o)||s.roomOnly)return false;
+  if(!Number.isInteger(i)||!cell||cell.decor||!planValid(o)||(s.roomOnly&&!s.solo))return false;
   const {cost,own}=estimate(cell,o);
   if(!s.practice&&s.cash<cost)return false;
   cell.plan={...o};cell.kits=own;
@@ -974,7 +974,7 @@ const Garden=(()=>{
   if(!weeds(p).length){
    if(p.pulled!==5)throw Error('Invalid hand bed');
    s.handBed={day:Math.max(s.handBed.day,civilDay(t))};
-   account(s,'鄰居的陽台 · 拔草',shiftPay)
+   account(s,'拔草任務 · 陽台',shiftPay)
   }
   return true
  }
@@ -1012,7 +1012,7 @@ const Garden=(()=>{
   if(shift&&!p.grass.length){
    if(p.pulled!==5)throw Error('Invalid garden shift');
    s.shift={day:Math.max(s.shift.day,day(s,t))};
-   account(s,'鄰居花房 · 拔草',shiftPay);
+   account(s,'拔草任務 · 花房',shiftPay);
    return 'paid'
   }
   return 'cleared'
@@ -1023,7 +1023,7 @@ const Garden=(()=>{
   return {pots,count,fee:count+pots.length}
  }
  function hireBed(s,i,expected){
-  if(!Number.isInteger(i)||i<0||i>=N||s.roomOnly)return false;
+  if(!Number.isInteger(i)||i<0||i>=N||(s.roomOnly&&!s.solo))return false;
   const {count,fee}=bedQuote(s,i);
   if(!count||fee!==expected||!s.practice&&s.cash<fee)return false;
   clearBed(s,i);return account(s,'第 '+(1+i)+' 區 · 代拔 '+count+' 株',-fee)
@@ -1426,7 +1426,7 @@ const Garden=(()=>{
   ['開始一次繁殖','leaf','start',1,['cash',6]],
   ['等一盆健康長出新葉','sprout','round',1,['food',1]],
   ['照顧兩種不同的多肉','several','attend',2,['food',1]],
-  ['完成一筆植株交易','pot','market',1,['cash',9]],
+  ['賣一盆回花園商店','pot','market',1,['cash',9]],
   ['把一株新苗分到小盆','repot','child',1,['seed',-1]]
  ];
  const stories=[
@@ -1435,8 +1435,8 @@ const Garden=(()=>{
   ['第一片新葉','幾天前冒出的那片新葉，悄悄把旁邊的葉子推開了。阿芽在木牌背面畫了一個小圈，等你也看見新葉。',6,['cash',10]],
   ['一盆變兩盆','有人在花房留了一個小空盆。拿朧月的一片葉、七福神的頂芽，或是玉露的側芽，你會選哪個？',5,['cash',16]],
   ['自己的根','小盆裡還空著。等到小苗準備好，再替它搬家。慢一點也沒關係。',9,['seed',6]],
-  ['週末擺攤','阿芽搬來一張小木桌。「哪一盆可以替它找個新家，哪一盆還想再養一陣子？」',8,['cash',20]],
-  ['花園交換日','街坊各帶來一盆最想介紹的多肉。收集六款，把你最喜歡的幾盆排在一起。',10,['seed',35]],
+  ['週末逛花店','阿芽指著一排陶盆。「哪一盆想賣回商店，哪一盆還想再養一陣子？」',8,['cash',20]],
+  ['花園小展覽','選個陽光柔和的午後。收集六款，把你最喜歡的幾盆排在一起。',10,['seed',35]],
   ['預留一席','阿芽在木架上方留了空間。這次挑一個想看花的品種，讓花梗慢慢抽高，等花信簿記下第一次盛開。',11,['seed',26]]
  ];
  const albums=[[5,'初次相遇',['cash',10]],[10,'窗邊一排',['food',3]],[20,'滿架春色',['seed',36]],
@@ -1866,12 +1866,21 @@ const Garden=(()=>{
    s.fields.push({land:Array.from({length:N},()=>({base:0,decor:''})),roof:v+1});
    visit(s,v+1);
   }else if(item==='sell'){
-   if(!quote(p,t)||p.park||!s.plants.some(x=>x!==p&&!x.offer)||s.invite?.id===p.id||s.cash+quote(p,t)>=100000000)return false;
+   amount=s.solo?fixedQuote(p):quote(p,t);
+   if(!amount||p.park||!s.plants.some(x=>x!==p&&!x.offer)||s.invite?.id===p.id||s.cash+amount>=100000000)return false;
+   if(s.solo&&p.style){
+    if(s.stock[p.style]>=9999)return false;
+    s.stock[p.style]++;p.style=0
+   }
    logGoal(s,8,p,t,'批發市場');
-   amount=quote(p,t);p.trades=transfers(p)+1;farewell(s,p,'wholesale',t,amount);label='出售';s.sold.push(v);s.plants.splice(s.plants.indexOf(p),1);if(s.focus===v)s.focus=0;
+   p.trades=transfers(p)+1;farewell(s,p,'wholesale',t,amount);label='出售';s.sold.push(v);s.plants.splice(s.plants.indexOf(p),1);if(s.focus===v)s.focus=0;
   }else return false;
   return account(s,label,amount,v);
  }
+ // Buy-back values are fixed for one grade for the entire solo game.
+ // Special pots go back into storage, never into the quoted proceeds.
+ const fixedPrices=Object.freeze([20,40,160]);
+ const fixedQuote=p=>saleBlock(p)?0:fixedPrices[grade(p)];
  const maxTransfers=3;
  const transfers=p=>p?.trades??0;
  const remaining=p=>!p||p.unknownTransfers||!Number.isInteger(transfers(p))||transfers(p)<0?0:Math.max(0,maxTransfers-transfers(p));
@@ -1886,7 +1895,7 @@ const Garden=(()=>{
   if(hasLoose(p))return '🍃 先整理落葉盤';
   if(p.offer)return '市集已上架';
   if(blockedPlant(p)||p.rot)return '🔎 先看巡診';
-  if(p.arrivalAt)return '⏳ 等待新盆初查';
+  if(p.arrivalAt)return p.phase==='idle'?'⏳ 等待新盆初查':'育苗後再初查';
   if(apart(p))return '缺綠側芽需照護';
   if(finished(p))return '花後母株';
   if(p.askew)return '🪴 先把盆擺好';
@@ -3711,7 +3720,7 @@ const Garden=(()=>{
    s.land.every(q=>(q.plan===undefined||planValid(q.plan))&&(q.kits===undefined||pos(q.kits)&&q.kits<64)&&(q.indoor===undefined||typeof q.indoor==='boolean')&&Number.isInteger(q.base)&&!!grounds[q.base]&&['','flowers','swing','fountain','tree'].includes(q.decor))&&
    [0,1,2,3].includes(s.roof)&&[s.cc,s.sound,s.guide].every(v=>typeof v==='boolean')&&(!s.focus||ids.has(s.focus))&&space(s)>=0;
  }
- return {dishTones,railTones,railEdges,bareMoss,canCraft,canFence,setFence,dishClear,dishAuto,dishOk,dishAt,dishQuote,splitDish,plantDish,syncDishes,choreState,handWeed,sunPrice,sunCapacity,sunStock,sunMax,sunChoices,stockSun,useSun,waterTools,wateringReason,pourPlan,waterBand,poolLimit,waterTarget,waterDeadline,liftDelay,dipLimit,canFinishPour,canRewater,retained,floodRisk,sipPot,lineCommand,cutStudy,bareGarden,openGarden,starterPool,gardenDesign,firstSeedling,trunk,regrowth,woodLeaves,crownScale,leafRise,crownRadius,cutAxis,axisHeight,levelAt,cutPreview,innerCommand,inCrown,cutLabel,stumpHeight,cutAtRecord,lowerCrown,basalLabel,trimLeaves,tipRise,misses,auctionMs,maxMissed,maxBid,auction,canBid,reserveBid,releaseBid,awardLot,myLots,soloBid,settleSolo,maxTransfers,transfers,remaining,rename,cleanName,sealOK,civilDay,study,missionPage,claim,marketCredit,suggested,accession,hallmark,highlights,visualSalt,leafTraits,guests,safetyKit,friendAction,friendAllowed,canHost,canDrop,floors,paidFor,equipped,getBlock,litterReasons,looseItem,hasLoose,looseSource,fitForLeaf,emptyTray,canLoose,pieceLimit,nodeKey,leafKey,woundOdds,pieceRatio,upperNodes,crownPiece,afterCut,topLive,topTrouble,baseTrouble,topLeaves,dried,cutProgress,saleBlock,slipLabel,lowerLeaves,partner,account,listable,unreadCut,readCut,cases,patient,caseKind,visibleCase,isolateHere,handClean,caseReady,blockedPlant,observeTime,latestCut,badCut,chanceOfRoot,cutDetails,forms,variation,traitName,mutationNames,attached,apart,whiteInterval,seedlingForm,seedlingInfo,weedAge,grassHard,grassReport,shiftPay,shiftState,startShift,shiftSpecimen,tend,bedQuote,hireBed,potKit,heads,clusterable,benchCount,outlook,indoor,exposed,rescuePot,shelterArea,secure,windRisk,weeds,weedSpot,growGrass,removeWeed,clearBed,setDemoSky,weather,rainWindow,raining,refreshExposure,lightPlan,planLight,localPlan,cellOf,baseSpan,corners,kits,lightNames,preset,planFor,estimate,install,planValid,dayMs,route,canTake,cutRisk,sprig,flowers,flower,flowerNames,finished,retire,day,flap,prolific,flowering,canTop,special,careText,season,slowing,care,flora,species,profile,record,construct,construction,stockroom,supplies,costs,packs,supply,needs,missingMix,enough,fee,rent,purchase,lot,catalog,checkedBases,lostBases,canArrange,batchPlaces,counter,batchQuote,orderBatch,grade,grades,value,large,ageDays,Rack,Zone,zone,stemHeight,nodeRatio,growLeaves,rankLeaves,labelLeaf,duration,site,light,sites,media,shells,moisture,basal,canPrune,thin,leaves,odds,delay,sync,timed,key,N,Max,names,limits,grounds,by,at,empty,ready,giant,needsPot,suitable,birth,initial,move,adjust,build,recommend,act,snap,valid,space,prices,rents,trade,equip,visit,quote,capacity};
+ return {dishTones,railTones,railEdges,bareMoss,canCraft,canFence,setFence,dishClear,dishAuto,dishOk,dishAt,dishQuote,splitDish,plantDish,syncDishes,choreState,handWeed,sunPrice,sunCapacity,sunStock,sunMax,sunChoices,stockSun,useSun,waterTools,wateringReason,pourPlan,waterBand,poolLimit,waterTarget,waterDeadline,liftDelay,dipLimit,canFinishPour,canRewater,retained,floodRisk,sipPot,lineCommand,cutStudy,bareGarden,openGarden,starterPool,gardenDesign,firstSeedling,trunk,regrowth,woodLeaves,crownScale,leafRise,crownRadius,cutAxis,axisHeight,levelAt,cutPreview,innerCommand,inCrown,cutLabel,stumpHeight,cutAtRecord,lowerCrown,basalLabel,trimLeaves,tipRise,misses,auctionMs,maxMissed,maxBid,auction,canBid,reserveBid,releaseBid,awardLot,myLots,soloBid,settleSolo,maxTransfers,transfers,remaining,rename,cleanName,sealOK,civilDay,study,missionPage,claim,marketCredit,suggested,accession,hallmark,highlights,visualSalt,leafTraits,guests,safetyKit,friendAction,friendAllowed,canHost,canDrop,floors,paidFor,equipped,getBlock,litterReasons,looseItem,hasLoose,looseSource,fitForLeaf,emptyTray,canLoose,pieceLimit,nodeKey,leafKey,woundOdds,pieceRatio,upperNodes,crownPiece,afterCut,topLive,topTrouble,baseTrouble,topLeaves,dried,cutProgress,saleBlock,slipLabel,lowerLeaves,partner,account,listable,unreadCut,readCut,cases,patient,caseKind,visibleCase,isolateHere,handClean,caseReady,blockedPlant,observeTime,latestCut,badCut,chanceOfRoot,cutDetails,forms,variation,traitName,mutationNames,attached,apart,whiteInterval,seedlingForm,seedlingInfo,weedAge,grassHard,grassReport,shiftPay,shiftState,startShift,shiftSpecimen,tend,bedQuote,hireBed,potKit,heads,clusterable,benchCount,outlook,indoor,exposed,rescuePot,shelterArea,secure,windRisk,weeds,weedSpot,growGrass,removeWeed,clearBed,setDemoSky,weather,rainWindow,raining,refreshExposure,lightPlan,planLight,localPlan,cellOf,baseSpan,corners,kits,lightNames,preset,planFor,estimate,install,planValid,dayMs,route,canTake,cutRisk,sprig,flowers,flower,flowerNames,finished,retire,day,flap,prolific,flowering,canTop,special,careText,season,slowing,care,flora,species,profile,record,construct,construction,stockroom,supplies,costs,packs,supply,needs,missingMix,enough,fee,rent,purchase,lot,catalog,checkedBases,lostBases,canArrange,batchPlaces,counter,batchQuote,orderBatch,grade,grades,value,large,ageDays,Rack,Zone,zone,stemHeight,nodeRatio,growLeaves,rankLeaves,labelLeaf,duration,site,light,sites,media,shells,moisture,basal,canPrune,thin,leaves,odds,delay,sync,timed,key,N,Max,names,limits,grounds,by,at,empty,ready,giant,needsPot,suitable,birth,initial,move,adjust,build,recommend,act,snap,valid,space,prices,rents,trade,equip,visit,quote,fixedQuote,fixedPrices,capacity};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Garden;
 
@@ -4149,17 +4158,17 @@ function VillageStory(G){
  return {rate,slot,units,steps,fresh,subject,valid,active,transition,duration,remaining,time,age}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=VillageStory;
-// A GPU-independent basic care desk. It reads the same versioned room
+// GPU-independent care on the same encrypted device save.
 // with the same command checks, and never invents its own game balance.
-async function openLightGarden(A,to,handoff){
- const G=Garden,D=GardenDoor,lesson=['village','lesson'].includes(to),friends=to==='room';
+async function openLightGarden(A,to){
+ const G=Garden,D=GardenDoor,lesson=['village','lesson'].includes(to);
  const button=(key,text,id='',primary='')=>`<button class="${primary?'liteMain':''}" data-lite="${key}" data-n="${id}">${text}</button>`;
  const image=p=>{
   const idx=G.species(p),cols=10,rows=Math.ceil(G.flora.length/cols);
   return `<i class="liteImage" aria-label="品種示意 · ${G.profile(p).name}" role="img" style="background-size:${cols*100}% ${rows*100}%;background-position:${(idx%cols)*100/(cols-1)}% ${Math.floor(idx/cols)*100/(rows-1)}%"></i>`
  };
  A.className='liteRoom';
- A.innerHTML='<div class="liteArea"><header><a href="?welcome">‹ 首頁</a><h1>'+(lesson?'輕量新手村':friends?'輕量好友房':'輕量花園')+'</h1><button data-door="options" aria-label="設定">設定</button></header><div id="liteBody"></div><output role="status" id="liteState"></output></div>';
+ A.innerHTML='<div class="liteArea"><header><a href="?welcome">‹ 首頁</a><h1>'+(lesson?'輕量新手村':'輕量花園')+'</h1><button data-door="options" aria-label="設定">設定</button></header><div id="liteBody"></div><output role="status" id="liteState"></output></div>';
  const part=A.querySelector('#liteBody'),status=A.querySelector('#liteState'),tell=text=>status.textContent=text;
  if(lesson){
   const V=VillageStory(G),vault=GardenVault(V.slot,true),stored=await vault.load();
@@ -4186,7 +4195,7 @@ async function openLightGarden(A,to,handoff){
    if(left)part.querySelector('progress').value=1-left/V.duration(s);else next('due')
   },170);return
  }
- let net=null,locked=false,room=handoff||(friends?D.invite:'PUBLIC'),offset=0;
+ let net=null,locked=false,room='LOCAL',offset=0;
  const now=()=>Math.floor(performance.now()+offset);
  const note=p=>p.dipAt!=null?p.liftAt?'泡盆中 · 自動提盆':'手動泡盆中':p.floodDue?'托盤積水':p.exam||p.rot?'待巡診':p.offer?'已上架':p.inTray?'等待安置':p.slot<0?'花房內':G.wateringReason(net.me,p,now())||'盆土已乾';
  function row(p){
@@ -4196,19 +4205,14 @@ async function openLightGarden(A,to,handoff){
  }
  function show(){
   const s=net.me;
-  part.innerHTML=`<div class="liteMeta"><b>${friends?room:'我的花園'} · ${s.plants.length} 盆</b>${button('reload','更新')}</div><small>10× · 連線存檔 · 品種圖示意</small>`+
+  part.innerHTML=`<div class="liteMeta"><b>我的花園 · ${s.plants.length} 盆</b>${button('reload','更新')}</div><small>10× · 本機存檔 · 品種圖示意</small>`+
    s.plants.slice().sort((a,b)=>(b.dipAt!=null)-(a.dipAt!=null)||!!b.floodDue-!!a.floodDue).map(row).join('')+
-   '<p>繁殖、巡診和交易請回 3D 園區操作。</p>'+button('protect','保管存檔')+'<a href="?welcome">返回首頁</a>'
+   '<p>繁殖、巡診和賣回請回 3D 園區操作。</p>'+button('protect','保管存檔')+'<a href="?welcome">返回首頁</a>'
  }
- const showRoom=()=>{
-  part.innerHTML='<p>好友房與正式園分開存檔</p><label>十碼好友房號<input id="liteCode" maxlength="10" autocomplete="off"></label>'+button('join','進入好友房','',true);
-  part.querySelector('input').value=room||D.read('yaya.room')
- };
- async function send(x,info='已同步'){
+ async function send(x,info='已存入這台裝置'){
   if(locked)return;
   locked=true;tell('核對花園中…');
   try{
-   if(!net)await D.ensure();
    const key='garden.check.v3.'+room,request={room,rev:net?.me.rev,...x},pending=D.read(key);
    if(x.op==='join'){
     if(D.roomMemo(room).joined)request.returning=1;
@@ -4223,40 +4227,18 @@ async function openLightGarden(A,to,handoff){
    if(request.checkReceipt)info=data.confirmed?'上次操作已確認，沒有重複執行。':'已取回最新進度，請先核對。';
    if((request.receipt||request.checkReceipt)===D.read(key))D.store(key,'');
    if(data.me.lastLift?.at>D.roomMemo(room).at&&x.op==='join')info='第 '+data.me.lastLift.id+' 盆已自動提起。';
-   D.store(D.resumeKey(room),JSON.stringify({joined:true,at:net.now,saved:data.me.savedAt||net.now}));D.activeRoom(room);
-   if(friends)D.store('yaya.room',room);
+   D.store(D.resumeKey(room),JSON.stringify({joined:true,at:net.now,saved:data.me.savedAt||net.now}));
    show();tell(info);
-   if(data.rescueCode){showRescueCard(data.rescueCode,data.protection.rescueUntil);delete net.rescueCode}
   }catch(e){
-   tell(e.safe?e.message:'連線中斷，先更新進度再繼續。');
-   if(!net&&friends)showRoom();else part.innerHTML=button('reload','重新核對進度','',true)
+   tell(e.safe?e.message:'存檔暫時無法開啟，請再試一次。');
+   part.innerHTML=button('reload','重新核對進度','',true)
   }finally{locked=false}
- }
- async function confirmRoom(){
-  if(locked)return;
-  locked=true;tell('正在查看房間…');
-  try{
-   await D.ensure();
-   const preview=await D.post({op:'peek',room});
-   if(preview.room!==room||!Number.isInteger(preview.count))throw Error('room');
-   part.innerHTML='<h2>好友房 '+room+'</h2><p>'+preview.count+' / 32 位園主 · 10×</p><small>花園與金幣分開存檔</small>'+button('approve',preview.joined?'回到這間房':'加入這間房','',true)+button('different','其他房號');
-   tell('')
-  }catch{showRoom();tell('請核對房號與連線。')}finally{locked=false}
  }
  A.addEventListener('click',e=>{
   const b=e.target.closest('[data-lite]');if(!b||locked)return;
   const {lite:k,n}=b.dataset,id=+n;
-  if(k==='join'){
-   room=part.querySelector('input').value.trim().toUpperCase();
-   if(!D.roomOK(room))return tell('請輸入十碼房號。');
-   return confirmRoom()
-  }
-  if(k==='different')return showRoom();
-  if(k==='approve'||k==='reload')return send({op:'join'});
-  if(k==='protect'){
-   part.innerHTML='<p>救援碼能在另一台裝置接回這座花園。只給自己保存，新碼會取代舊碼。</p>'+button('rescue','產生新救援碼','',true)+button('reload','取消');return
-  }
-  if(k==='rescue')return send({op:'issueCode'});
+  if(k==='reload')return send({op:'join'});
+  if(k==='protect')return D.recovery();
   const p=G.by(net.me,id);
   if(k==='put'){
    part.innerHTML='<p>選一個空位</p><div class="liteSlots">'+net.me.land.map((c,i)=>G.empty(net.me,i)?button('slot',i+1,i):'').join('')+'</div>'+button('reload','取消');return
@@ -4265,13 +4247,5 @@ async function openLightGarden(A,to,handoff){
   if(p&&['water','lift','drain'].includes(k))return send({op:'act',id,action:{water:'water',lift:'irrigate:basin:out',drain:'drain'}[k]},k==='water'?'澆好了，等介質回乾。':'已經瀝水。')
  });
  setInterval(()=>{if(!locked&&!document.hidden&&net?.me.plants.some(p=>p.liftAt&&p.liftAt<=now())&&part.querySelector('.litePot'))send({op:'join'},'已自動提盆。')},900);
- if(friends&&!handoff)return D.roomOK(room)?confirmRoom():showRoom();
  await send({op:'join'})
-}
-function showRescueCard(code,until){
- const date=new Date(until).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'});
- GardenDoor.show('請把救援碼收好','<p>只顯示這一次。換機時，在首頁按「接回花園」。</p><textarea id="ownRescue" rows="3" readonly spellcheck="false" aria-label="私人救援碼"></textarea><small>只用一次，有效至 '+date+'。知道這組碼的人能接管花園，請勿分享。</small><button type="button" id="saveCode" class="doorMain">複製救援碼</button><button class="doorSoft" data-door="cancel">我收好了</button>');
- const field=document.getElementById('ownRescue'),button=document.getElementById('saveCode');
- field.value=code;
- button.onclick=async()=>{try{await navigator.clipboard.writeText(field.value);button.textContent='已複製 · 請私人保存'}catch{field.focus();field.select();button.textContent='已選取，請長按複製'}}
 }

@@ -16,7 +16,7 @@
   if(p.offer)return '';
   return `<div class="tagForm"><label for="nick">這株的名字 <small>至多 12 字</small></label>
    <div class="data"><input id="nick" autocomplete="off" aria-label="這株的名字" placeholder="取個名字" value="${nickname(p)}" maxlength="24" enterkeyhint="done">${btn('rename','存名字',p.id+','+tab)}</div>
-   <p class="tagHelp" role="status">${net?'名字會隨植株轉手，也會出現在攤位和圖卡。請避開個人資料。':'名字會存進這株的履歷和分享圖卡。'}${nickname(p)?'清空再儲存，可恢復品種名。':''}</p></div>`
+   <p class="tagHelp" role="status">名字會存進履歷和分享圖卡。${nickname(p)?'清空再儲存，可恢復品種名。':''}</p></div>`
  }
  function editName(id,tab){
   const p=G.by(s,id);if(!p||p.offer)return;
@@ -50,7 +50,7 @@
  modal.addEventListener('input',e=>{
   if(e.target.id==='nick'&&e.target.hasAttribute('aria-invalid')){
    e.target.removeAttribute('aria-invalid');
-   modal.querySelector('.tagHelp').textContent=net?'名字會隨植株轉手，請避開個人資料。':'名字會存進這株的履歷和分享圖卡。'
+   modal.querySelector('.tagHelp').textContent='名字會存進這株的履歷和分享圖卡。'
   }
  });
  modal.addEventListener('keydown',e=>{
@@ -70,8 +70,7 @@
   const arrived=base?'在本園 '+ageText({since:base},t):'入園日未記錄';
   return `<div class="ageLine"><strong>生長 ${ageText(p,t)}</strong><small>${arrived} · 遊戲時間</small></div>`
  }
- const quotaText=p=>p.unknownTransfers?'舊交易次數待核對':`交易 ${G.transfers(p)}／${G.maxTransfers} 次 · ${G.remaining(p)?'剩 '+G.remaining(p)+' 次':'留園珍藏'}`;
  function historyChip(p,tab='inspect'){
   if(practice)return '';
-  return ageBadge(p)+`<button class="tradeChip" data-a="trail" data-v="${G.accession(p)},${tab}"><span><strong>${quotaText(p)}</strong><small>累計流拍 ${G.misses(p)}／5 · 查流向及親株</small></span><b aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=G.transfers(p)?'stamped':''}">${n<=G.transfers(p)?'✓':n}</i>`).join('')} ›</b></button>`
+  return ageBadge(p)+`<button class="tradeChip" data-a="trail" data-v="${G.accession(p)},${tab}"><span><strong>植株履歷</strong><small>查看親株和成長足跡</small></span><b>›</b></button>`
  }

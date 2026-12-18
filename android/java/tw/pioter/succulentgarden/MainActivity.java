@@ -32,8 +32,9 @@ import java.io.OutputStream;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
-/** Bundled, integrity-checked garden. Only the game's first-party API is remote. */
+/** All garden assets, commands and save data stay on this installation. */
 public final class MainActivity extends ComponentActivity {
     private static final String HOST = "yaya-succulent-island-test-1214.vercel.app";
     private static final String ORIGIN = "https://" + HOST;
@@ -44,6 +45,25 @@ public final class MainActivity extends ComponentActivity {
     private FrameLayout root;
     private WebView garden;
     private PlayCoffee coffee;
+    private GardenKeeper keeper;
+    private Consumer<Uri> transferCallback;
+    private final ActivityResultLauncher<String> archiveTarget = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/octet-stream"), this::selectedHandoff);
+    private final ActivityResultLauncher<String[]> archiveSource = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), this::selectedHandoff);
+    void pickHandoff(boolean save, Consumer<Uri> callback) {
+        if (transferCallback != null) { callback.accept(null); return; }
+        transferCallback = callback;
+        try {
+            if (save) archiveTarget.launch("多肉花園-" + System.currentTimeMillis() + ".garden");
+            else archiveSource.launch(new String[]{"*/*"});
+        } catch (RuntimeException unavailable) { selectedHandoff(null); }
+    }
+    private void selectedHandoff(Uri uri) {
+        Consumer<Uri> callback = transferCallback;
+        transferCallback = null;
+        if (callback != null) callback.accept(uri);
+    }
     private byte[] pendingPhoto;
 
     @Override public void onCreate(Bundle state) {
@@ -69,13 +89,15 @@ public final class MainActivity extends ComponentActivity {
     }
 
     // The three.js client needs scripts. Only APK resources can become a
-    // document or script. Remote loads are limited to non-document API POSTs.
+    // document or script. Even a direct API request is denied in this page.
     @SuppressLint("SetJavaScriptEnabled")
     private void openGarden() {
         WebView w = new WebView(this);
         garden = w;
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         WebSettings cfg = w.getSettings();
         cfg.setJavaScriptEnabled(true);
+        cfg.setUserAgentString(cfg.getUserAgentString() + " GardenSolo/1.1");
         cfg.setDomStorageEnabled(true);
         cfg.setAllowContentAccess(false);
         cfg.setAllowFileAccess(false);
@@ -83,7 +105,7 @@ public final class MainActivity extends ComponentActivity {
         cfg.setSafeBrowsingEnabled(true);
         cfg.setJavaScriptCanOpenWindowsAutomatically(false);
         cfg.setMediaPlaybackRequiresUserGesture(true);
-        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptCookie(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(w, false);
         w.setBackgroundColor(0xff183f35);
         w.setWebViewClient(new GardenClient());
@@ -91,7 +113,8 @@ public final class MainActivity extends ComponentActivity {
         w.setDownloadListener((url, ua, cd, type, bytes) -> savePhoto(url));
         root.addView(w, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        coffee = new PlayCoffee(this, w, ORIGIN);
+        keeper = new GardenKeeper(this, w, ORIGIN);
+        if (BuildConfig.PLAY_ENABLED) coffee = new PlayCoffee(this, w, ORIGIN, keeper);
         w.loadUrl(HOME);
     }
 
@@ -124,8 +147,6 @@ public final class MainActivity extends ComponentActivity {
             Uri url = req.getUrl();
             if (!sameOrigin(url)) return deny();
             String path = url.getEncodedPath();
-            if ("POST".equals(req.getMethod()) && "/api/market".equals(path)
-                    && !req.isForMainFrame() && url.getEncodedQuery() == null) return null;
             if (!"GET".equals(req.getMethod()) || path == null) return deny();
             String asset, mime;
             if (homePath(path)) { asset = "index.html"; mime = "text/html"; }
@@ -150,13 +171,15 @@ public final class MainActivity extends ComponentActivity {
         @Override public boolean onRenderProcessGone(WebView w, RenderProcessGoneDetail detail) {
             if (garden == w) {
                 if (coffee != null) { coffee.close(); coffee = null; }
+                if (keeper != null) { keeper.close(); keeper = null; }
+                transferCallback = null;
                 garden = null;
             }
             root.removeView(w);
             w.destroy();
             if (!isFinishing() && !isDestroyed()) {
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("重新打開溫室").setMessage("畫面暫停了，重新開啟後可接回上次同步的進度。")
+                        .setTitle("重新打開溫室").setMessage("畫面暫停了，重新開啟後可接回本機儲存的進度。")
                         .setPositiveButton("回到首頁", (d, i) -> openGarden())
                         .setNegativeButton("離開", (d, i) -> finish())
                         .setCancelable(false).show();
@@ -215,6 +238,8 @@ public final class MainActivity extends ComponentActivity {
     }
     @Override protected void onDestroy() {
         if (coffee != null) { coffee.close(); coffee = null; }
+        if (keeper != null) { keeper.close(); keeper = null; }
+        transferCallback = null;
         if (garden != null) {
             root.removeView(garden);
             garden.destroy();

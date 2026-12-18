@@ -16,3 +16,4 @@ care.js
 garden.js
 index.html
 music/out/sounds.json
+keeper.js

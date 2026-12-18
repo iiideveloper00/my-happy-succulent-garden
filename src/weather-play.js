@@ -34,7 +34,7 @@
  }
  function weatherHome(){
   wakeWeather();
-  if(net||mode!=='home'||current())return;
+  if(mode!=='home'||current())return;
   const {forecast,w}=currentWeather();
   if(weatherDemo)$('message').innerHTML=weatherControls();
   else if(forecast.warning||forecast.storm||w.kind===2&&s.land.some(c=>c.plan)){
@@ -66,7 +66,7 @@
    ${q.slot>=0?careButton('environment','🛠 調整架區',where,'plain'):''}</article>`
  }
  function sky(){
-  if(net)return clockInfo();
+  if(net&&(!s.solo||picking||mode==='pouring'))return clockInfo();
   const {w,forecast:f,text}=currentWeather(),date=weatherDemo?'新手村':`第 ${w.day} 天 · ${w.season} · ${two(w.hour)}:${two(w.minute)}`;
   const forecast=`<div class="skyPanel ${f.storm||f.warning?'danger':''}"><strong>${text}</strong><small>${date} · 遊戲天氣</small>
    <div class="threeDays">${f.days.map((r,i)=>`<div>${['今天','明天','後天'][i]}<b>${r.icon}</b><strong>${r.name}</strong></div>`).join('')}</div></div>`;
@@ -130,7 +130,7 @@
    <div class="planKits">${G.lightNames.map((label,i)=>trigger('lamp-'+i,label,o.lamp===i)).join('')}</div>
    ${o.lamp?`<div class="hoursSet">${trigger('start-down','−')}<strong>${two(o.start)} 時開燈</strong>${trigger('start-up','＋')}${trigger('hours-down','−',false,o.hours===4)}<strong>補 ${o.hours} 小時</strong>${trigger('hours-up','＋',false,o.hours===16)}</div>`:''}
    ${preview}
-   ${direct||cell.indoor?`<small>${cell.indoor?'本區暫避中，回原架才套用。':''}${direct?direct+' 盆採個別設定或暫避中。':''}</small>`:''}
+   ${direct||cell.indoor&&!G.indoor(o)?`<small>${cell.indoor&&!G.indoor(o)?'本區暫避中，回原架才套用。':''}${direct?direct+' 盆採個別設定或暫避中。':''}</small>`:''}
    <div class="payEnvironment"><small>${practice?'新手村提供設施':price.items.length?'本區首次裝設 '+price.items.join('、'):'本區已購設施可重用'}</small><div class="climateNav">${careButton('climateMap','其他區')}${careButton('applyEnvironment',practice?'✓ 套用':s.cash<price.cost?'餘額不足':'✓ '+(cell.plan?'套用':'啟用')+' 🪙 '+price.cost,index,'bright',!practice&&s.cash<price.cost?'disabled':'')}</div></div>
    <details><summary>光線、雨棚與回乾</summary><p>時數、光強與回乾分鐘為遊戲設定。黃格表示直射時段，綠格有網，紫格是補光。扇子加快回乾。雨棚不擋風，固定托盤不遮雨。單盆另選位置時優先採用該盆設定。澆水後的光照於入水時記錄，下一輪才使用新的光線。</p></details>
   </div>`);
@@ -153,6 +153,40 @@
   if(current())work();else home();
   if(reopen)sky();
   if(message&&!reopen)alertBox(message)
+ }
+ // Only the preview changes in the renderer. Apply equipment, costs and
+ // actual exposure together through one validated local transaction.
+ async function confirmClimate(command,reopen=true,message=''){
+  const focus=s.focus;
+  if(!await request({page:s.page,...command}))return;
+  s.focus=G.by(s,focus)?focus:0;
+  proposal=null;sound.fx(command.op==='hireBed'?'weed':'settle');
+  updateClimate(reopen,message)
+ }
+ function localWeather(a,v){
+  if(!s.solo)return false;
+  if(['sky','clockInfo','climateMap','environment','propose','weedArea','handArea'].includes(a))return environmentalActions(a,v);
+  const index=+v;
+  if(a==='applyEnvironment'){
+   if(!proposal||climateZone!==index||!s.land[index])return true;
+   const {place,lamp,start,hours,shade,cover,air,tie}=proposal;
+   const bits=(shade?1:0)+(cover?2:0)+(air?4:0)+(tie?8:0),settings=[place,lamp,start,hours,bits].join(',');
+   const price=G.estimate(s.land[index],proposal).cost;
+   confirmClimate({op:'rackPlan',index,settings,price},false,'第 '+(index+1)+' 區已設定'+(price?' · −'+price+' 金幣':''))
+  }else if(a==='secure'||a==='potRescue'||a==='letRain'){
+   const q=G.by(s,index);if(!q)return true;
+   const action=a==='secure'?'secure':a==='letRain'?'rain':q.rescued?'outside':'inside';
+   confirmClimate({op:'potWeather',id:index,action},a!=='letRain'&&modal.open,
+     a==='letRain'?'留在架上 · 雨後再看盆底':'這盆已扶正')
+  }else if(a==='areaRescue'||a==='secureArea'){
+   confirmClimate({op:'rackWeather',index,action:a==='secureArea'?'secure':s.land[index]?.indoor?'outside':'inside'})
+  }else if(a==='evacuate'){
+   confirmClimate({op:'shelter',action:index?'inside':'outside'})
+  }else if(a==='hireHelp'){
+   const [zone,price]=v.split(',').map(Number);
+   confirmClimate({op:'hireBed',index:zone,price},false,'整理完成 · −'+price+' 金幣')
+  }else return false;
+  return true
  }
  function environmentalActions(a,v){
   const id=+v,t=now();

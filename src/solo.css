@@ -1,0 +1,20 @@
+#game #modal .soloWays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.55rem 0}
+#game #modal .soloWays button{background:#fffcf3;display:flex;align-items:center;justify-content:center;gap:.4em;min-width:0;min-height:46px;border-radius:12px;color:#214e42;border:1px solid #b9bca1;padding:.6em .12em;font-size:15px;font-weight:650}
+#game #modal .soloWays button.primarySale{background:#214e42;color:#fff9df;border-color:#214e42}
+#game #modal .soloWays svg{width:1.5em;height:1.5em}
+#game #modal .soloPrices{background:#f1eedc;color:#365849;padding:11px 8px 6px;border:1px solid #d8cfad;border-radius:16px}
+#game #modal .soloPrices h3,#game #modal .soloBill h3{font:600 21px/1.4 'Noto Serif TC',serif;margin:0 0 .4em;text-align:center;color:#214e42;letter-spacing:.09em}
+#game #modal .soloPrices h3 small{display:inline;font-size:14px;letter-spacing:.06em}
+#game #modal .soloPrices>div{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;line-height:1.7}
+#game #modal .soloPrices>div>div+div{border-left:1px solid #c8c6a9}
+#game #modal .soloPrices>div small{display:block;font-size:14px}
+#game #modal .soloBill img{display:block;width:54%;max-width:165px;height:auto;margin:auto}
+#game #modal .soloBill{text-align:center;color:#746043}
+#game #modal .soloBill>div:not(.soloWays){display:flex;flex-wrap:wrap;gap:.25rem;align-items:center;justify-content:space-between;padding:10px 2px;border-top:1px solid #dcd1b9;font-size:15px;color:#345349}
+#game #modal .soloBill>div strong,#game #modal .soloPrices b{color:#674a22;font:650 19px/1.45 system-ui}
+#game #modal .soloPrices p,#game #modal .soloBill p{text-align:center;color:#675537;font-size:13px;line-height:1.6;margin:8px 0 3px}
+#doorSheet #backupSecret{font:600 16px/1.6 monospace;color:#214e42;user-select:all}
+#doorSheet #localDesk input{font-size:16px;max-width:100%;min-width:0}
+#doorSheet #localDesk small{display:block;margin-top:12px}
+#doorSheet #localDesk #localMsg:empty{display:none}
+#game:not(.joining) #gardenProgress,#game[data-preview] #gardenProgress{animation-delay:.26s;animation-fill-mode:both;pointer-events:none}

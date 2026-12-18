@@ -20,7 +20,7 @@
     if(cmd==='clear')input.value='';
     if(cmd==='find'||cmd==='clear'){
      const text=input.value.trim();
-     list=items.filter(q=>(!group||!!G.quote(q,now())===(group===1))&&matchesQuery(q,text));
+     list=items.filter(q=>(!group||!!(!saleReservation(q)&&G.fixedQuote(q))===(group===1))&&matchesQuery(q,text));
      page=0
     }else page=Math.max(0,Math.min(Math.max(0,Math.ceil(list.length/per)-1),page+(cmd==='next'?1:-1)));
     root.querySelector('.scanResults').innerHTML=result(page,list);
@@ -51,7 +51,7 @@
   return `<button type="button" class="choice ${p.slot===-1&&!p.park?'waiting':''}" data-a="${a}" data-v="${v}" aria-label="${tag(p)} ${name}">${plantThumb(p)}<b>#${p.id}</b><span class="txt">${name}</span>${strainCard?`<small>${stars(p)}<br>${strain(p)}</small>`:''}</button>`
  }
  function saleRow(q){
-  const hold=saleReservation(q),price=hold?0:G.quote(q,now()),reason=hold||G.saleBlock(q),details=G.grades[G.grade(q)]+' · '+q.size+' 階 · '+ageText(q);
+  const hold=saleReservation(q),price=hold?0:G.fixedQuote(q),reason=hold||G.saleBlock(q),details=G.grades[G.grade(q)]+' · '+q.size+' 階 · '+ageText(q);
   const title=nickname(q)||G.profile(q).name;
-  return `<button class="merch saleRow" data-a="${price?'ask':'enter'}" data-v="${q.id}" aria-label="${tag(q)} ${price?'出售 '+price:reason}">${plantThumb(q)}<span>${title} #${q.id}<small>${details}</small><small>${quotaText(q)}</small>${price?'':`<small class="saleWhy">${reason}</small>`}</span><strong>${price?'🪙 +'+price:'↗'}</strong></button>`
+  return `<button class="merch saleRow" data-a="${price?'ask':'enter'}" data-v="${q.id}" aria-label="${tag(q)} ${price?'出售 '+price:reason}">${plantThumb(q)}<span>${title} #${q.id}<small>${details}</small>${price?'':`<small class="saleWhy">${reason}</small>`}</span><strong>${price?'🪙 +'+price:'↗'}</strong></button>`
  }

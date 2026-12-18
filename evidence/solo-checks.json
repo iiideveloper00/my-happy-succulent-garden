@@ -1,0 +1,593 @@
+{
+  "dateTaipei": "2026-12-18",
+  "version": "1.1.0-solo",
+  "testSite": "https://yaya-succulent-island-test-1214.vercel.app/?welcome",
+  "note": "All tests used isolated profiles. No player data or live purchases. qaTime indicates a controlled browser clock. Timings in ms are samples, not device promises.",
+  "unit": {
+    "passed": 193,
+    "failed": 0,
+    "skipped": 0,
+    "includes": "shared plant rules, archived multiplayer logic in memory, solo wallet and mock purchase cases"
+  },
+  "release": {
+    "staticFiles": 20,
+    "gameFiles": 19,
+    "staticGetChecks": 41,
+    "hashMismatches": 0,
+    "removed": [
+      "api/market",
+      "api/coffee",
+      "api/restore"
+    ],
+    "serviceWorker": "a3020e3a048ba04f022a5bf0443f104560710203fffec413d395bd257438fbf2"
+  },
+  "android": {
+    "package": "tw.pioter.succulentgarden",
+    "apk": "MyHappySucculentGarden-1.1.0-solo.apk",
+    "bytes": 10757157,
+    "sha256": "d1c8b939d59ed5f761e17ff258d1f4f5c6088409a71ab48e755e4415a14a26dc",
+    "minimumSdk": 26,
+    "targetSdk": 36,
+    "versionCode": 3,
+    "localPilot": {
+      "lint": "No issues found.",
+      "signatures": [
+        "v2",
+        "v3"
+      ],
+      "debuggable": false,
+      "zipalign": true,
+      "INTERNET": false,
+      "BILLING": false,
+      "assetsVerified": 19
+    },
+    "pilotTest": {
+      "environment": "Android 15 API 35 emulator, 320 x 568 dp, airplane mode, pilot signature",
+      "start": {
+        "pots": 1,
+        "cash": 150
+      },
+      "boughtFiveOnOneRack": {
+        "pots": 6,
+        "plantCost": 125,
+        "rackCost": 20,
+        "cash": 5
+      },
+      "forceStopAndSameApkReinstall": {
+        "pots": 6,
+        "cash": 5
+      },
+      "waterAndAccelerateOnce": {
+        "pot": 3,
+        "cost": 5,
+        "cash": 0
+      },
+      "fixedPriceBuyback": {
+        "pot": 3,
+        "amount": 20,
+        "cash": 20,
+        "pots": 5
+      },
+      "coldStartAfterSale": {
+        "pots": 5
+      },
+      "canPay": false
+    },
+    "separateQATest": {
+      "environment": "Android 15 API 35 emulator, 390 x 844 dp, isolated .qa build, not the pilot app",
+      "sampleRuleCommitMs": {
+        "firstPlacement": 66,
+        "fourPlants": 70,
+        "move": 47,
+        "claim": 38,
+        "cut": 102
+      },
+      "cutPreviewAndSavedLeaves": [
+        6,
+        39
+      ],
+      "rejectedForgedOperations": true,
+      "wrongHandoffCodeRejected": true,
+      "correctHandoff": {
+        "pots": 5,
+        "cash": 55
+      },
+      "oneOldFile": "recovered latest",
+      "preSpendFilesAndHead": "rejected",
+      "restoreCurrentThenSellAndClaim": {
+        "before": 50,
+        "sold": 20,
+        "claimed": 9,
+        "after": 79
+      }
+    }
+  },
+  "browser": {
+    "local": {
+      "checks": [
+        {
+          "test": "solo-walk",
+          "passed": true,
+          "seconds": 23.6
+        },
+        {
+          "test": "solo-care",
+          "passed": true,
+          "seconds": 23.2
+        },
+        {
+          "test": "solo-modes",
+          "passed": true,
+          "seconds": 91.6
+        },
+        {
+          "test": "solo-weather",
+          "passed": true,
+          "seconds": 15.2
+        },
+        {
+          "test": "solo-offline",
+          "passed": true,
+          "seconds": 5.5
+        },
+        {
+          "test": "solo-tabs",
+          "passed": true,
+          "seconds": 1.5
+        }
+      ],
+      "examples": [
+        {
+          "w": 320,
+          "h": 568,
+          "site": false,
+          "timings": [
+            {
+              "op": "move",
+              "t": 17
+            },
+            {
+              "op": "orderBatch",
+              "t": 18
+            },
+            {
+              "op": "move",
+              "t": 17
+            },
+            {
+              "op": "act",
+              "t": 18
+            },
+            {
+              "op": "claim",
+              "t": 17
+            },
+            {
+              "op": "registry",
+              "t": 16
+            },
+            {
+              "op": "registry",
+              "t": 17
+            },
+            {
+              "op": "trail",
+              "t": 17
+            }
+          ],
+          "cash": 55,
+          "pots": 5,
+          "split": [
+            "6 葉",
+            "42 葉"
+          ],
+          "backup": true,
+          "staleRejected": true,
+          "api": 0
+        },
+        {
+          "w": 390,
+          "h": 844,
+          "site": false,
+          "timings": [
+            {
+              "op": "move",
+              "t": 17
+            },
+            {
+              "op": "orderBatch",
+              "t": 18
+            },
+            {
+              "op": "move",
+              "t": 18
+            },
+            {
+              "op": "act",
+              "t": 24
+            },
+            {
+              "op": "claim",
+              "t": 17
+            },
+            {
+              "op": "registry",
+              "t": 14
+            },
+            {
+              "op": "registry",
+              "t": 16
+            },
+            {
+              "op": "trail",
+              "t": 16
+            }
+          ],
+          "cash": 55,
+          "pots": 5,
+          "split": [
+            "6 葉",
+            "38 葉"
+          ],
+          "backup": true,
+          "staleRejected": true,
+          "api": 0
+        },
+        {
+          "w": 320,
+          "h": 568,
+          "site": false,
+          "drag": true,
+          "water": 87,
+          "name": "曉露",
+          "firstTask": 154,
+          "sale": 20,
+          "duplicateRejected": true,
+          "cash": 74,
+          "api": 0,
+          "qaTime": true
+        },
+        {
+          "w": 390,
+          "h": 844,
+          "site": false,
+          "drag": true,
+          "water": 86,
+          "name": "曉露",
+          "firstTask": 154,
+          "sale": 20,
+          "duplicateRejected": true,
+          "cash": 74,
+          "api": 0,
+          "qaTime": true
+        },
+        {
+          "w": 320,
+          "h": 568,
+          "site": false,
+          "light": true,
+          "lessonCompleted": true,
+          "branch": "divide",
+          "cash": 150,
+          "api": 0
+        },
+        {
+          "w": 390,
+          "h": 844,
+          "site": false,
+          "light": true,
+          "lessonCompleted": true,
+          "branch": "cluster",
+          "cash": 150,
+          "api": 0
+        },
+        {
+          "w": 320,
+          "h": 568,
+          "site": false,
+          "shelf": true,
+          "forecast": true,
+          "storm": true,
+          "rescue": true,
+          "lamp": true,
+          "qaTime": true,
+          "balance": 87,
+          "api": 0
+        },
+        {
+          "w": 390,
+          "h": 844,
+          "site": false,
+          "shelf": true,
+          "forecast": true,
+          "storm": true,
+          "rescue": true,
+          "lamp": true,
+          "qaTime": true,
+          "balance": 87,
+          "api": 0
+        },
+        {
+          "site": false,
+          "assets": 19,
+          "serverStopped": true,
+          "offlineReopen": true,
+          "AES256": true,
+          "mirror": true,
+          "bothRejected": true,
+          "legacyPreserved": true,
+          "api": 0
+        },
+        {
+          "site": false,
+          "locks": true,
+          "claimOnce": true,
+          "batchOnce": true,
+          "retrySafe": true,
+          "cash": 55,
+          "pots": 5,
+          "api": 0
+        },
+        {
+          "site": false,
+          "locks": false,
+          "claimOnce": true,
+          "batchOnce": true,
+          "retrySafe": true,
+          "cash": 55,
+          "pots": 5,
+          "api": 0
+        }
+      ]
+    },
+    "site": {
+      "checks": [
+        {
+          "test": "solo-walk",
+          "passed": true,
+          "seconds": 26.7
+        },
+        {
+          "test": "solo-care",
+          "passed": true,
+          "seconds": 26.8
+        },
+        {
+          "test": "solo-modes",
+          "passed": true,
+          "seconds": 94.7
+        },
+        {
+          "test": "solo-weather",
+          "passed": true,
+          "seconds": 21.9
+        },
+        {
+          "test": "solo-offline",
+          "passed": true,
+          "seconds": 8.1
+        },
+        {
+          "test": "solo-tabs",
+          "passed": true,
+          "seconds": 2.2
+        }
+      ],
+      "examples": [
+        {
+          "w": 320,
+          "h": 568,
+          "site": true,
+          "timings": [
+            {
+              "op": "move",
+              "t": 18
+            },
+            {
+              "op": "orderBatch",
+              "t": 17
+            },
+            {
+              "op": "move",
+              "t": 18
+            },
+            {
+              "op": "act",
+              "t": 22
+            },
+            {
+              "op": "claim",
+              "t": 17
+            },
+            {
+              "op": "registry",
+              "t": 16
+            },
+            {
+              "op": "registry",
+              "t": 17
+            },
+            {
+              "op": "trail",
+              "t": 16
+            }
+          ],
+          "cash": 55,
+          "pots": 5,
+          "split": [
+            "6 葉",
+            "42 葉"
+          ],
+          "backup": true,
+          "staleRejected": true,
+          "api": 0
+        },
+        {
+          "w": 390,
+          "h": 844,
+          "site": true,
+          "timings": [
+            {
+              "op": "move",
+              "t": 18
+            },
+            {
+              "op": "orderBatch",
+              "t": 18
+            },
+            {
+              "op": "move",
+              "t": 17
+            },
+            {
+              "op": "act",
+              "t": 19
+            },
+            {
+              "op": "claim",
+              "t": 17
+            },
+            {
+              "op": "registry",
+              "t": 17
+            },
+            {
+              "op": "registry",
+              "t": 17
+            },
+            {
+              "op": "trail",
+              "t": 17
+            }
+          ],
+          "cash": 55,
+          "pots": 5,
+          "split": [
+            "6 葉",
+            "36 葉"
+          ],
+          "backup": true,
+          "staleRejected": true,
+          "api": 0
+        },
+        {
+          "w": 320,
+          "h": 568,
+          "site": true,
+          "drag": true,
+          "water": 87,
+          "name": "曉露",
+          "firstTask": 154,
+          "sale": 20,
+          "duplicateRejected": true,
+          "cash": 74,
+          "api": 0,
+          "qaTime": true
+        },
+        {
+          "w": 390,
+          "h": 844,
+          "site": true,
+          "drag": true,
+          "water": 86,
+          "name": "曉露",
+          "firstTask": 154,
+          "sale": 20,
+          "duplicateRejected": true,
+          "cash": 74,
+          "api": 0,
+          "qaTime": true
+        },
+        {
+          "w": 320,
+          "h": 568,
+          "site": true,
+          "light": true,
+          "lessonCompleted": true,
+          "branch": "divide",
+          "cash": 150,
+          "api": 0
+        },
+        {
+          "w": 390,
+          "h": 844,
+          "site": true,
+          "light": true,
+          "lessonCompleted": true,
+          "branch": "cluster",
+          "cash": 150,
+          "api": 0
+        },
+        {
+          "w": 320,
+          "h": 568,
+          "site": true,
+          "shelf": true,
+          "forecast": true,
+          "storm": true,
+          "rescue": true,
+          "lamp": true,
+          "qaTime": true,
+          "balance": 87,
+          "api": 0
+        },
+        {
+          "w": 390,
+          "h": 844,
+          "site": true,
+          "shelf": true,
+          "forecast": true,
+          "storm": true,
+          "rescue": true,
+          "lamp": true,
+          "qaTime": true,
+          "balance": 87,
+          "api": 0
+        },
+        {
+          "site": true,
+          "assets": 19,
+          "serverStopped": false,
+          "offlineReopen": true,
+          "AES256": true,
+          "mirror": true,
+          "bothRejected": true,
+          "legacyPreserved": true,
+          "api": 0
+        },
+        {
+          "site": true,
+          "locks": true,
+          "claimOnce": true,
+          "batchOnce": true,
+          "retrySafe": true,
+          "cash": 55,
+          "pots": 5,
+          "api": 0
+        },
+        {
+          "site": true,
+          "locks": false,
+          "claimOnce": true,
+          "batchOnce": true,
+          "retrySafe": true,
+          "cash": 55,
+          "pots": 5,
+          "api": 0
+        }
+      ]
+    }
+  },
+  "unverified": [
+    "physical phones",
+    "rooted or repackaged clients",
+    "real Play payments, refunds and settlement",
+    "global uniqueness of offline backups",
+    "import of historical multiplayer balances"
+  ],
+  "guide": {
+    "pages": 6,
+    "links": 12,
+    "sha256": "74b81ac861b2cb78bd5f8843178515274624815746c200cd2adc87beed140089"
+  }
+}

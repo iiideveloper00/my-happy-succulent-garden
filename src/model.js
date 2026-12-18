@@ -236,7 +236,7 @@ const Garden=(()=>{
   return true
  }
  function outdoorSigns(s,p,t,w){
-  if(s.practice||s.roomOnly||!w||p.offer||p.phase!=='idle'||p.exam||p.peck||p.rot||p.ivory||p.heads!==1||finished(p))return false;
+  if(s.practice||(s.roomOnly&&!s.solo)||!w||p.offer||p.phase!=='idle'||p.exam||p.peck||p.rot||p.ivory||p.heads!==1||finished(p))return false;
   if(p.roundSeen>=w.day)return false;
   const o=localPlan(s,p);
   if(!exposed(o)||w.day<2)return false;
@@ -371,7 +371,7 @@ const Garden=(()=>{
   const m=480+Math.floor(Math.max(0,t-(s.epoch??t))/6000);
   const hour=Math.floor(m/60)%24;
   const demo=s.practice&&s.weatherDemo;
-  const kind=demo?(s.demoSky===4?1:s.demoSky):s.roomOnly||s.practice?0:skyOn(d,seasonName);
+  const kind=demo?(s.demoSky===4?1:s.demoSky):(s.roomOnly&&!s.solo)||s.practice?0:skyOn(d,seasonName);
   return {day:d,hour,kind,season:seasonName,night:hour<6||hour>=18,name:skyNames[kind],icon:skyIcons[kind],minute:m%60}
  }
  function outlook(s,t=Date.now()){
@@ -423,7 +423,7 @@ const Garden=(()=>{
  }
  function install(s,i,o,t=Date.now()){
   const cell=s.land[i];
-  if(!Number.isInteger(i)||!cell||cell.decor||!planValid(o)||s.roomOnly)return false;
+  if(!Number.isInteger(i)||!cell||cell.decor||!planValid(o)||(s.roomOnly&&!s.solo))return false;
   const {cost,own}=estimate(cell,o);
   if(!s.practice&&s.cash<cost)return false;
   cell.plan={...o};cell.kits=own;
@@ -528,7 +528,7 @@ const Garden=(()=>{
   if(!weeds(p).length){
    if(p.pulled!==5)throw Error('Invalid hand bed');
    s.handBed={day:Math.max(s.handBed.day,civilDay(t))};
-   account(s,'鄰居的陽台 · 拔草',shiftPay)
+   account(s,'拔草任務 · 陽台',shiftPay)
   }
   return true
  }
@@ -566,7 +566,7 @@ const Garden=(()=>{
   if(shift&&!p.grass.length){
    if(p.pulled!==5)throw Error('Invalid garden shift');
    s.shift={day:Math.max(s.shift.day,day(s,t))};
-   account(s,'鄰居花房 · 拔草',shiftPay);
+   account(s,'拔草任務 · 花房',shiftPay);
    return 'paid'
   }
   return 'cleared'
@@ -577,7 +577,7 @@ const Garden=(()=>{
   return {pots,count,fee:count+pots.length}
  }
  function hireBed(s,i,expected){
-  if(!Number.isInteger(i)||i<0||i>=N||s.roomOnly)return false;
+  if(!Number.isInteger(i)||i<0||i>=N||(s.roomOnly&&!s.solo))return false;
   const {count,fee}=bedQuote(s,i);
   if(!count||fee!==expected||!s.practice&&s.cash<fee)return false;
   clearBed(s,i);return account(s,'第 '+(1+i)+' 區 · 代拔 '+count+' 株',-fee)
@@ -980,7 +980,7 @@ const Garden=(()=>{
   ['開始一次繁殖','leaf','start',1,['cash',6]],
   ['等一盆健康長出新葉','sprout','round',1,['food',1]],
   ['照顧兩種不同的多肉','several','attend',2,['food',1]],
-  ['完成一筆植株交易','pot','market',1,['cash',9]],
+  ['賣一盆回花園商店','pot','market',1,['cash',9]],
   ['把一株新苗分到小盆','repot','child',1,['seed',-1]]
  ];
  const stories=[
@@ -989,8 +989,8 @@ const Garden=(()=>{
   ['第一片新葉','幾天前冒出的那片新葉，悄悄把旁邊的葉子推開了。阿芽在木牌背面畫了一個小圈，等你也看見新葉。',6,['cash',10]],
   ['一盆變兩盆','有人在花房留了一個小空盆。拿朧月的一片葉、七福神的頂芽，或是玉露的側芽，你會選哪個？',5,['cash',16]],
   ['自己的根','小盆裡還空著。等到小苗準備好，再替它搬家。慢一點也沒關係。',9,['seed',6]],
-  ['週末擺攤','阿芽搬來一張小木桌。「哪一盆可以替它找個新家，哪一盆還想再養一陣子？」',8,['cash',20]],
-  ['花園交換日','街坊各帶來一盆最想介紹的多肉。收集六款，把你最喜歡的幾盆排在一起。',10,['seed',35]],
+  ['週末逛花店','阿芽指著一排陶盆。「哪一盆想賣回商店，哪一盆還想再養一陣子？」',8,['cash',20]],
+  ['花園小展覽','選個陽光柔和的午後。收集六款，把你最喜歡的幾盆排在一起。',10,['seed',35]],
   ['預留一席','阿芽在木架上方留了空間。這次挑一個想看花的品種，讓花梗慢慢抽高，等花信簿記下第一次盛開。',11,['seed',26]]
  ];
  const albums=[[5,'初次相遇',['cash',10]],[10,'窗邊一排',['food',3]],[20,'滿架春色',['seed',36]],
@@ -1420,12 +1420,21 @@ const Garden=(()=>{
    s.fields.push({land:Array.from({length:N},()=>({base:0,decor:''})),roof:v+1});
    visit(s,v+1);
   }else if(item==='sell'){
-   if(!quote(p,t)||p.park||!s.plants.some(x=>x!==p&&!x.offer)||s.invite?.id===p.id||s.cash+quote(p,t)>=100000000)return false;
+   amount=s.solo?fixedQuote(p):quote(p,t);
+   if(!amount||p.park||!s.plants.some(x=>x!==p&&!x.offer)||s.invite?.id===p.id||s.cash+amount>=100000000)return false;
+   if(s.solo&&p.style){
+    if(s.stock[p.style]>=9999)return false;
+    s.stock[p.style]++;p.style=0
+   }
    logGoal(s,8,p,t,'批發市場');
-   amount=quote(p,t);p.trades=transfers(p)+1;farewell(s,p,'wholesale',t,amount);label='出售';s.sold.push(v);s.plants.splice(s.plants.indexOf(p),1);if(s.focus===v)s.focus=0;
+   p.trades=transfers(p)+1;farewell(s,p,'wholesale',t,amount);label='出售';s.sold.push(v);s.plants.splice(s.plants.indexOf(p),1);if(s.focus===v)s.focus=0;
   }else return false;
   return account(s,label,amount,v);
  }
+ // Buy-back values are fixed for one grade for the entire solo game.
+ // Special pots go back into storage, never into the quoted proceeds.
+ const fixedPrices=Object.freeze([20,40,160]);
+ const fixedQuote=p=>saleBlock(p)?0:fixedPrices[grade(p)];
  const maxTransfers=3;
  const transfers=p=>p?.trades??0;
  const remaining=p=>!p||p.unknownTransfers||!Number.isInteger(transfers(p))||transfers(p)<0?0:Math.max(0,maxTransfers-transfers(p));
@@ -1440,7 +1449,7 @@ const Garden=(()=>{
   if(hasLoose(p))return '🍃 先整理落葉盤';
   if(p.offer)return '市集已上架';
   if(blockedPlant(p)||p.rot)return '🔎 先看巡診';
-  if(p.arrivalAt)return '⏳ 等待新盆初查';
+  if(p.arrivalAt)return p.phase==='idle'?'⏳ 等待新盆初查':'育苗後再初查';
   if(apart(p))return '缺綠側芽需照護';
   if(finished(p))return '花後母株';
   if(p.askew)return '🪴 先把盆擺好';
@@ -3265,6 +3274,6 @@ const Garden=(()=>{
    s.land.every(q=>(q.plan===undefined||planValid(q.plan))&&(q.kits===undefined||pos(q.kits)&&q.kits<64)&&(q.indoor===undefined||typeof q.indoor==='boolean')&&Number.isInteger(q.base)&&!!grounds[q.base]&&['','flowers','swing','fountain','tree'].includes(q.decor))&&
    [0,1,2,3].includes(s.roof)&&[s.cc,s.sound,s.guide].every(v=>typeof v==='boolean')&&(!s.focus||ids.has(s.focus))&&space(s)>=0;
  }
- return {dishTones,railTones,railEdges,bareMoss,canCraft,canFence,setFence,dishClear,dishAuto,dishOk,dishAt,dishQuote,splitDish,plantDish,syncDishes,choreState,handWeed,sunPrice,sunCapacity,sunStock,sunMax,sunChoices,stockSun,useSun,waterTools,wateringReason,pourPlan,waterBand,poolLimit,waterTarget,waterDeadline,liftDelay,dipLimit,canFinishPour,canRewater,retained,floodRisk,sipPot,lineCommand,cutStudy,bareGarden,openGarden,starterPool,gardenDesign,firstSeedling,trunk,regrowth,woodLeaves,crownScale,leafRise,crownRadius,cutAxis,axisHeight,levelAt,cutPreview,innerCommand,inCrown,cutLabel,stumpHeight,cutAtRecord,lowerCrown,basalLabel,trimLeaves,tipRise,misses,auctionMs,maxMissed,maxBid,auction,canBid,reserveBid,releaseBid,awardLot,myLots,soloBid,settleSolo,maxTransfers,transfers,remaining,rename,cleanName,sealOK,civilDay,study,missionPage,claim,marketCredit,suggested,accession,hallmark,highlights,visualSalt,leafTraits,guests,safetyKit,friendAction,friendAllowed,canHost,canDrop,floors,paidFor,equipped,getBlock,litterReasons,looseItem,hasLoose,looseSource,fitForLeaf,emptyTray,canLoose,pieceLimit,nodeKey,leafKey,woundOdds,pieceRatio,upperNodes,crownPiece,afterCut,topLive,topTrouble,baseTrouble,topLeaves,dried,cutProgress,saleBlock,slipLabel,lowerLeaves,partner,account,listable,unreadCut,readCut,cases,patient,caseKind,visibleCase,isolateHere,handClean,caseReady,blockedPlant,observeTime,latestCut,badCut,chanceOfRoot,cutDetails,forms,variation,traitName,mutationNames,attached,apart,whiteInterval,seedlingForm,seedlingInfo,weedAge,grassHard,grassReport,shiftPay,shiftState,startShift,shiftSpecimen,tend,bedQuote,hireBed,potKit,heads,clusterable,benchCount,outlook,indoor,exposed,rescuePot,shelterArea,secure,windRisk,weeds,weedSpot,growGrass,removeWeed,clearBed,setDemoSky,weather,rainWindow,raining,refreshExposure,lightPlan,planLight,localPlan,cellOf,baseSpan,corners,kits,lightNames,preset,planFor,estimate,install,planValid,dayMs,route,canTake,cutRisk,sprig,flowers,flower,flowerNames,finished,retire,day,flap,prolific,flowering,canTop,special,careText,season,slowing,care,flora,species,profile,record,construct,construction,stockroom,supplies,costs,packs,supply,needs,missingMix,enough,fee,rent,purchase,lot,catalog,checkedBases,lostBases,canArrange,batchPlaces,counter,batchQuote,orderBatch,grade,grades,value,large,ageDays,Rack,Zone,zone,stemHeight,nodeRatio,growLeaves,rankLeaves,labelLeaf,duration,site,light,sites,media,shells,moisture,basal,canPrune,thin,leaves,odds,delay,sync,timed,key,N,Max,names,limits,grounds,by,at,empty,ready,giant,needsPot,suitable,birth,initial,move,adjust,build,recommend,act,snap,valid,space,prices,rents,trade,equip,visit,quote,capacity};
+ return {dishTones,railTones,railEdges,bareMoss,canCraft,canFence,setFence,dishClear,dishAuto,dishOk,dishAt,dishQuote,splitDish,plantDish,syncDishes,choreState,handWeed,sunPrice,sunCapacity,sunStock,sunMax,sunChoices,stockSun,useSun,waterTools,wateringReason,pourPlan,waterBand,poolLimit,waterTarget,waterDeadline,liftDelay,dipLimit,canFinishPour,canRewater,retained,floodRisk,sipPot,lineCommand,cutStudy,bareGarden,openGarden,starterPool,gardenDesign,firstSeedling,trunk,regrowth,woodLeaves,crownScale,leafRise,crownRadius,cutAxis,axisHeight,levelAt,cutPreview,innerCommand,inCrown,cutLabel,stumpHeight,cutAtRecord,lowerCrown,basalLabel,trimLeaves,tipRise,misses,auctionMs,maxMissed,maxBid,auction,canBid,reserveBid,releaseBid,awardLot,myLots,soloBid,settleSolo,maxTransfers,transfers,remaining,rename,cleanName,sealOK,civilDay,study,missionPage,claim,marketCredit,suggested,accession,hallmark,highlights,visualSalt,leafTraits,guests,safetyKit,friendAction,friendAllowed,canHost,canDrop,floors,paidFor,equipped,getBlock,litterReasons,looseItem,hasLoose,looseSource,fitForLeaf,emptyTray,canLoose,pieceLimit,nodeKey,leafKey,woundOdds,pieceRatio,upperNodes,crownPiece,afterCut,topLive,topTrouble,baseTrouble,topLeaves,dried,cutProgress,saleBlock,slipLabel,lowerLeaves,partner,account,listable,unreadCut,readCut,cases,patient,caseKind,visibleCase,isolateHere,handClean,caseReady,blockedPlant,observeTime,latestCut,badCut,chanceOfRoot,cutDetails,forms,variation,traitName,mutationNames,attached,apart,whiteInterval,seedlingForm,seedlingInfo,weedAge,grassHard,grassReport,shiftPay,shiftState,startShift,shiftSpecimen,tend,bedQuote,hireBed,potKit,heads,clusterable,benchCount,outlook,indoor,exposed,rescuePot,shelterArea,secure,windRisk,weeds,weedSpot,growGrass,removeWeed,clearBed,setDemoSky,weather,rainWindow,raining,refreshExposure,lightPlan,planLight,localPlan,cellOf,baseSpan,corners,kits,lightNames,preset,planFor,estimate,install,planValid,dayMs,route,canTake,cutRisk,sprig,flowers,flower,flowerNames,finished,retire,day,flap,prolific,flowering,canTop,special,careText,season,slowing,care,flora,species,profile,record,construct,construction,stockroom,supplies,costs,packs,supply,needs,missingMix,enough,fee,rent,purchase,lot,catalog,checkedBases,lostBases,canArrange,batchPlaces,counter,batchQuote,orderBatch,grade,grades,value,large,ageDays,Rack,Zone,zone,stemHeight,nodeRatio,growLeaves,rankLeaves,labelLeaf,duration,site,light,sites,media,shells,moisture,basal,canPrune,thin,leaves,odds,delay,sync,timed,key,N,Max,names,limits,grounds,by,at,empty,ready,giant,needsPot,suitable,birth,initial,move,adjust,build,recommend,act,snap,valid,space,prices,rents,trade,equip,visit,quote,fixedQuote,fixedPrices,capacity};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Garden;

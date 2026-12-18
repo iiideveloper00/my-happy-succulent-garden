@@ -20,7 +20,6 @@
 !/src/*.html
 !/api/
 /api/*
-!/api/market.js
 !/lib/
 /lib/*
 !/lib/model.js
@@ -252,6 +251,9 @@ Thumbs.db
 *.jks
 *.keystore
 *.idsig
+*.dpapi
+*.garden
+**/android-signing/
 
 !/lib/rooms.js
 
@@ -259,3 +261,18 @@ Thumbs.db
 
 !/qa/reaction.cjs
 !/qa/coffee.cjs
+
+!/lib/solo.js
+!/keeper.js
+!/src/solo*.js
+!/src/solo.css
+!/qa/solo*.cjs
+!/api/coffee.js
+!/lib/coffee-verifier.js
+!/evidence/solo*.json
+!/evidence/solo*.png
+
+!/sw.js
+
+!/lib/legacy-market.js
+!/lib/legacy-guest.js

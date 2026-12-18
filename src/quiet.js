@@ -14,7 +14,7 @@
   }
   const tabs=top.querySelector('.gardenTabs')?.outerHTML;
   const notice=!p&&!waiting&&(top.querySelector('.journal[data-count]')||top.querySelector('.questPin i'));
-  const who=net?(isHall()?'正式園':'好友園'):'新手村';
+  const who=net?'我的花園':'新手村';
   const name=`<button class="isleTime" data-a="time" aria-label="${who} · ${design.name} · 花園時間"><b>${design.name}</b><small class="time"></small></button>`;
   const menu=`<button data-a="quietMenu" class="quietMore" aria-label="開啟選單">${dotsIcon}${notice?'<i></i>':''}</button>`;
   const clock='<button class="miniTime" data-a="time" aria-label="花園時鐘"><span class="time"></span></button>';
@@ -62,7 +62,6 @@
    ring.classList.remove('seedAim');spots[(n+1)%spots.length]?.classList.add('seedAim');
    return true
   }
-  if(a==='lobby'){lobby();return true}
   return false
  }
  // Photography is a view of the current table. An area is a registered
@@ -126,7 +125,7 @@
   const p=current(),design=G.gardenDesign(s),seed=showingSeed(),ready=G.firstSeedling(s);
   const item=(a,label,icon,v='')=>`<button data-a="${a}" data-v="${v}"><span aria-hidden="true">${Wharf.menuSign(a,icon)}</span>${label}</button>`;
   const row=(...items)=>`<div class="foldRow">${items.join('')}</div>`;
-  const scope=net?(isHall()?'正式園':'好友房 '+net.room)+' · 園主 '+s.no:'新手村';
+  const scope=net?'本機存檔 · 10×':'新手村';
   const soundKey=item('sound','聲音','i:'+(sound.prefs.on?'sound':'mute'));
   const more=item('info','說明','i:book'),clock=item('time','花園時間','🕒');
   const basics=item('album','相簿','i:album'),book=item('atlas','圖鑑','i:book');
@@ -136,23 +135,22 @@
   }else if(!p){
    const offer=G.missionPage(s,now())?.ready,amount=s.plants.filter(q=>attention(q)).length;
    body=(net&&mode==='home'?'<button class="gardenIdeas" data-a="walkList">'+walkArt('dish')+'<b>花園小事</b><small>拍照 · 組盆 · 拔草</small> ›</button>':'')+(ready&&s.page===0?`<button class="seedLater" data-a="placeSeed">${I('leaf')}安置${G.profile(ready).name}</button>`:'')+
-    row(item('quests','任務'+(offer?' · '+offer:''),'🎁'),item('friends',isHall()?'花園好友':'好友市場','🤝'),book,
+    row(item('quests','任務'+(offer?' · '+offer:''),'🎁'),item('shop','賣回商店','i:basket','sale'),book,
      item('shelf','巡園'+(amount?' · '+amount:''),'i:zoom','all'),item('yardAll','庭院來客','🐾'),basics,
-     item('dna','育種分享','🧬'),net?clock:item('sky','天氣','🌦️'),item('roof','換棚色','i:roof'))+
+     item('dna','育種分享','🧬'),item('sky','天氣','🌦️'),item('roof','換棚色','i:roof'))+
     row(item('cameraWalk','賞園','i:album'),item('zoom','放大','i:zoom'),item('reset','回正','i:reset'),soundKey,more)
   }else{
    const look=item('exhibit','賞株','i:zoom');
    body=row(item('sheet','看盆','i:pot',p.id),item('moveHere','移盆','i:move'),item('paint','換盆色','i:color'),
      item('family','親株小苗','i:plant'),item('dna','分享','🧬'),p.phase==='idle'&&!p.exam&&!p.rot&&!p.peck&&!G.finished(p)?item('gearBook','防護','🛡️',p.id):'',
-     item('shop','商城',coinIcon),item('friends',isHall()?'花園好友':'好友市場','🤝'),basics,
+     item('shop','商城',coinIcon),item('quests','任務','🎁'),basics,
      p.phase==='idle'&&!G.finished(p)?look:'',p.phase==='idle'&&!G.finished(p)?item('clinic','巡診','🔎',p.id):'',
      G.canFinishPour(p)?item('waterDesk','補水','i:can','can'):!G.wateringReason(s,p,now())?item('act','一鍵澆透','i:water','water'):G.canRewater(s,p,now())?item('waterDesk','再次澆水','i:can','again'):'')+
     row(soundKey,clock,more)
   }
-  if(isHall())body+=coffeeEntry();
-  if(net&&!isHall()&&!p)body+='<button class="roomShareGate" data-a="roomShare">'+Wharf.icon('share')+'邀請親友</button>';
+  if(net)body+=coffeeEntry();
   const link='<a href="?welcome">回入口</a>';
-  open(p?pretty(p):design.name,`<div class="foldMenu"><small>${scope}</small>${body}${net?'<div class="keepLine">'+btn('protection',Wharf.icon('journal')+'存檔與換機')+btn('options','偏好設定')+'</div>':''}<nav>${link}<a href="?village">新手村</a></nav></div>`)
+  open(p?pretty(p):design.name,`<div class="foldMenu"><small>${scope}</small>${body}${net?'<div class="keepLine">'+btn('protection',Wharf.icon('journal')+'我的存檔')+btn('options','偏好設定')+'</div>':''}<nav>${link}<a href="?village">新手村</a></nav></div>`)
  }
  function seedTargets(){
   const open=s.land.map((cell,i)=>G.empty(s,i)?i:-1).filter(i=>i!==-1);

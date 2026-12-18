@@ -9,13 +9,13 @@ async function startVillage(A){
  const sign=k=>Wharf.icon(({book:'journal',whole:'leaf',repot:'pot',several:'zones',split:'offset',hand:'gesture'})[k]||k);
  A.className='newVillage';
  A.innerHTML=`<canvas id="view" aria-label="可左右轉動的教學植株"></canvas>
- <div class="villageStrip"><a data-a="welcome" href="?welcome" aria-label="回入口">${sign('back')}</a><button data-a="menu" class="vTour">新手村 ${sign('book')}</button><button class="vMusic" data-a="sound" aria-label="切換音效"></button><a class="vStart" data-a="start" href="?start&amp;market">進入花園</a></div>
+ <div class="villageStrip"><a data-a="welcome" href="?welcome" aria-label="回入口">${sign('back')}</a><button data-a="menu" class="vTour">新手村 ${sign('book')}</button><button class="vMusic" data-a="sound" aria-label="切換音效"></button><a class="vStart" data-a="start" href="?start">進入花園</a></div>
  <div class="vProgress"></div><div class="vPlace">${sign('clock')}<time></time><span>100×</span></div>
  <div id="tourCue" aria-hidden="true"></div><section id="vPanel" aria-live="polite"></section>
  <dialog id="modal"></dialog>`;
  const c=elem('view'),modal=elem('modal'),panel=elem('vPanel');
  const at=sel=>A.querySelector(sel);
- const linkbar=`<nav class="entryLinks"><a href="${villageLink}" data-a="topics">更多教學</a><a href="?start&amp;market" data-a="start">進入花園</a></nav>`;
+ const linkbar=`<nav class="entryLinks"><a href="${villageLink}" data-a="topics">更多教學</a><a href="?start" data-a="start">進入花園</a></nav>`;
  function drawSound(){at('.vMusic').innerHTML=sign(sound.prefs.on?'sound':'mute')}
  function menu(title,body){
   modal.innerHTML=`<div class="head"><strong>${title}</strong><button data-a="dismiss" aria-label="關閉">${sign('close')}</button></div><div class="inside">${body}</div>`;
@@ -87,7 +87,7 @@ async function startVillage(A){
   if(k==='take')body=G.leafKey(j.selected)+' · 再點其他葉可以改選。';
   if(k==='finish'){
    body='你親手養出 '+j.made.length+' 盆。'+(j.decision==='keep'?'七福神留了六頭群生。':'五株側芽都已分盆。');
-   buttons=`<div class="vBabies">${j.made.map(id=>`<img alt="${G.profile(G.by(s,id)).name}" src="${view.portrait(G.by(s,id))}">`).join('')}</div><nav class="vActions"><a href="${villageLink}" data-a="topics" class="vAction">${sign('book')}其他教學</a><a class="vAction vLead" data-a="start" href="?start&amp;market">${sign('plant')}進入花園</a></nav>`
+   buttons=`<div class="vBabies">${j.made.map(id=>`<img alt="${G.profile(G.by(s,id)).name}" src="${view.portrait(G.by(s,id))}">`).join('')}</div><nav class="vActions"><a href="${villageLink}" data-a="topics" class="vAction">${sign('book')}其他教學</a><a class="vAction vLead" data-a="start" href="?start">${sign('plant')}進入花園</a></nav>`
   }else if(waiting){
    buttons='<div class="vWait">'+sign('clock')+'<progress class="vElapsed" value="0" max="1"></progress><b class="vSeconds"></b></div>'
   }else{

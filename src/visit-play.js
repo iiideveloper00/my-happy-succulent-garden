@@ -72,7 +72,7 @@
     if(!p)return '';
     return `<button class="visitRow" data-a="yardView" data-v="${p.id}"><b>${visitIcons[actorFor(k)]}</b><span>${title}<small>${clue}</small></span><i>${p.lastVisit?'✓':'›'}</i></button>`
    });
-   open('新手村 · 庭院來客',`<div class="visitStack">${rows.join('')}</div><p>每盆獨立保存。可清空這九個情境重試，自己的花園和好友園會保留。</p>${btn('visitorReset','↻ 重設九盆')}<a href="?village&topics">🏡 回新手村</a>`);return
+   open('新手村 · 庭院來客',`<div class="visitStack">${rows.join('')}</div><p>每盆獨立保存。可清空這九個情境重試，自己的花園會保留。</p>${btn('visitorReset','↻ 重設九盆')}<a href="?village&topics">🏡 回新手村</a>`);return
   }
   const entries=s.plants.filter(p=>p.loose?.length||p.askew||p.tipped||p.peck||p.lastVisit&&!p.offer);
   const rank=p=>p.askew||p.peck||p.tipped?0:p.loose?.length?1:2;
@@ -87,7 +87,7 @@
   const controls=page>0||entries.length>12?`<div class="data">${page?btn('yardAll','‹ 上一頁',page-1):''}${page*12+12<entries.length?btn('yardAll','下一頁 ›',page+1):''}</div>`:'';
   open('花園巡視 · '+entries.length+' 盆',`<div class="plantFolio">
    <div class="visitStack">${rows||'<p>今天還沒有訪客。</p>'}</div>${controls}
-   <div class="folioLinks">${btn('visitorWhy',Wharf.icon('paw')+'來訪足跡')}${net?btn('guestBoard',Wharf.icon('pals')+'拜訪好友'):''}</div>
+   <div class="folioLinks">${btn('visitorWhy',Wharf.icon('paw')+'來訪足跡')}</div>
    <details class="folioAside"><summary>${Wharf.icon('journal')}新手村</summary>
     <a href="?visitors">貓狗、鳥和風災 ›</a><a href="?practice&dry">近看乾葉 ›</a>
    </details></div>`);
@@ -107,7 +107,7 @@
   open(practice?'新手村 · 防護工具':'庭院工房 · 🪙 '+s.cash,`<p>${tag(p)}　${G.canDrop(s,p)?'戶外來客可能靠近':'暫時不在一般來客範圍'}</p><div class="visitStack">${hiring?help+items:items+help}${today}</div>
    <p>${practice?'村裡可以免費借防護工具，或請小芽示範代顧一次。':'這些是遊戲幣和設計機率。點金額購買並立即裝好，每盆各自持有。已買的裝備可免費收起再裝。代顧只收一次，不會自動續費。'}</p>
    ${!practice&&!net?'<p>室內燈架可暫避自然訪客。固定托盤能防風把盆吹歪，仍可能有落葉。</p>':''}
-   ${net?btn('guestBoard','🤝 邀好友來訪'):''}${btn('close','↩ 先回去')}`)
+   ${btn('close','↩ 先回去')}`)
  }
  function explainVisitors(){
   open('🐾 來客和落葉',`<div class="visitorInfo"><p>自然來客只會找室外、有足夠葉片、單頭且未上架的盆栽。繁殖中、室內燈架或隔離中的植株不會被選中。</p>

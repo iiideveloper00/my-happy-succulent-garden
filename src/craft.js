@@ -202,7 +202,7 @@
    return score(a)-score(b)
   });
   const chosen=options[index]?.quote?options[index]:best[0];
-  if(!chosen)return open('沒有合適的架位',`<p>選一區空桌，或把同區的盆都放進組盆。育苗、交易、隔離中的盆要先安置好。</p>${btn('close','繼續調整')}${btn('artDiscard','回花園')}`);
+  if(!chosen)return open('沒有合適的架位',`<p>選一區空桌，或把同區的盆都放進組盆。育苗、隔離中的盆要先安置好。</p>${btn('close','繼續調整')}${btn('artDiscard','回花園')}`);
   const {i,quote:q}=chosen;c.index=i;
   const map=c.edit?'':`<details class="dishMap"><summary>換位置</summary><div>${options.map(e=>`<button data-a="artZone" data-v="${e.i}" ${!e.quote?'disabled':''} aria-pressed="${e.i===i}">${e.i+1}</button>`).join('')}</div></details>`;
   const pay=q.cost>s.cash;
@@ -255,7 +255,7 @@
   if(a==='dishNew'){arrangeDesk(v,-1);return true}
   if(a==='dishEdit'){
    const [k,i]=v.split(','),d=s.land[+i]?.dish;
-   if(!d||d.rows.some(r=>!craftEligible(G.by(s,r[0]),+i)))alertBox('請先完成這盆的育苗、移出隔離或撤下交易');
+   if(!d||d.rows.some(r=>!craftEligible(G.by(s,r[0]),+i)))alertBox('請先完成育苗或檢查隔離狀態');
    else arrangeDesk(k,+i);
    return true
   }

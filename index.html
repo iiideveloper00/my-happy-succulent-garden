@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant-TW"><head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; script-src 'sha256-K7t74qdK2k1Pb3ovBAyvXNswUnqaN0AQE8B7oGcYrKY=' 'sha256-7LJ0feMkaRT6vBZDat2oXo4OWBlrQ9RDXtEdqTEtivE=' 'sha256-wOmWz/XcR0jitYGpVt1eMp1bDJiFcaMDQEgOr2c04pA='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; script-src 'sha256-pPgCSVtNjYHucz3nr8L+XvfChdM2HR7q+ImepZjNCFM=' 'sha256-+Cd3yZLt3mqGwIYr3VyQ4PXfKw7GFl3zls9KSVjGtDo=' 'sha256-8icjvy6FONQcTFOm03KaIbCNeX6aarNKM+Rxl9ufank=' 'sha256-sDdZnibdUE4TxQFK0tQ+dmRI89TgPcomMIjLFAOHn0Y='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:"><meta name="referrer" content="same-origin"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#245946"><title>我的開心多肉園</title>
-<meta name="description" content="佈置自己的 3D 多肉花園。從葉插、砍頭到群生，養出獨一無二的收藏，和親友交換盆栽。">
+<meta name="description" content="佈置自己的 3D 多肉花園。從葉插、砍頭到群生，養出獨一無二的收藏，為每一盆留下成長手札。">
 <meta name="apple-mobile-web-app-title" content="我的開心多肉園">
 <meta property="og:title" content="我的開心多肉園">
 <meta property="og:description" content="挑一盆喜歡的多肉，親手繁殖、養護和收藏。">
@@ -169,7 +169,7 @@ html.stillGarden *,html.stillGarden *:before,html.stillGarden *:after{animation-
 </style></head>
 <body><div id="entryHall" class="sunroom">
  <div class="hallArt"></div><div class="hallLight"></div>
- <header class="hallTop"><button data-door="recover"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="M11.5 11.5L21 2m-4 4 3 3m-6 0 2 2"/></svg>接回花園</button><button type="button" class="hallCup" data-door="coffee" aria-label="贈送開發者一杯咖啡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2.5a2.75 2.75 0 0 1 0 5.5H17M2 22h17M7 6C5 4 9 3 7 1M12 6c-2-2 2-3 0-5"/></svg>送咖啡</button><button data-door="options" aria-label="畫質、聲音及動態設定"><svg viewBox="0 0 24 24"><path d="M2 5h6m4 0h10M2 12h12m4 0h4M2 19h3m4 0h13"/><circle cx="10" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="19" r="2"/></svg></button></header>
+ <header class="hallTop"><button data-door="recover"><svg viewBox="0 0 24 24"><path d="M3 7h18v14H3zM2 3h20v4H2zM9 12h6"/></svg>我的存檔</button><button type="button" class="hallCup" data-door="coffee" aria-label="贈送開發者一杯咖啡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2.5a2.75 2.75 0 0 1 0 5.5H17M2 22h17M7 6C5 4 9 3 7 1M12 6c-2-2 2-3 0-5"/></svg>送咖啡</button><button data-door="options" aria-label="畫質、聲音及動態設定"><svg viewBox="0 0 24 24"><path d="M2 5h6m4 0h10M2 12h12m4 0h4M2 19h3m4 0h13"/><circle cx="10" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="19" r="2"/></svg></button></header>
  <div class="hallWordmark"><h1><span>我的</span>開心多肉園</h1><i aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M1 18Q30 24 44 4Q29 3 29 17M30 17Q14 3 12 9Q20 21 30 17Q44 22 59 18M30 17Q38 8 51 10Q47 17 30 17Z"/></svg></i></div>
  <button type="button" class="hallPlant" aria-label="進入我的花園" data-door="garden" aria-describedby="hallHint"><img alt="" draggable="false" fetchpriority="high" hidden></button>
  <span id="hallHint" hidden>左右滑動換封面，點盆栽進入花園</span>
@@ -179,12 +179,12 @@ html.stillGarden *,html.stillGarden *:before,html.stillGarden *:after{animation-
    <div class="hallCaption"><span id="hallQuote" aria-live="polite" aria-atomic="true"></span><span id="hallFolio" aria-hidden="true"></span></div>
    <button type="button" data-flip="1" aria-label="下一張封面"><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M3 12h24l-9-9m9 9-9 9"/></svg></button>
   </div>
-  <a class="gatePath enter" data-a="secure" data-door="garden" aria-label="進入正式連線園" href="?start&amp;market"><svg viewBox="0 0 24 24"><path d="M12 21v-9C12 4 17 3 22 3Q22 12 12 12M12 16Q2 16 2 7Q12 7 12 16M5 21h14"/></svg><span>開始我的花園</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a>
+  <a class="gatePath enter" data-a="secure" data-door="garden" aria-label="進入我的花園" href="?start"><svg viewBox="0 0 24 24"><path d="M12 21v-9C12 4 17 3 22 3Q22 12 12 12M12 16Q2 16 2 7Q12 7 12 16M5 21h14"/></svg><span>開始我的花園</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a>
   <div class="hallChoices">
-   <button data-a="lobby" data-door="room" aria-label="好友房"><svg viewBox="0 0 28 28"><path d="M3 23q0-9 8-9t8 9M19 14q7 0 7 8M18 4q8 3 2 8"/><circle cx="11" cy="8" r="4"/></svg><span>好友房<small>與親友一起玩</small></span></button>
+   <button data-door="viewer" aria-label="3D 賞株"><svg viewBox="0 0 28 28"><path d="M4 19q-6 5 10 5t10-5M7 17v-7l7-4 7 4v7l-7 4zM7 10l7 4 7-4m-7 4v7"/></svg><span>3D 賞株<small>轉動看葉色</small></span></button>
    <a class="gatePath" data-a="village" aria-label="新手村" href="?village"><svg viewBox="0 0 28 28"><path d="M2 6q6-3 12 1 6-4 12-1v16q-5-2-12 1-7-3-12-1ZM14 7v16M6 10l4 1m-4 4 4 1"/></svg><span>新手村<small>快速體驗繁殖</small></span></a>
   </div>
-  <button class="hallAbout" data-door="modes">各自存檔　·　玩法與時間 <span>ⓘ</span></button>
+  <button class="hallAbout" data-door="modes">單機遊玩　·　玩法與時間 <span>ⓘ</span></button>
  </nav>
  <div id="doorWait" role="status" hidden><i></i><b>準備花園</b></div>
 </div>
@@ -192,17 +192,13 @@ html.stillGarden *,html.stillGarden *:before,html.stillGarden *:after{animation-
 <header id="top"></header><div id="side"></div><div id="message"></div><section id="tools"></section>
 <dialog id="modal"></dialog><div id="alert" role="status" hidden></div></main>
 <dialog id="doorSheet"></dialog>
-<script>// Small, renderer-independent entrance. Nothing contacts a room merely by
-// visiting a link or discovering that the browser has no graphics context.
+<script>// The first screen needs no network or renderer in the Android app.
 const GardenDoor=(()=>{
  const by=id=>document.getElementById(id),hall=by('entryHall'),game=by('game'),sheet=by('doorSheet'),wait=by('doorWait');
- const params=new URLSearchParams(location.search),secure=location.protocol==='https:',base='https://yaya-succulent-island-test-1214.vercel.app/';
+ const params=new URLSearchParams(location.search),secure=window.isSecureContext&&['http:','https:'].includes(location.protocol);
  const read=(name,fallback='')=>{try{return localStorage.getItem(name)??fallback}catch{return fallback}};
  const store=(name,value)=>{try{localStorage.setItem(name,value);return true}catch{return false}};
  const parse=(name)=>{try{return JSON.parse(read(name,'{}'))||{}}catch{return {}}};
- const roomOK=room=>typeof room==='string'&&/^[A-F0-9]{10}$/.test(room);
- const pickRoom=new URLSearchParams(location.hash.slice(1)).get('room')?.toUpperCase();
- const invite=roomOK(pickRoom)?pickRoom:'';
  let target='',room='',lite=false,starting=false,loaded=false,previewOnly=false,timer,activeOptions=null;
  const action=(a,t,main=false)=>'<button type="button" class="'+(main?'doorMain':'doorSoft')+'" data-door="'+a+'">'+t+'</button>';
  const nav=(url,t)=>'<a class="doorSoft" href="'+url+'">'+t+'</a>';
@@ -217,7 +213,7 @@ const GardenDoor=(()=>{
  }
  reflect();
  const vibrate=pattern=>{if(prefs.vibration&&navigator.vibrate&&!document.hidden)try{navigator.vibrate(pattern)}catch{}};
- const resumeKey=r=>'garden.last.v3.'+r;
+ const resumeKey=()=> 'garden.solo.last.v1';
  const roomMemo=r=>parse(resumeKey(r));
  const soundName='plan30.succulent.sound.v2';
  const soundOn=()=>parse(soundName).on===true;
@@ -261,7 +257,8 @@ const GardenDoor=(()=>{
   if(current!==coffeeOwner){
    if(coffeeOwner)playMessage('leave');
    coffeeOwner=current;coffeeRows=[];coffeeReady=false;coffeeState='';
-   if(current)requestPlay();else coffeeRefresh?.()
+   if(current&&bridge&&read('garden.play.pending')==='1')requestPlay();
+   else coffeeRefresh?.()
   }
   const prize=details?.thanks;
   if(!/^[a-f0-9]{24}$/.test(prize?.id)||!Number.isSafeInteger(prize.coins)||prize.coins<=0)return;
@@ -281,6 +278,8 @@ const GardenDoor=(()=>{
  if(bridge)bridge.onmessage=e=>{
   let data;try{data=JSON.parse(e.data)}catch{return}
   if(!coffeeOwner||data?.account!==coffeeOwner)return;
+  if(['saved','cancelled','ready'].includes(data.state))store('garden.play.pending','');
+  if(['checking','pending','retry','finishing'].includes(data.state))store('garden.play.pending','1');
   if(data.state==='catalog'){
    if(!Array.isArray(data.rows))return;
    coffeeRows=data.rows.filter(o=>coffeeIds.includes(o?.sku)&&Number.isInteger(o.price)&&o.price>0&&o.price<=100);
@@ -345,7 +344,7 @@ const GardenDoor=(()=>{
   pay.onclick=()=>{
    if(action==='check'){requestPlay();return}
    if(action!=='buy'||!coffeeReady||!coffeeOwner)return;
-   coffeeState='inPlay';coffeeReady=false;
+   coffeeState='inPlay';coffeeReady=false;store('garden.play.pending','1');
    if(!playMessage('buy',coffeeIds[coffeeIndex]))coffeeState='disconnected';
    update()
   };
@@ -366,7 +365,7 @@ const GardenDoor=(()=>{
   activeOptions=before
  }
  function modes(){
-  panel('挑一處栽培',line('我的花園　10×','連線存檔，最多 80 位園主。育苗、收藏、批發回收與拍賣。')+line('好友房　10×','建立或加入親友專屬花園，最多 32 位園主。每個房號各有一份進度。')+line('新手村　100×','跟著四個小任務照顧多肉，進度留在這個瀏覽器，沒有商城。')+'<p>三種進度與金幣分開。左右滑動換封面，點盆栽就進園。封面不影響隨機贈苗。</p>'+action('viewer','3D 賞株')+action('twod','改用輕量花園')+action('cancel','知道了',true))
+  panel('溫室的時光',line('我的花園　10×','買苗、繁殖、布置和接任務。想空出架位，可以把多肉賣回商店。')+line('新手村　100×','試種第一盆，跟著四個小任務認識繁殖。進度獨立，沒有商店。')+'<p>左右滑動換封面，點盆栽就進園。花園會存在這台裝置。</p>'+action('twod','使用輕量花園')+action('cancel','知道了',true))
  }
  function supported(){
   try{
@@ -380,30 +379,30 @@ const GardenDoor=(()=>{
   clearTimeout(timer);wait.hidden=true;starting=false;
   if(target==='viewer'){
    target='';
-   panel('暫時看不到 3D','<p>確認連線和瀏覽器的 WebGL 設定後，可以再試一次。</p>'+action('viewer','再試一次')+action('cancel','回到封面',true));
+   panel('暫時看不到 3D','<p>確認瀏覽器的 WebGL 設定後，可以再試一次。</p>'+action('viewer','再試一次')+action('cancel','回到封面',true));
    return
   }
   const lesson=['lesson','village'].includes(target);
-  const message=kind==='load'?['花園沒有載完','網路可能暫時中斷。檢查連線後再載入，不必清除瀏覽器資料。']:
+  const message=kind==='load'?['花園沒有載完','請重新開啟，保留這台裝置上的遊戲資料。']:
    kind==='lost'?['畫面暫時中斷','瀏覽器中斷了 3D 顯示。重新開啟會核對已儲存的進度，沒有再送一次操作。']:
    ['這裡暫時看不到 3D','瀏覽器未能啟動 WebGL。可以先用輕量畫面，或開啟硬體加速後重新檢測。'];
   panel(message[0],'<p>'+message[1]+'</p>'+action('retry',kind==='graphics'?'重新檢測':'重新載入',true)+
-   (kind==='load'&&lite?'':action('twod',lesson?'輕量新手村':target==='room'?'輕量好友房':'輕量花園'))+
-   '<details><summary>相容性與進度</summary><small>可用更新後的 Chrome 或 Safari 開啟。省電畫質仍需要 WebGL。更換瀏覽器前，先在原裝置的花園選單保管救援碼。輕量版可做基本照護，連線園沿用同一份存檔。教學另存。</small></details>'+home,false);
+   (kind==='load'&&lite?'':action('twod',lesson?'輕量新手村':'輕量花園'))+
+   '<details><summary>相容性與進度</summary><small>請更新 Android System WebView、Chrome 或 Safari。省電模式仍需要 WebGL，輕量花園可沿用同一份存檔做基本照護。</small></details>'+home,false);
   sheet.dataset.required='true'
  }
- async function launch(to,forceLite=false,destination=''){
+ async function launch(to,forceLite=false,confirmed=false){
   if(starting)return;
-  if(!secure){location.assign(base+(to==='village'?'?village':to==='room'?'?friends':'?start&market'));return}
-  room=destination||'';target=to;lite=forceLite;
+  if(!secure||!['garden','lesson','village','viewer'].includes(to))return;
+  if(to==='garden'&&!confirmed&&previousGarden())return separateSaves(forceLite);
+  room='';target=to;lite=forceLite;
   if(sheet.open)sheet.close();delete sheet.dataset.required;
   if(!forceLite&&!supported())return failure();
   if(loaded&&(!previewOnly||forceLite)){
-   // Discard stale renderer handlers after a lost context. Only a validated
-   // room hint and mode may cross the reload. Never replay a command.
+   // Discard stale renderer handlers after a lost context. Never replay
+   // a command across a reload.
    const u=new URL(location.href);
    u.searchParams.set('resumeView',to);
-   if(roomOK(room))u.hash='room='+room;
    if(forceLite)u.searchParams.set('lite','1');else u.searchParams.delete('lite');
    location.replace(u.href);return
   }
@@ -419,16 +418,17 @@ const GardenDoor=(()=>{
     }
     previewOnly=false;
     game.hidden=false;hall.hidden=true;
-    if(!['lesson','village'].includes(to)&&!params.has('market'))history.replaceState(null,'',location.pathname+'?start&market'+location.hash);
+    if(to==='garden'&&!params.has('start'))history.replaceState(null,'',location.pathname+'?start');
     if(forceLite)await openLightGarden(game,to,room);
     else await startGardenApp();
-    starting=false
+    starting=false;
+    if(to==='garden'&&swAvailable())setTimeout(()=>prepareOffline(),1800)
    }catch(err){console.warn('Garden startup',err?.name);failure('load')}
   };
   if(previewOnly)return ready();
   const bundle=document.createElement('script');
-  if(forceLite){bundle.src='care.js?v=c0e996cff5dc4748';bundle.integrity='sha256-wOmWz/XcR0jitYGpVt1eMp1bDJiFcaMDQEgOr2c04pA='}
-  else{bundle.src='garden.js?v=ecb2747de3246914';bundle.integrity='sha256-7LJ0feMkaRT6vBZDat2oXo4OWBlrQ9RDXtEdqTEtivE='}
+  if(forceLite){bundle.src='care.js?v=b037599e26dd504e';bundle.integrity='sha256-sDdZnibdUE4TxQFK0tQ+dmRI89TgPcomMIjLFAOHn0Y='}
+  else{bundle.src='garden.js?v=f22723bf2e8538d4';bundle.integrity='sha256-8icjvy6FONQcTFOm03KaIbCNeX6aarNKM+Rxl9ufank='}
   bundle.crossOrigin='anonymous';
   bundle.onerror=()=>{bundle.remove();failure('load')};
   bundle.onload=ready;
@@ -473,7 +473,7 @@ const GardenDoor=(()=>{
    img.hidden=false;plant.dataset.cover=name;coverShown=index;
    const entry=hall.querySelector('.enter span').textContent;
    plant.setAttribute('aria-label',title+'，'+entry);
-   caption.textContent=secure?title:'請連線到花園遊玩。';
+   caption.textContent=secure?title:'請使用 HTTPS 開啟花園。';
    marks.replaceChildren();
    if(!backup&&secure){
     for(const item of covers){
@@ -523,69 +523,144 @@ const GardenDoor=(()=>{
   plant.addEventListener('pointercancel',()=>{gesture=null;noTap=true})
  }
  function targetLabel(){
-  const saved=roomMemo('PUBLIC');
+  const saved=roomMemo('LOCAL');
   if(saved?.joined===true){
    hall.querySelector('.enter span').textContent='繼續我的花園';
   }
-  if(params.has('market'))hall.querySelector('.enter').dataset.a='connectGarden'
  }
  const msg=(el,t)=>{if(el)el.textContent=t};
+  // No HTTP transport for gameplay. APK dispatch stays in the private app.
+ const keeperBridge=window.GardenKeeper;
+ const native=!!keeperBridge||/GardenSolo\//.test(navigator.userAgent);
+ const failureText=message=>Object.assign(Error(message),{safe:true});
+ const pending=new Map();
+ let ticket=0,opening;
+ if(keeperBridge)keeperBridge.onmessage=e=>{
+  let item;try{item=JSON.parse(e.data)}catch{return}
+  const task=pending.get(item.seq);
+  if(!task)return;
+  pending.delete(item.seq);clearTimeout(task.alarm);
+  if(item.error)task.reject(failureText(item.error));else task.resolve(item.result)
+ };
+ function appCommand(action){
+  return new Promise((resolve,reject)=>{
+   if(!keeperBridge)return reject(failureText('請先更新 Android System WebView 才能開啟受保護的花園。'));
+   const seq=++ticket;
+   const alarm=setTimeout(()=>{
+    pending.delete(seq);reject(failureText('儲存還未確認，請重新開啟花園核對進度。'))
+   },['archive','restore'].includes(action.op)?300000:18000);
+   pending.set(seq,{resolve,reject,alarm});
+   try{keeperBridge.postMessage(JSON.stringify({seq,action}))}
+   catch{pending.delete(seq);clearTimeout(alarm);reject(failureText('未能讀取本機存檔。'))}
+  })
+ }
  async function post(x){
-  const ctrl=new AbortController(),alarm=setTimeout(()=>ctrl.abort(),18000);
+  if(native)return appCommand(x);
+  if(!opening)opening=new Promise((yes,no)=>{
+   const tag=document.createElement('script');
+   tag.src='keeper.js?v=f82777c992edde6a';tag.integrity='sha256-+Cd3yZLt3mqGwIYr3VyQ4PXfKw7GFl3zls9KSVjGtDo=';tag.crossOrigin='anonymous';
+   tag.onload=()=>window.localGarden?yes():no(failureText('請重新開啟花園。'));
+   tag.onerror=()=>{opening=null;tag.remove();no(failureText('遊戲檔還沒有載完，請重新開啟花園。'))};
+   document.head.append(tag)
+  });
+  await opening;return window.localGarden(x)
+ }
+ const previousGarden=()=>!roomMemo().joined&&(parse('garden.last.v3.PUBLIC').joined===true||!!read('yaya.room'));
+ function separateSaves(lite){
+  panel('開一座單機花園',line('舊版雲端進度另存','這個版本只在這台裝置存檔。舊園的植株、金幣不會合併或覆蓋。')+
+   action(lite?'localLite':'localStart','開始單機花園',true)+action('cancel','先回首頁'))
+ }
+ const swAvailable=()=>!native&&secure&&'serviceWorker' in navigator&&['/','/index.html'].includes(location.pathname);
+ let installing;
+ function offlineReady(){
+  const worker=navigator.serviceWorker?.controller;
+  if(!worker)return Promise.resolve(false);
+  return new Promise(resolve=>{
+   const channel=new MessageChannel();
+   const finish=value=>{clearTimeout(alarm);channel.port1.close();resolve(value)};
+   const alarm=setTimeout(()=>finish(false),1800);
+   channel.port1.onmessage=e=>finish(e.data===true);
+   try{worker.postMessage('offline-check',[channel.port2])}catch{finish(false)}
+  })
+ }
+ async function offlineLabel(){
+  const b=by('offlineButton');if(!b)return;
+  if(!swAvailable()){b.hidden=true;return}
+  const ready=await offlineReady();
+  b.textContent=ready?'✓ 已備妥離線遊戲':installing?'正在儲存遊戲素材…':'儲存離線遊戲 · 約 12 MB';
+  b.disabled=ready||!!installing
+ }
+ function prepareOffline(explicit=false){
+  if(!swAvailable()||installing)return;
+  const c=navigator.connection;
+  if(!explicit&&(c?.saveData||/2g/.test(c?.effectiveType)))return;
+  installing=(async()=>{
+   const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'});
+   if(await offlineReady())return true;
+   // An older tab may still own the current worker. No forced page reload
+   // while a player is watering, cutting or exporting a backup.
+   if(reg.waiting&&reg.active)return false;
+   let stop;
+   const done=new Promise(resolve=>{
+    const test=()=>{if(navigator.serviceWorker.controller)resolve(true)};
+    const alarm=setTimeout(()=>resolve(false),60000);
+    stop=()=>{clearTimeout(alarm);navigator.serviceWorker.removeEventListener('controllerchange',test)};
+    navigator.serviceWorker.addEventListener('controllerchange',test);test()
+   });
+   const ok=await done;stop();return ok&&await offlineReady()
+  })().catch(()=>false).then(ok=>{
+   installing=null;offlineLabel();
+   if(explicit&&!ok)msg(by('localMsg'),'還沒存好離線素材，請連上網路後關閉舊分頁再重開。花園進度不受影響。')
+  });
+  offlineLabel()
+ }
+ const dateLine=t=>new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ async function recovery(){
+  panel('我的存檔','<section id="localDesk"><p role="status">正在查看這台裝置…</p></section>');
+  const el=by('localDesk');
   try{
-   const response=await fetch('/api/market',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},cache:'no-store',redirect:'error',body:JSON.stringify(x),signal:ctrl.signal});
-   const data=await response.json();
-   if(!response.ok)throw Object.assign(Error(data.error||'請再試一次'),{safe:true});return data
-  }finally{clearTimeout(alarm)}
+   const info=await post({op:'info'});if(!el.isConnected)return;
+   const target=native?'Android 版':'網頁版';
+   el.innerHTML=(info.joined?
+    line('花園裡有 '+info.count+' 盆','上次存檔 · '+dateLine(info.time))+
+     '<p>進度在這台裝置自動儲存。換機前，請將備份檔和換機碼分開保管。</p>'+action('archive','匯出加密備份',true):
+    line('這裡還沒有存檔','在新裝置接回同版本的花園。')+
+     (native?'':'<label>網頁版備份檔<input type="file" id="saveAttachment" accept=".garden,application/octet-stream"></label>')+
+     '<label>換機碼<input maxlength="96" id="migrationPhrase" autocomplete="off" spellcheck="false" placeholder="匯出時產生的換機碼"></label>'+action('restore','接回花園',true))+
+    '<small>'+target+'的備份只在相同平台使用。相簿、偏好與新手村另存。清除資料或解除安裝前，請先備份。</small>'+(swAvailable()?'<button id="offlineButton" class="doorSoft" data-door="offline">查看離線素材</button>':'')+'<p id="localMsg" role="status"></p>';
+   offlineLabel()
+  }catch(e){el.textContent=e.safe?e.message:'這台裝置的存檔無法開啟。'}
  }
- const locks=fn=>navigator.locks?navigator.locks.request('yaya-garden-browser',fn):fn();
- const ensure=()=>locks(()=>{const old=read('yaya.visitor');return post({op:'session',legacy:/^[a-f0-9]{64}$/.test(old)?old:undefined})});
- const passkeyReady=()=>!!(window.PublicKeyCredential?.parseCreationOptionsFromJSON&&PublicKeyCredential.parseRequestOptionsFromJSON&&PublicKeyCredential.prototype.toJSON&&navigator.credentials);
- async function keyProof(kind,r,rev){
-  if(!passkeyReady())throw Object.assign(Error('這部瀏覽器不支援通行密鑰，請用救援碼。'),{safe:true});
-  const bind=kind==='bind';
-  const {options,nonce,stamp}=await post({op:'keyBegin',kind,room:r,rev});
-  const c=bind?await navigator.credentials.create({publicKey:PublicKeyCredential.parseCreationOptionsFromJSON(options)}):
-    await navigator.credentials.get({publicKey:PublicKeyCredential.parseRequestOptionsFromJSON(options)});
-  return {op:bind?'bindKey':'useKey',room:r,proof:JSON.stringify(c.toJSON()),nonce,stamp}
- }
- function recovery(){
-  panel('接回我的花園','<p>換到這個瀏覽器後，原裝置會登出這座花園。現有進度不會合併。</p><label>一次性救援碼<input id="rescueText" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SG1-…" maxlength="85"></label>'+
-   action('claim','用救援碼接回',true)+
-   (passkeyReady()?'<details><summary>已綁定通行密鑰</summary><label>好友房號，正式園請留空<input id="boundRoom" maxlength="10" autocapitalize="characters" autocomplete="off"></label>'+action('authenticate','使用通行密鑰')+'</details>':'')+
-   '<small>原裝置的「選單 → 存檔與換機」可領取救援碼。不要把救援碼當作邀請碼分享。</small><p role="status"></p>');
-  if(by('boundRoom'))by('boundRoom').value=invite
- }
- async function reclaim(key){
-  const output=sheet.querySelector('[role=status]');
-  let r,body;
-  if(key){
-   r=by('boundRoom').value.trim().toUpperCase()||'PUBLIC';
-   if(r!=='PUBLIC'&&!roomOK(r))return msg(output,'請核對十碼房號。')
-  }else{
-   const m=/^SG1-(PUBLIC|[A-F0-9]{10})-([A-F0-9]{5}(?:-[A-F0-9]{5}){7})$/.exec(by('rescueText').value.trim().toUpperCase().replace(/\s/g,''));
-   if(!m)return msg(output,'請貼上整組救援碼，包含 SG1 和分隔線。');
-   r=m[1];body={op:'recover',room:r,code:m[2].replaceAll('-','')}
-  }
-  const buttons=sheet.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
-  msg(output,'正在核對花園…');let verifying=false;
+ async function transferLocal(node,op){
+  const el=by('localMsg');if(!el||node.disabled)return;
+  const file=by('saveAttachment')?.files?.[0],code=by('migrationPhrase')?.value.trim();
+  if(op==='restore'&&(!code||!native&&!file))return msg(el,'請備妥檔案和換機碼。');
+  node.disabled=true;msg(el,op==='archive'?'正在打包…':'正在核對…');
   try{
-   await ensure();
-   if(key)body=await keyProof('return',r);
-   verifying=true;
-   const data=await post(body);
-   if(!data.recovered||!data.me?.roomOnly||data.room!==r)throw Error('Unexpected reply');
-   if(by('rescueText'))by('rescueText').value='';
-   store(resumeKey(r),JSON.stringify({joined:true,at:data.now}));
-   if(r!=='PUBLIC')store('yaya.room',r);
-   panel('花園已接回','<p>園主 '+data.me.no+' · '+data.me.plants.length+' 盆</p><p>'+(key?'原裝置已登出這一園。':'舊救援碼已作廢，通行密鑰已解除。請入園後重新保管。')+'</p>'+action('resumeSaved','進入花園',true)+home);
-   room=r
-  }catch(err){
-   msg(output,err.safe?err.message:err.name==='NotAllowedError'?'已取消或逾時。':verifying?'沒有收到回覆，請先在此瀏覽器回原園確認，再決定是否重試。':'尚未送出，請確認網路後再試。');
-   if(verifying&&!err.safe){room=r;output.insertAdjacentHTML('afterend',action('checkSaved','確認目前身分'))}
-  }finally{buttons.forEach(b=>b.disabled=false)}
+   const r=await post({op,file,code});
+   if(!el.isConnected)return;
+   if(r.cancelled){msg(el,'已取消。');return}
+   if(op==='archive'){
+    if(!native){
+     const a=document.createElement('a');
+     a.href=URL.createObjectURL(r.file);a.download='多肉花園-'+Date.now()+'.garden';
+     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    }
+    panel('保管換機碼','<p>請確認檔案已儲存，並另外抄下這組碼。每次匯出的檔案都有自己的換機碼。</p><label>本次換機碼<input id="backupSecret" readonly autocomplete="off"></label><small>這組碼只顯示一次。請勿傳給其他人。</small>'+action('copyBackup','複製換機碼')+action('cancel','收好了',true));
+    by('backupSecret').value=r.code
+   }else if(r.restored){
+    store(resumeKey('LOCAL'),JSON.stringify({joined:true,at:r.time,saved:r.time}));targetLabel();
+    panel('花園已接回',line('共 '+r.count+' 盆','進度 · '+dateLine(r.time))+action('garden','進入花園',true))
+   }
+  }catch(e){msg(el,e.safe?e.message:'無法處理備份，沒有變更花園。')}
+  finally{node.disabled=false}
  }
- function transfer(r){launch(r==='PUBLIC'?'garden':'room',false,r)}
+ async function copyBackup(node){
+  const code=by('backupSecret');if(!code)return;
+  try{await navigator.clipboard.writeText(code.value);node.textContent='已複製'}
+  catch{code.select();node.textContent='長按複製'}
+ }
+
  sheet.addEventListener('cancel',e=>{if(sheet.dataset.required||sheet.querySelector('button:disabled'))e.preventDefault()});
  sheet.addEventListener('close',()=>{if(!sheet.open){sheet.innerHTML='';delete sheet.dataset.required;activeOptions=null}});
  sheet.addEventListener('change',e=>{
@@ -611,37 +686,30 @@ const GardenDoor=(()=>{
   else if(a==='cancel')sheet.close();
   else if(a==='options')options();
   else if(a==='recover')recovery();
-  else if(a==='authenticate'||a==='claim')reclaim(a==='authenticate');
-  else if(a==='resumeSaved')transfer(room);
-  else if(a==='checkSaved'){
-   const status=sheet.querySelector('[role=status]');
-   try{const ok=await post({op:'checkGarden',room});if(ok.joined)transfer(room);else msg(status,'尚未接回，請再試一次。')}catch{msg(status,'檢查連線後再試。')}
-  }
-  else if(a==='retry')launch(target,lite,room);
-  else if(a==='twod')launch(target||'garden',true,room);
+  else if(a==='offline')prepareOffline(true);
+  else if(a==='localLite'||a==='localStart')launch('garden',a==='localLite',true);
+  else if(a==='archive'||a==='restore')transferLocal(node,a);
+  else if(a==='copyBackup')copyBackup(node);
+  else if(a==='retry')launch(target,lite,true);
+  else if(a==='twod')launch(target||'garden',true,!!target);
   else launch(a)
  },true);
  function init(){
   targetLabel();
   if(!secure){
    for(const el of hall.querySelectorAll('button'))el.hidden=true;
-   hall.querySelectorAll('a.gatePath').forEach(el=>el.href=base+el.getAttribute('href'));
+   hall.querySelectorAll('a.gatePath').forEach(el=>el.removeAttribute('href'));
    hall.querySelector('.hallPlant').hidden=false;hall.querySelector('.hallPlant').disabled=true;
-   hall.querySelector('.enter span').textContent='前往連線花園';
+   hall.querySelector('.enter span').textContent='請使用安全連線';
    coverShelf();return
   }
   const special=['practice','rescue','weather','cuts','cluster','mutation','bloom','clinic','visitors'].some(p=>params.has(p));
   const resume=params.get('resumeView');
   if(params.has('village')||special)launch(special?'lesson':'village',params.has('lite'));
-  else if(invite&&!resume)launch('room',params.has('lite'));
-  else if(['room','garden'].includes(resume))launch(resume,params.has('lite'),resume==='garden'?'PUBLIC':invite&&roomMemo(invite).joined?invite:'');
-  else if(params.has('friends'))launch('room');
+  else if(resume==='garden'||params.has('start')||params.has('lite'))launch('garden',params.has('lite'));
   else{coverShelf();if(params.has('coffee'))coffee()}
  }
  queueMicrotask(init);
- function activeRoom(r){
-  if(r==='PUBLIC'||roomOK(r)){room=r;target=r==='PUBLIC'?'garden':'room'}
- }
- return {activeRoom,setCoffeeContext,get entry(){return target},get destination(){return room},get lite(){return lite},invite,roomOK,params,read,store,parse,quality,reduced,prefs,vibrate,roomMemo,resumeKey,options,post,ensure,passkeyReady,keyProof,failure,onCanvas,reflect,show:panel}
+ return {setCoffeeContext,get entry(){return target},get lite(){return lite},native,params,read,store,parse,quality,reduced,prefs,vibrate,roomMemo,resumeKey,options,post,failure,onCanvas,reflect,recovery,show:panel}
 })();
 </script></body></html>

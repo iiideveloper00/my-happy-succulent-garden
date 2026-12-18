@@ -1,5 +1,5 @@
 // A single counter for shop orders, nursery batches, and empty rack seats.
-// Quotes are previews only. The room recalculates every charge and position.
+// Local rulebook recalculates every charge and position at checkout.
 let basket=null;
 modal.addEventListener('close',()=>{if(!modal.open)basket=null});
 const waitingPots=()=>s.plants.filter(q=>G.canArrange(s,q));
@@ -147,7 +147,8 @@ function redrawTotal(){
  }
  const info=$('trayReceipt');
  info.innerHTML=`<div class="trayDetail">${notice}</div>
- ${bill?`<div class="trayMoney"><span>${ready?'搬盆免費':'小計 '+bill.subtotal}${bill.rent?' ＋ 開架 '+bill.rent:''}</span><strong>${bill.total?Wharf.cash(bill.total):'免開架費'}</strong></div><div class="trayMoney"><span>餘額</span><b>${s.cash} → ${Math.max(0,bill.left)}</b></div>`:''}${warn?'<strong class="trayWarning">'+warn+'</strong>':''}`;
+ ${bill?`<div class="trayMoney"><span>${ready?'搬盆免費':'小計 '+bill.subtotal}${bill.rent?' ＋ 開架 '+bill.rent:''}</span><strong>${bill.total?Wharf.cash(bill.total):'免開架費'}</strong></div><div class="trayMoney"><span>${bill.left<0?'目前持有':'餘額'}</span><b>${s.cash}${bill.left<0?'':' → '+bill.left}</b></div>`:''}${warn?'<strong class="trayWarning">'+warn+'</strong>':''}`;
+ if(bill&&bill.left<0)info.insertAdjacentHTML('beforeend',incomeLinks());
  const submit=modal.querySelector('[data-a="trayPay"]');submit.textContent=label;submit.disabled=!enough;
  if(!ready){
   const minus=modal.querySelector('[data-a=trayDelta][data-v="-1"]'),plus=modal.querySelector('[data-a=trayDelta][data-v="1"]');

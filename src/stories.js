@@ -174,7 +174,7 @@
    return `<button class="twig ${self?'here':''}" data-a="${action}" data-v="${where}">
     ${live?`<span data-portrait="${live.id}"></span>`:Wharf.icon('sprout')}
     <span><small>${label} · ${row.source}</small><b>${title}</b><code>${G.hallmark({origin:row.seal})}</code>
-    <small>${live?'生長 '+ageText(live):row.owner?ownerText(row.owner):'查流向'} · ${row.transfers==null?'交易待核對':row.transfers+' 次交易'}</small></span>${Wharf.icon('right')}</button>`
+    <small>${live?'生長 '+ageText(live):row.owner?ownerText(row.owner):'查流向'}</small></span>${Wharf.icon('right')}</button>`
   };
   const mapper=(r,i)=>twig(r,i===0?'親株':'往上 '+(i+1)+' 代');
   const more=ancestors.length>3?'<details><summary>更早的 '+(ancestors.length-3)+' 代</summary>'+ancestors.map(mapper).slice(3).reverse().join('')+'</details>':'';

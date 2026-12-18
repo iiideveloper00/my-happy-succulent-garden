@@ -2,7 +2,8 @@ package tw.pioter.succulentgarden;
 
 import android.app.Activity;
 import android.net.Uri;
-import android.webkit.CookieManager;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import android.webkit.WebView;
 import androidx.webkit.JavaScriptReplyProxy;
 import androidx.webkit.WebViewCompat;
@@ -46,6 +47,7 @@ final class PlayCoffee {
     private static final String[] IDS = {"garden_coffee_30", "garden_coffee_60", "garden_coffee_100"};
     private final Activity activity;
     private final String origin;
+    private final GardenKeeper keeper;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Map<String, ProductDetails> products = new HashMap<>();
     private final Map<String, ProductDetails.OneTimePurchaseOfferDetails> offers = new HashMap<>();
@@ -57,7 +59,8 @@ final class PlayCoffee {
     private boolean connecting, launched, closed, querying, restored;
     private int generation;
 
-    PlayCoffee(Activity activity, WebView web, String origin) {
+    PlayCoffee(Activity activity, WebView web, String origin, GardenKeeper keeper) {
+        this.keeper = keeper;
         this.activity = activity;
         this.origin = origin;
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
@@ -74,7 +77,7 @@ final class PlayCoffee {
                         String op = request.optString("op");
                         String user = request.optString("account");
                         if ("leave".equals(op)) { leave(); return; }
-                        if (!user.matches("[a-f0-9]{64}")) return;
+                        if (!user.matches("[a-f0-9]{64}") || !user.equals(keeper.account())) return;
                         if ("prepare".equals(op)) {
                             if (!user.equals(account)) leave();
                             account = user;
@@ -241,11 +244,11 @@ final class PlayCoffee {
         }
         if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED || !settling.add(token)) return;
         pending.remove(token);
-        String cookie = CookieManager.getInstance().getCookie(origin + "/");
+        final String owner = account;
         final int round = generation;
         emit("checking");
         executor.execute(() -> {
-            String outcome = submit(token, cookie);
+            String outcome = submit(token, owner);
             activity.runOnUiThread(() -> {
                 if (!current(round)) return;
                 settling.remove(token);
@@ -255,46 +258,52 @@ final class PlayCoffee {
         });
     }
 
-    private String submit(String token, String cookie) {
-        if (cookie == null) return "otherGarden";
-        HttpsURLConnection conn = null;
+    private String submit(String token, String owner) {
+        boolean saved = false;
         try {
-            String auth = null;
-            for (String part : cookie.split(";")) {
-                String v = part.trim();
-                if (v.matches("__Host-yaya-island=[a-f0-9]{64}(\\.[a-f0-9]{64})?")) auth = v;
-            }
-            if (auth == null) return "otherGarden";
-            URL url = new URL(origin + "/api/market");
-            conn = (HttpsURLConnection)url.openConnection();
+            JSONObject proof = call("verify", token, owner, null);
+            String id = GardenVault.digestHex(token.getBytes(StandardCharsets.UTF_8));
+            String confirmation = proof.getString("confirmation");
+            int amount = proof.getInt("amount");
+            if (!id.equals(proof.getString("id")) || !owner.equals(proof.getString("account"))
+                    || !confirmation.matches("[a-f0-9]{64}") || amount < 1 || amount > 10000)
+                return "retry";
+            CompletableFuture<Boolean> written = new CompletableFuture<>();
+            keeper.verified(new JSONObject().put("account", owner).put("id", id)
+                    .put("amount", amount), written::complete);
+            saved = written.get(25, TimeUnit.SECONDS);
+            if (!saved) return "retry";
+            return call("finish", token, owner, confirmation).optBoolean("consumed") ?
+                    "saved" : "finishing";
+        } catch (Exception unavailable) { return saved ? "finishing" : "retry"; }
+    }
+
+    private JSONObject call(String command, String token, String owner, String confirmation) throws Exception {
+        HttpsURLConnection conn = (HttpsURLConnection) new URL(origin + "/api/coffee").openConnection();
+        try {
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(35000);
             conn.setInstanceFollowRedirects(false);
             conn.setDoOutput(true);
             conn.setUseCaches(false);
             conn.setRequestMethod("POST");
-            conn.setRequestProperty("Cookie", auth);
-            conn.setRequestProperty("Origin", origin);
             conn.setRequestProperty("Content-Type", "application/json");
-            byte[] body = new JSONObject().put("op", "playPurchase").put("room", "PUBLIC")
-                    .put("token", token).toString().getBytes(StandardCharsets.UTF_8);
+            JSONObject request = new JSONObject().put("op", command).put("account", owner).put("token", token);
+            if (confirmation != null) request.put("confirmation", confirmation);
+            byte[] body = request.toString().getBytes(StandardCharsets.UTF_8);
             conn.setFixedLengthStreamingMode(body.length);
             try (OutputStream out = conn.getOutputStream()) { out.write(body); }
-            if (conn.getResponseCode() != 200) return "retry";
+            if (conn.getResponseCode() != 200) throw new java.io.IOException();
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             try (InputStream in = conn.getInputStream()) {
                 byte[] chunk = new byte[256];
-                int len;
-                while ((len = in.read(chunk)) != -1) {
-                    if (bytes.size() + len > 2048) return "retry";
+                for (int len; (len = in.read(chunk)) != -1;) {
+                    if (bytes.size() + len > 2048) throw new java.io.IOException();
                     bytes.write(chunk, 0, len);
                 }
             }
-            JSONObject response = new JSONObject(bytes.toString("UTF-8"));
-            return !response.optBoolean("saved") ? "retry" :
-                    response.optBoolean("consumed") ? "saved" : "finishing";
-        } catch (Exception notReady) { return "retry"; }
-        finally { if (conn != null) conn.disconnect(); }
+            return new JSONObject(bytes.toString("UTF-8"));
+        } finally { conn.disconnect(); }
     }
     void resume() {
         if (!closed && account != null && !launched && settling.isEmpty()) {

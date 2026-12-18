@@ -23,7 +23,7 @@ function Invoke-GardenTool {
     if($LASTEXITCODE){throw "Failed $Exe ($LASTEXITCODE)"}
 }
 $cert="$root/output/android-signing"
-$publish="$root/output/MyHappySucculentGarden-1.0.1-test.apk"
+$publish="$root/output/MyHappySucculentGarden-1.1.0-solo.apk"
 $variant='pilot'
 if($Qa) {
     $publish="$root/output/android-test/QA-DO-NOT-SHARE.apk"
@@ -65,6 +65,19 @@ try {
     $signed=$apks[0].FullName
     Invoke-GardenTool "$JdkHome/bin/java.exe" @('-jar',"$Tools/lib/apksigner.jar",'verify','--verbose',$signed)
     Invoke-GardenTool "$Tools/zipalign.exe" @('-c','4',(Resolve-Path -LiteralPath $signed -Relative))
+    if (Test-Path -LiteralPath "$Tools/aapt.exe") {
+        # The Windows aapt executable requires an ASCII path on some SDK revisions.
+        $relative = Resolve-Path -LiteralPath $signed -Relative
+        $permissions = & "$Tools/aapt.exe" dump permissions $relative
+        if ($LASTEXITCODE -or $permissions -cmatch 'android\.permission\.(INTERNET|ACCESS_NETWORK_STATE)|com\.android\.vending\.BILLING') {
+            throw 'Unexpected network or billing permission in offline APK'
+        }
+        $pkg = if ($Qa) {'tw.pioter.succulentgarden.qa'} else {'tw.pioter.succulentgarden'}
+        if ($permissions -cnotcontains "package: $pkg") {throw 'Unexpected application ID'}
+        $badging = & "$Tools/aapt.exe" dump badging $relative
+        if ($LASTEXITCODE -or (!$Qa -and ($badging -cmatch 'application-debuggable'))) {throw 'Unexpected APK build type'}
+        Write-Output 'Verified package identity and offline permissions'
+    }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip=[IO.Compression.ZipFile]::OpenRead($signed)
     try {

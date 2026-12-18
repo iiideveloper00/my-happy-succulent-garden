@@ -58,7 +58,7 @@ const GardenGate=(()=>{
  function gate(A,village){
   if(!village){A.hidden=true;document.getElementById('entryHall').hidden=false;return}
   const last=recent();
-  const head=`<div class="villageHead"><a href="?welcome" aria-label="回入口" data-a="welcome">${I('back')}</a><h1>新手村</h1><a data-a="start" href="?start&amp;market">進入花園${I('right')}</a></div>`;
+  const head=`<div class="villageHead"><a href="?welcome" aria-label="回入口" data-a="welcome">${I('back')}</a><h1>新手村</h1><a data-a="start" href="?start">進入花園${I('right')}</a></div>`;
   const clouds=`<svg class="porchSky" viewBox="0 0 400 450" preserveAspectRatio="none" aria-hidden="true">
    <g fill="#ffffe4" opacity=".88"><path d="M-12 131Q1 113 22 117C16 76 78 68 81 109Q118 102 119 128Q63 141-12 131"/>
     <path d="M274 92Q288 67 321 75C324 44 371 37 383 67L408 64V95Q340 102 274 92"/>

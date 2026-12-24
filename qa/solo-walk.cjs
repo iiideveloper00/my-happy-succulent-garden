@@ -36,7 +36,25 @@ async function walk(b,w,h){
   await clean();await shot('cart');await act('trayPay');await p.waitForTimeout(490);
   const bought=await state();assert.equal(bought.cash,50);assert.equal(bought.plants.length,5);
   await clean();await shot('table');
+  assert(await p.evaluate(()=>{
+   const guide=document.querySelector('.dayPrompt')?.getBoundingClientRect();
+   return [...document.querySelectorAll('.cutTag button')].every(el=>{
+    const r=el.getBoundingClientRect();
+    return (!guide||r.top>=guide.bottom||r.left>=guide.right)&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+   })
+  }),'garden hint covers a plant tool');
   if(await p.locator('[data-a=walkHide]:visible').count())await act('walkHide');
+  await act('slot',0);
+  const arrows=p.locator('#top .benchFlip button');
+  await arrows.first().waitFor();await shot('flip');
+  const ids=await arrows.evaluateAll(nodes=>nodes.map(el=>Number(el.dataset.v)));
+  assert.deepEqual(ids,[1,3]);
+  await tap('#top .benchFlip button:last-child');
+  assert.equal(await arrows.first().getAttribute('data-v'),'2');
+  await tap('#top .benchFlip button:first-child');
+  await act('quietMenu');await tap('dialog .benchFlip button:first-child');
+  assert.equal((await state()).cash,50);
+  await act('home');
   await act('move');await act('slot',7);await act('slot',10);
   const moved=await state();assert.equal(moved.plants[0].slot,10);assert.equal(moved.plants[0].origin,one.plants[0].origin);
   await tap('[data-tool=cut][data-v="2"]');

@@ -62,7 +62,7 @@
   const card=document.createElement('div');card.id='gardenGuide';card.className='dayPrompt';card.setAttribute('role','group');card.setAttribute('aria-label','花園小事');
   card.innerHTML=`<button data-a="walkGo" data-v="${r.key}" aria-label="${r.name}">${r.icon?Wharf.icon(r.icon):walkArt(r.key)}<span>${walkLabel(r.key)}<b>${r.name} ›</b></span></button>
    <button data-a="walkList" aria-label="看看還能做什麼">換一個</button><button data-a="walkHide" aria-label="收起花園小事">×</button>`;
-  attachGuide(card)
+  attachGuide(card);locate()
  }
  function walkList(){
   const {choices,tips,next}=walkStatus();

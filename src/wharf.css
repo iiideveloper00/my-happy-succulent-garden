@@ -971,3 +971,13 @@ body,body:has(#game.porch){background:#122d24}
  #modal .careMenu button strong{min-height:28px}
  #modal .careMenu{gap:6px}
 }
+
+/* Keep browsing separate from drag-to-rotate and cutting gestures. */
+#game .benchFlip{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#214e42;font:600 14px/1 system-ui;font-variant-numeric:tabular-nums}
+#game .benchFlip button{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#fff9eae8 53%,transparent 56%);color:#214e42;box-shadow:none;pointer-events:auto;touch-action:manipulation}
+#game .benchFlip button:active{background:#e5e8cf}
+#game #top .deskTicket:has(.benchFlip){left:46px;right:46px;grid-template-columns:minmax(0,1fr)}
+#game #top .deskTicket .benchFlip{position:absolute;inset:-2px -46px auto;pointer-events:none}
+#game #top .benchFlip span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#game #top .deskTicket:has(.benchFlip) i{white-space:nowrap;max-width:100%}
+#game .foldMenu .benchFlip{margin:4px 0;border-block:1px solid #a4895840}

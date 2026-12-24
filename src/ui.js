@@ -306,14 +306,16 @@ async function startGardenApp(){
   const stride=Math.max(28,Math.min(42,frame.column*.43)),rise=Math.min(43,Math.max(24,frame.row*.52));
   const left=frame.turn>=0?-1:1;
   const crowded=plants.length>4||plants.some(q=>q!==pos&&Math.abs(q.y-desired)<36&&Math.abs(q.x-pos.x)<half+18);
-  const baseX=crowded?left*stride:0,baseY=crowded?-rise:desired-pos.y;
+  const freeAbove=!plants.some(q=>q!==pos&&Math.abs(q.x-pos.x)<half+18&&q.y<pos.y&&pos.y-q.y<rise+53);
+  const offset=crowded&&!freeAbove;
+  const baseX=offset?left*stride:0,baseY=offset?-rise:desired-pos.y;
   let best=Infinity,answer;
   // A fixed ordering breaks ties the same way across consecutive renders.
   const options=[[baseX,baseY],[left*stride,-rise],[-left*stride,-rise],[0,desired-pos.y],
    [left*31,-28],[left*34,-19],[-left*31,-28],[-left*34,-19],[0,-41],[0,-33],
    [left*38,-9],[-left*38,-9],[left*28,-35],[-left*28,-35],[left*21,-23],[-left*21,-23]];
   for(const [dx,dy] of options){
-   const x=Math.min(frame.w-margin,Math.max(margin,pos.x+dx)),y=Math.max(frame.wide?Math.min(95,frame.h*.213):98,pos.y+dy);
+   const x=Math.min(frame.w-margin,Math.max(margin,pos.x+dx)),y=Math.max(frame.wide?Math.min(95,frame.h*.213):frame.pinTop,pos.y+dy);
    let cost=Math.abs(pos.x+baseX-x)+Math.abs(pos.y+baseY-y);
    for(const q of plants){
     const ex=Math.abs(q.x-x),ey=Math.abs(q.y-y);
@@ -358,6 +360,7 @@ async function startGardenApp(){
     el.style.setProperty('--hit',(view.isClose()?Math.max(88,Math.min(pos.width||w*.335,A.clientHeight*.31)):Math.max(44,Math.min(w*.144*view.zoom(),90)))+'px');
   });
   const frame=!practice&&mode==='home'&&!view.isClose()&&cells.length>1?view.lattice():null;
+  if(frame)frame.pinTop=$('gardenGuide')?.classList.contains('dayPrompt')?Math.max(62,Math.min(90,frame.h*.087))+73:98;
   $('spots').querySelectorAll('[data-anchor]').forEach(el=>{
    if(tagsFolded&&$('spots').classList.contains('tagsFolded')&&el.matches('.cutTag,.quick.leaf,.quick.cut,.quick.offset'))return;
    const pos=spots[+el.dataset.anchor];
@@ -713,7 +716,7 @@ async function startGardenApp(){
   open('想知道更多',`<div class="settings">${b('cc','cc',s.cc?'隱藏文字':'顯示文字','choice','',true)}${b('voice','sound','聽提示','choice','',true)}${b('hint','hand','看手勢','choice','',true)}</div>
   <button class="mixLink" data-a="audioPanel">${Wharf.icon('sound')}音量與語音${Wharf.icon('right')}</button>
   ${net?'':gateLinks()}
-  <details><summary>澆水與泡盆</summary><p>花灑與細嘴壺按住出水，鬆手停。單盆選單可一鍵澆透。土還濕時，選「再次澆水」會先看到剩餘水量。泡盆時，點「提起瀝水」或離開澆水台就會提盆。直接關頁仍會泡著。</p><p>水量格是遊戲刻度。看到積水可先排水，久濕有爛根風險。請依每一盆的狀態決定。</p></details>
+  <details><summary>澆水與泡盆</summary><p>花灑與細嘴壺按住出水，鬆手停。單盆選單可一鍵澆透。土還濕時，選「再次澆水」會先看到剩餘水量。泡盆時，點「提起瀝水」或離開澆水台就會提盆。開啟自動提盆後，離開遊戲也會按倒數結算。關閉保護時，直接關頁仍會泡著。</p><p>水量格是遊戲刻度。看到積水可先排水，久濕有爛根風險。請依每一盆的狀態決定。</p></details>
   <details><summary>盆架與大型展示</summary><p>左下角「盆架」可選架區。每區 12 架，每架 50 個位置，分前後兩頁。${net?'花園起初可養 50 盆。擴建一園多 50 盆，各架共用容量。':''}總覽只畫部分盆栽，點數字看整架。盆架共用所在區的設施。滿 365 遊戲天、達第 6 階的多肉可在獨占一區時切換成展示台。每個遊戲日為現實 2 小時 24 分。舊株從首次載入新版開始計齡。架位與尺寸為遊戲設定。</p></details><details><summary>怎麼玩</summary><p>碰盆栽就進入工作室。盆牌左邊是拔葉，右邊是剪刀。多盆時，右上角可收牌或顯示盆牌。剪刀表示保留頂芽並留下母樁。等側芽長大後，可以整叢留下，或分出一個、分出其他全部側芽。先看盆重與介質，澆水後等候回乾與新葉。根團長滿再換盆。積水時先倒掉。頂端葉片是這一盆的養成進度。</p>
   <p>點花園下方的「建造」選設施，點位置放下。點「搬家」可移盆或互換。選中植株後，用方向鍵微調位置，圓箭頭轉盆。花房能買母株、找小苗。滑動畫面轉動視角，雙指放大後拖曳平移。右邊可放大或回正。點桌後的捲棚，能換棚頂和桌框顏色。</p></details>
   <details><summary>葉心與外葉</summary><p>外圈老葉可能逐漸乾枯，單憑一片乾葉無法判斷缺水。賞株時點「追蹤一片葉」，可觀察新葉與原葉的變化。玉扇與萬象依葉形合併顯示部分生長位置。葉數、速度和預演輪次為遊戲設定，預演假設持續健康生長，不會扣款或推進時間。</p><a href="https://www.ucanr.edu/site/uc-marin-master-gardeners/succulent-care" target="_blank" rel="noopener">加州大學推廣教育 · 多肉照護</a></details><details><summary>看盆與光照</summary><p>素燒盆比釉陶盆快乾，顆粒多與保水多是兩種介質情境。盆重、根系剖面、光線、回乾時間和每輪反應皆為遊戲示意。光線以本輪澆水時的環境結算。遊戲以植物燈下健康成長一輪代表逐步適應，不是實際馴光時程。回乾不代表一定要立即澆水。</p>

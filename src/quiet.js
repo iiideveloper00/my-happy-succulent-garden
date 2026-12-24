@@ -4,6 +4,18 @@
  const showingSeed=()=>!practice&&mode==='home'&&!later&&G.firstSeedling(s)&&s.page===0;
  const dotsIcon=Wharf.icon('menu');
  const coinIcon=Wharf.coin;
+ // Follow physical table order, then depth within each rack. Never cross gardens.
+ function benchNeighbors(p){
+  const list=s.plants.filter(q=>!q.park&&!q.offer&&(p.slot<0?q.slot<0:q.slot>=0))
+   .sort((a,b)=>a.slot%G.N-b.slot%G.N||a.slot-b.slot||a.id-b.id);
+  const at=list.findIndex(q=>q.id===p.id),count=list.length;
+  if(count<2||at<0)return '';
+  const arrow=(step,label)=>{
+   const id=list[(at+step+count)%count].id;
+   return `<button type="button" data-a="enter" data-v="${id}" aria-label="${label}，盆號 ${id}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${step<0?'M15 5L8 12L15 19':'M9 5L16 12L9 19'}"/></svg></button>`
+  };
+  return `<nav class="benchFlip" aria-label="${p.slot<0?'花房':'本園'}逐盆查看">${arrow(-1,'上一盆')}<span aria-live="polite">${at+1} / ${count}</span>${arrow(1,'下一盆')}</nav>`
+ }
  function quietHeader(p){
   const top=$('top'),design=G.gardenDesign(s),waiting=showingSeed();
   const title=top.querySelector('.studioTitle')?.outerHTML,back=top.querySelector('[data-a=home]')?.outerHTML;
@@ -25,7 +37,7 @@
    top.querySelector('.studioTitle').classList.add('quietName');
    if(p.phase==='idle'&&!p.bloom&&!p.exam&&!p.tipped&&!p.peck&&!p.rot&&p.size<6){
     const days=G.ageDays(p,now()),species=G.profile(p);
-    top.insertAdjacentHTML('beforeend',`<div class="deskTicket"><i>${species.latin||''}</i><small>第 ${days+1} 天</small></div>`)
+    top.insertAdjacentHTML('beforeend',`<div class="deskTicket">${benchNeighbors(p)}<i>${species.latin||''}</i><small>第 ${days+1} 天</small></div>`)
    }
   }
  }
@@ -148,6 +160,7 @@
      G.canFinishPour(p)?item('waterDesk','補水','i:can','can'):!G.wateringReason(s,p,now())?item('act','一鍵澆透','i:water','water'):G.canRewater(s,p,now())?item('waterDesk','再次澆水','i:can','again'):'')+
     row(soundKey,clock,more)
   }
+  if(p&&!practice)body=benchNeighbors(p)+body;
   if(net)body+=coffeeEntry();
   const link='<a href="?welcome">回入口</a>';
   open(p?pretty(p):design.name,`<div class="foldMenu"><small>${scope}</small>${body}${net?'<div class="keepLine">'+btn('protection',Wharf.icon('journal')+'我的存檔')+btn('options','偏好設定')+'</div>':''}<nav>${link}<a href="?village">新手村</a></nav></div>`)
